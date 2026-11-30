@@ -5,7 +5,7 @@ import { M } from '../../core/dates.js';
 import { money } from '../../core/format.js';
 import { $t, plural } from '../../core/i18n.js';
 import { clamp } from '../../core/util.js';
-import { firstFit, roomSeries, screenExtraCost } from '../../logic/advice.js';
+import { firstFit, safeToSpend, screenExtraCost } from '../../logic/advice.js';
 import { project } from '../../logic/projection.js';
 import { wishCalc } from '../../logic/wishes.js';
 import { Actions } from '../../state/actions.js';
@@ -373,7 +373,8 @@ V.wishes = () => {
           kpi(
             'kpi-safe',
             $t('Safe to spend now'),
-            money(Math.max(0, roomSeries(projection, cush)[currentMonth - summary.s0])),
+            // the same figure as the Overview tile (logic/advice.js safeToSpend)
+            money(safeToSpend(projection, currentMonth, cush).amount),
             $t('without any later month going under your cushion'),
           ),
           ...items,

@@ -38,14 +38,14 @@
 }
 .agenda-impact-h {
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
 }
 .agenda-impact-r {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
 }
 .agenda-impact-r .l {
   flex: 1 1 180px;

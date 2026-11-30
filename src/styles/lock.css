@@ -37,7 +37,7 @@ dialog.lockscreen::backdrop {
   text-align: center;
 }
 .lock-in h2 {
-  font-size: 1.3rem;
+  font-size: var(--fs-headline-sm);
 }
 .lock-logo {
   width: 56px;
@@ -51,7 +51,7 @@ dialog.lockscreen::backdrop {
 .lock-pin {
   flex: 1;
   min-width: 0;
-  font-size: 1.3rem;
+  font-size: var(--fs-headline-sm);
   text-align: center;
   letter-spacing: 0.3em;
 }
@@ -63,7 +63,7 @@ dialog.lockscreen::backdrop {
 }
 .lock-forgot {
   text-align: left;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
 }
 .lock-forgot summary {
   color: var(--accent);

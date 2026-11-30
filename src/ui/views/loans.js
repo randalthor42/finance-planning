@@ -5,7 +5,7 @@ import { M } from '../../core/dates.js';
 import { fmtNum, money } from '../../core/format.js';
 import { $t, ordinal, plural } from '../../core/i18n.js';
 import { has, pmt } from '../../core/util.js';
-import { payoffPlan } from '../../logic/loans.js';
+import { payoffGain, payoffPlan } from '../../logic/loans.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
@@ -70,16 +70,15 @@ function payoffCard() {
           },
           {
             label: $t('You save'),
-            value: row => base.interest - row.result.interest,
+            value: row => payoffGain(base, row.result).saved,
             cellProps: row => ({ class: row.result === base ? '' : 'good' }),
-            cell: row =>
-              row.result === base
-                ? '–'
-                : $t(
-                    '{0} · {1} sooner',
-                    money(base.interest - row.result.interest),
-                    plural(base.endK - row.result.endK, 'month'),
-                  ),
+            cell: row => {
+              if (row.result === base) {
+                return '–';
+              }
+              const gain = payoffGain(base, row.result);
+              return $t('{0} · {1} sooner', money(gain.saved), plural(gain.sooner, 'month'));
+            },
           },
         ],
       }),

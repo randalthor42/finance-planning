@@ -86,6 +86,10 @@ function fieldEl(f, v, ctx) {
       },
     });
     ctx.refs[f.k] = () => c.setNum(v[f.k]);
+    if (f.first) {
+      // the field a new entry starts with, even when choices come before it on the form (see formModal)
+      c.dataset.first = '';
+    }
   } else if (f.type === 'num') {
     c = h('input', {
       class: 'inp num',
@@ -349,7 +353,7 @@ export function formModal({ title, fields, values, onSave, onDelete, saveLabel, 
       }),
     ],
   });
-  const first = form.querySelector('input,select');
+  const first = (!values.id && form.querySelector('[data-first]')) || form.querySelector('input,select');
   if (first) {
     first.focus();
     if (first.select && !values.id) {

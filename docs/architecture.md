@@ -73,7 +73,7 @@ and applied with `Store.adoptMerged`. Neither makes an undo step; undo restarts 
 | a field to a record | `models/plan.js` (normPlan) and, if old data needs it, a migration in `models/migrations.js` |
 | a calculation | `logic/`, pure, with a test in `tests/unit/` |
 | a change a person can make | `state/actions.js` (never write to the store from a page) |
-| a page | `ui/views/<name>.js`, registered on `V` (`ui/views/registry.js`), listed in `ui/views/index.js` and the menu (`ui/app.js NAV`) |
+| a page | `ui/views/<name>.js`, registered on `V` (`ui/views/registry.js`), listed in `ui/views/index.js` and in the menu (`ui/menu.js MENU`) |
 | an editing window | `ui/modals/<name>.js`, built with `formModal` |
 | a text | `$t('English sentence {0}', value)`: it is collected for translation automatically |
 | something stored per browser | `services/storage.js` only (a test checks nothing else touches storage) |

@@ -31,6 +31,8 @@ const ICONS = {
   info: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01',
   copy: 'M8 8h11v12H8zM5 16V4h11',
   menu: 'M4 6h16M4 12h16M4 18h16',
+  /* "more actions" on a row or card: three dots, so it never looks like the page menu */
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   star: 'M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17.2 6.5 20l1-6.1L3 9.5l6.3-.9z',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
@@ -42,12 +44,18 @@ const ICONS = {
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 19h2M19 14h1',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
   eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
-  eyeoff: 'M3 3l18 18M10.6 6.1A9.7 9.7 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.1 3.8M6.6 6.6C3.7 8.4 2 12 2 12s3.6 6 10 6c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2',
+  eyeoff:
+    'M3 3l18 18M10.6 6.1A9.7 9.7 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.1 3.8M6.6 6.6C3.7 8.4 2 12 2 12s3.6 6 10 6c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2',
   lock: 'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',
 };
 export const icon = n =>
   sv(
     'svg',
-    { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', 'stroke-width': n === 'grip' ? 2.6 : null },
+    {
+      class: 'ico',
+      viewBox: '0 0 24 24',
+      'aria-hidden': 'true',
+      'stroke-width': n === 'grip' || n === 'more' ? 2.6 : null,
+    },
     sv('path', { d: ICONS[n] }),
   );

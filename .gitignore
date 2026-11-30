@@ -25,3 +25,13 @@ android/
 dist-apk/
 dist-android/
 capacitor.config.json
+
+# Claude Code: settings and worktrees of this machine only
+.claude/settings.local.json
+.claude/worktrees/
+
+# Impeccable (design tool for Claude Code): the skill, its helper agents, and its reports and caches. Reinstall the skill
+# to use it; DESIGN.md, PRODUCT.md and DESIGN-PLAN.md stay in the repository.
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md
+.impeccable/

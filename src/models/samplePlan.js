@@ -1,24 +1,28 @@
 /**
  * @file The demo plan shown by "Look around with a sample plan".
  */
-import { D, M } from '../core/dates.js';
+import { D, M, Period } from '../core/dates.js';
 import { $t } from '../core/i18n.js';
 
+/** Paid on the 26th for the following month: the sample shows budget months that run from payday to payday. */
+const PAY = { payDay: 26, payFor: 'next' };
+
 export function samplePlan() {
-  const n = M.now();
+  const n = Period.now(PAY);
   const k = d => M.key(n + d);
   const t = D.today();
-  const day = d => D.key(Math.max(D.of(Math.floor(n / 12), n % 12, 1), t - d));
+  // a spend "d days ago", but never before this budget month began
+  const day = d => D.key(Math.max(Period.start(PAY, n), t - d));
   return {
     name: $t('Sample plan'),
-    settings: { currency: 'EUR', startMonth: k(0), horizon: 24, opening: 1450, cushion: 500 },
+    settings: { currency: 'EUR', startMonth: k(0), horizon: 24, opening: 1450, cushion: 500, ...PAY },
     accounts: [
       { name: $t('Main account'), type: 'debit', balance: 1450 },
       { name: $t('Wallet'), type: 'cash', balance: 40 },
       { name: $t('Credit card'), type: 'credit', balance: 800, owed: 0 },
     ],
     incomes: [
-      { name: $t('Salary'), amount: 2400, cat: 'salary', day: 1 },
+      { name: $t('Salary'), amount: 2400, cat: 'salary', day: PAY.payDay },
       { name: $t('Freelance work'), amount: 350, cat: 'side', every: 3, from: k(1), day: 15 },
     ],
     bills: [

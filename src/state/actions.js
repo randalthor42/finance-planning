@@ -235,8 +235,16 @@ export const Actions = {
     o[e.key] = rec;
     move(rec, 1);
   },
-  setPaidAll(monthKey, entries, on) {
+  /** Ticks (or unticks) several lines of one month in one undo step. `label` names it in the activity log when the
+   * lines are not the whole month (for example "Ticked 12 lines past their date"). */
+  setPaidAll(monthKey, entries, on, label) {
     const monthIndex = M.parse(monthKey);
+    let logLabel = label;
+    if (!logLabel) {
+      logLabel = on
+        ? $t('Marked everything paid in {0}', M.label(monthIndex))
+        : $t('Unticked everything in {0}', M.label(monthIndex));
+    }
     return Store.commit(
       p => {
         const o = p.paid[monthKey] || (p.paid[monthKey] = {});
@@ -244,9 +252,7 @@ export const Actions = {
           Actions._tick(p, o, e, on, null, false);
         }
       },
-      on
-        ? $t('Marked everything paid in {0}', M.label(monthIndex))
-        : $t('Unticked everything in {0}', M.label(monthIndex)),
+      logLabel,
       { undo: true },
     );
   },

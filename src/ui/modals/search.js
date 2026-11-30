@@ -4,7 +4,7 @@
 import { money } from '../../core/format.js';
 import { $t } from '../../core/i18n.js';
 import { D, M } from '../../core/dates.js';
-import { searchPlan } from '../../logic/search.js';
+import { normaliseText, searchPlan } from '../../logic/search.js';
 import { Store } from '../../state/store.js';
 import { chip } from '../components/layout.js';
 import { modal } from '../components/modal.js';
@@ -18,6 +18,52 @@ import { loanModal } from './loan.js';
 import { recModal } from './recurring.js';
 import { tripModal } from './trip.js';
 import { wishModal } from './wish.js';
+import { App } from '../app.js';
+import { MENU } from '../menu.js';
+import { STABS } from '../views/settings.js';
+import { TOOLS } from '../views/tools.js';
+import { FTABS } from '../views/forecast.js';
+
+/**
+ * Every page and part of a page, to be found by name: "loans", "language", "backup". Built when searched (the lists
+ * come from other UI modules, which must not be used while this one loads).
+ * @returns {Array<{name: string, where: string, go: () => void}>}
+ */
+function pages() {
+  const found = [];
+  for (const group of MENU) {
+    for (const entry of group.items) {
+      for (const [view, name] of entry.views) {
+        // where it is: its menu group, or the item it is a tab of (Audit: Review)
+        const where = entry.views.length > 1 && view !== entry.views[0][0] ? entry.label : group.label || $t('Menu');
+        found.push({ name, where, go: () => App.go(view) });
+      }
+    }
+  }
+  const parts = [
+    [STABS, $t('Settings'), 'settings', 'stab'],
+    [TOOLS, $t('Tools'), 'tools', 'ttab'],
+    [FTABS, $t('Forecast'), 'forecast', 'ftab'],
+  ];
+  for (const [tabs, where, view, key] of parts) {
+    for (const [tab, name] of tabs) {
+      found.push({ name, where, go: () => App.go(view, { [key]: tab }) });
+    }
+  }
+  return found;
+}
+
+/** The pages whose name (or section) contains the search, the page names first. */
+function findPages(query) {
+  const wanted = normaliseText(query);
+  if (!wanted) {
+    return [];
+  }
+  const all = pages();
+  const byName = all.filter(page => normaliseText(page.name).includes(wanted));
+  const bySection = all.filter(page => !byName.includes(page) && normaliseText(page.where).includes(wanted));
+  return [...byName, ...bySection];
+}
 
 /** The label shown on a result, by type. */
 const typeLabel = type =>
@@ -71,7 +117,7 @@ export function searchModal() {
   const input = h('input', {
     class: 'inp',
     type: 'search',
-    placeholder: $t('Rent, Netflix, Lisbon, a note…'),
+    placeholder: $t('Rent, Lisbon, Loans, Backup…'),
     'aria-label': $t('Search your plan'),
     autocomplete: 'off',
   });
@@ -94,18 +140,40 @@ export function searchModal() {
       chip(typeLabel(result.type)),
       result.amount !== null ? h('span', { class: 'amt', text: money(result.amount) }) : null,
     );
+  const pageRow = page =>
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'row click searchrow',
+        onclick: () => {
+          dialog.close();
+          page.go();
+        },
+      },
+      h('span', { class: 'grow' }, h('span', { class: 't', text: page.name })),
+      chip(page.where),
+    );
+  /** Pages first (there are few), then what is in the plan. */
+  const resultsFor = query => [
+    ...findPages(query).map(page => ({ page })),
+    ...searchPlan(Store.plan, query).map(record => ({ record })),
+  ];
   const draw = () => {
     const query = input.value.trim();
     if (!query) {
       list.replaceChildren(
-        h('p', { class: 'muted small', text: $t('Searches names, notes and trip costs in this plan.') }),
+        h('p', {
+          class: 'muted small',
+          text: $t('Searches the pages and settings, and the names, notes and trip costs in this plan.'),
+        }),
       );
       return;
     }
-    const results = searchPlan(Store.plan, query);
+    const results = resultsFor(query);
     list.replaceChildren(
       ...(results.length
-        ? results.map(resultRow)
+        ? results.map(result => (result.page ? pageRow(result.page) : resultRow(result.record)))
         : [h('p', { class: 'muted', text: $t('Nothing found for “{0}”.', query) })]),
     );
   };
@@ -113,10 +181,15 @@ export function searchModal() {
   // Enter opens the first result, so search-and-open works without the mouse
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter') {
-      const first = searchPlan(Store.plan, input.value.trim())[0];
+      const first = resultsFor(input.value.trim())[0];
       if (first) {
         event.preventDefault();
-        choose(first);
+        if (first.page) {
+          dialog.close();
+          first.page.go();
+        } else {
+          choose(first.record);
+        }
       }
     }
   });

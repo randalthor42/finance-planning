@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normPlan } from '../../src/models/plan.js';
 import { project } from '../../src/logic/projection.js';
-import { monthPosition } from '../../src/logic/position.js';
+import { monthPosition, overdueLines } from '../../src/logic/position.js';
 import { D } from '../../src/core/dates.js';
 
 const TODAY = D.parse('2026-11-14');
@@ -50,4 +50,13 @@ test('budget per day counts today and is 0 once the month is over', () => {
   const position = monthPosition(month, TODAY);
   assert.equal(position.daysLeft, month.end - TODAY + 1);
   assert.equal(monthPosition(month, month.end + 3).perDay, 0);
+});
+
+test('lines past their date are the unticked bills and income whose day has passed', () => {
+  // 14 Nov: rent (1st) is past its date; the salary (20th) is not yet; budgets and logged spends are never ticked
+  assert.deepEqual(
+    overdueLines(monthOf(), TODAY).map(entry => entry.key),
+    ['bill:rent0001'],
+  );
+  assert.deepEqual(overdueLines(monthOf({ paid: { '2026-11': { 'bill:rent0001': true } } }), TODAY), []);
 });

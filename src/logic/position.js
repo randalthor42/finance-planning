@@ -5,6 +5,28 @@
 import { r2 } from '../core/util.js';
 
 /**
+ * Whether a line is ticked as paid or received: bills and income. A budget is closed instead, a spend logged against
+ * a budget is always paid, a correction is one paid line, and a what-if line is not real money.
+ * @param {import('../types.js').Entry} entry
+ */
+export function isTickable(entry) {
+  return entry.group !== 'adjust' && !entry.of && !entry.budget && entry.key !== 'whatif';
+}
+
+/**
+ * The lines of a month whose day has passed without a tick: either the plan or the balance is out of date, so the
+ * app asks "paid?" (or "received?"). The Month planner and the Overview both list these, so they always agree.
+ * @param {import('../types.js').Month} month
+ * @param {number} today day number
+ * @returns {import('../types.js').Entry[]} in the month's order
+ */
+export function overdueLines(month, today) {
+  return month.entries.filter(
+    entry => isTickable(entry) && !entry.paid && !entry.skipped && entry.date !== null && entry.date < today,
+  );
+}
+
+/**
  * Splits a month into the equation shown on screen:
  *   now + comingIn − toPay − budgetsLeft = close
  * It holds exactly because the engine sets close = now + Σ still (`still` is what each unpaid line has left):

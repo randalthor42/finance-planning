@@ -1,7 +1,7 @@
 /**
  * @file Small helpers shared by views and modals: save or delete a record with the standard confirmation, look up accounts.
  */
-import { $t } from '../core/i18n.js';
+import { $t, plural } from '../core/i18n.js';
 import { SHIFTS } from '../models/categories.js';
 import { Actions } from '../state/actions.js';
 import { Store } from '../state/store.js';
@@ -33,6 +33,18 @@ export const tickOf = e => ({
   payTo: e.payTo || e.cover || null,
   account: e.account || null,
 });
+/**
+ * Ticks every line of a month that is past its date (logic/position.js overdueLines), in one undo step. The Month
+ * planner and the Overview's "Next to pay" both call this, so the button means the same thing on both.
+ */
+export function tickOverdue(monthKey, lines) {
+  return Actions.setPaidAll(
+    monthKey,
+    lines.map(tickOf),
+    true,
+    $t('Ticked {0} past their date', plural(lines.length, 'line')),
+  );
+}
 export const accName = id => (Store.plan.accounts.find(a => a.id === id) || {}).name || '';
 export const mainAcc = () => (Store.plan.accounts.find(a => a.main) || {}).id || null;
 export const find = (list, id) => Store.plan[list].find(x => x.id === id);

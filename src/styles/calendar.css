@@ -38,6 +38,10 @@
 .cal-c-wish {
   --cal-c: var(--s-wish);
 }
+/* bills: the ink colour, because red in Runway only ever means below zero */
+.cal-c-ink {
+  --cal-c: var(--text);
+}
 .cal-c-muted {
   --cal-c: var(--faint);
 }
@@ -57,7 +61,7 @@
   line-height: 1.25;
 }
 .cal-title b {
-  font-size: 1.05rem;
+  font-size: var(--fs-title);
   letter-spacing: -0.01em;
 }
 .cal-tools {
@@ -92,7 +96,7 @@
   border: 1px solid var(--line-2);
   border-radius: 99px;
   background: var(--surface);
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
 }
 .cal-lg:hover {
   background: var(--surface-2);
@@ -121,7 +125,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
 }
 .cal-sum .l {
   color: var(--muted);
@@ -149,7 +153,7 @@
 }
 .cal-ul {
   margin-right: 4px;
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -178,7 +182,7 @@
 .cal-wdn {
   padding: 4px 6px;
   background: var(--surface-2);
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -238,7 +242,7 @@
   min-height: 20px;
 }
 .cal-n {
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
@@ -256,7 +260,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -318,7 +322,7 @@
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--text);
-  font-size: 0.74rem;
+  font-size: var(--fs-label);
   line-height: 20px;
   text-align: left;
 }
@@ -402,7 +406,7 @@
   border-radius: 4px;
   background: none;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
 }
 .cal-more:hover {
   background: var(--surface-3);
@@ -410,7 +414,7 @@
 }
 .cal-net {
   margin-top: auto;
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   text-align: right;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -465,7 +469,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 6px 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
 }
 .cal-aday.today .cal-ah b {
   color: var(--accent);
@@ -474,7 +478,7 @@
   border-top: 0;
 }
 .cal-cap {
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .cal-cap b {
@@ -510,7 +514,7 @@
 }
 .cal[data-mode='mobile'] .cal-n {
   min-width: 26px;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   text-align: center;
 }
 .cal[data-mode='mobile'] .cal-d.today .cal-n {
@@ -521,7 +525,7 @@
   gap: 6px;
 }
 .cal[data-mode='mini'] .cal-title b {
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
 }
 /* the mini calendar's one figure, under the month's name */
 .cal-fig {
@@ -555,13 +559,24 @@
   color: var(--faint);
   font-weight: 400;
 }
-.cal[data-mode='mini'] .cal-d.out .cal-mark,
-.cal[data-mode='mini'] .cal-d.out .cal-dots {
-  opacity: 0.5;
+.cal[data-mode='mini'] .cal-d.out .cal-mark {
+  background: var(--surface-2);
+  color: var(--faint);
+}
+.cal[data-mode='mini'] .cal-d.out .cal-mark:empty {
+  background: var(--line-2);
+}
+/* its dots keep their hue, mixed toward the surface: quieter by colour, not by opacity */
+.cal[data-mode='mini'] .cal-d.out .cal-dot {
+  background: color-mix(in srgb, var(--cal-c) 45%, var(--surface));
+}
+.cal[data-mode='mini'] .cal-d.out .cal-dot.tentative {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cal-c) 45%, var(--surface));
 }
 .cal[data-mode='mini'] .cal-n {
   min-width: 22px;
-  font-size: 0.76rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   line-height: 18px;
   text-align: center;
@@ -570,7 +585,7 @@
   padding: 0;
 }
 .cal[data-mode='mini'] .cal-sum {
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
 }
 /* month planner in Calendar mode: the month card takes the whole width, the side cards sit underneath side by side */
 .cols.lead.cal-view {
@@ -598,7 +613,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface);
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   text-align: left;
   cursor: pointer;
 }
@@ -629,7 +644,7 @@
 }
 .cal-set-h {
   padding: 6px 0;
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--muted);
 }
@@ -642,7 +657,7 @@
 
 /* day markers (audit 6.0b): payday, the lowest day of the period, a payment whose day has passed unpaid */
 .cal-mark {
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   font-weight: 650;
   line-height: 1;
   border-radius: 999px;
@@ -785,7 +800,7 @@ html.sheet-lock {
   margin-top: 4px;
 }
 .sheet-t {
-  font-size: 1.05rem;
+  font-size: var(--fs-title);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -827,10 +842,15 @@ html.sheet-lock {
   flex: 1;
   min-width: 0;
 }
-/* a paid line reads quieter; its buttons do not, they still work */
-.sheet-ev.done .sheet-ev-h,
-.sheet-ev.done > .small {
-  opacity: 0.65;
+/* a paid line reads quieter by colour, not opacity, so its text stays readable (WCAG AA); its buttons do not
+   step back, they still work. Its "Paid" chip says it in words. */
+.sheet-ev.done {
+  background: var(--surface-2);
+}
+.sheet-ev.done .sheet-ev-h b,
+.sheet-ev.done .sheet-ev-h .amt {
+  color: var(--muted);
+  font-weight: 600;
 }
 .sheet-ev-h {
   display: flex;
@@ -839,7 +859,7 @@ html.sheet-lock {
 }
 .sheet-note {
   margin: 6px 0 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   white-space: pre-wrap;
 }
 .sheet-acts {

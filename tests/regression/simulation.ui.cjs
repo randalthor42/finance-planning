@@ -48,8 +48,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const exported = await pg.evaluate(() => JSON.parse(I18N.exportPack('en')).strings);
   ok(Object.keys(exported).length > 1700 && exported['Simulation'] === 'Simulation' && exported['#month:other'] === 'months', '"Export language" still has every text, read when asked for (' + Object.keys(exported).length + ')');
   await pg.evaluate(() => App.go('forecast', { ftab: 'sim' }));
-  ok((await pg.locator('.subitems button', { hasText: 'Simulation' }).count()) === 1, 'Simulation is a way of looking ahead in Forecast');
-  ok((await pg.locator('.subitems button', { hasText: 'Range of outcomes' }).count()) === 0, 'it replaces the old range of outcomes');
+  ok((await pg.locator('main nav.subnav:not(.sectabs) button', { hasText: 'Simulation' }).count()) === 1, 'Simulation is a way of looking ahead in Forecast');
+  ok((await pg.locator('main nav.subnav:not(.sectabs) button', { hasText: 'Range of outcomes' }).count()) === 0, 'it replaces the old range of outcomes');
   await ready();
   ok(await pg.evaluate(() => !!globalThis.RunwaySim && typeof RunwaySim.simulate === 'function'), 'opening it ran the simulation code');
 

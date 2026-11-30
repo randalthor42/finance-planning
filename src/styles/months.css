@@ -22,10 +22,10 @@
 }
 .strip button b {
   display: block;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
 }
 .strip button span {
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -42,9 +42,18 @@
   box-shadow: 0 0 0 1px var(--accent);
   background: var(--accent-soft);
 }
+/* the dot is for the eye; a screen reader hears "this month" (.strip-now) and aria-current instead */
 .strip button.cur b::after {
-  content: ' •';
+  content: ' •' / '';
   color: var(--accent);
+}
+.strip-now {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .flow {
   display: grid;
@@ -59,13 +68,13 @@
   background: var(--surface-2);
 }
 .flow .l {
-  font-size: 0.76rem;
+  font-size: var(--fs-label);
   color: var(--muted);
 }
 .flow .v {
   overflow-wrap: anywhere;
-  font-weight: 680;
-  font-size: 1.1rem;
+  font-weight: 650;
+  font-size: var(--fs-figure-sm);
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 600px) {
@@ -93,7 +102,7 @@
   flex: none;
   transform: rotate(90deg);
   transition: transform 0.15s;
-  opacity: 0.7;
+  color: var(--faint);
 }
 .grp-toggle.closed svg {
   transform: none;
@@ -107,6 +116,10 @@
   letter-spacing: 0;
   color: var(--faint); /* quieter by colour, not by opacity: it stays readable (WCAG AA) */
   margin-left: 4px;
+}
+/* every tickable line of the group is ticked: the count becomes a short, settled "all paid" */
+.grp-toggle .grp-n.all {
+  color: var(--good);
 }
 .grp-toggle .num {
   font-size: inherit;
@@ -124,19 +137,19 @@
 
 /* what the last check against real money found: a small date, one clear number, one short explanation */
 .fixnote .fix-when {
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .fixnote .fix-head {
-  font-size: 1.05rem;
+  font-size: var(--fs-title);
   font-weight: 650;
   margin: 1px 0 3px;
 }
 .fixnote .fix-detail {
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   max-width: 62ch;
-  opacity: 0.85;
+  color: var(--muted);
 }
 /* ‹ This month › stays together on one line, also on phones */
 .monthnav {
@@ -152,8 +165,10 @@
   background: none;
   box-shadow: none;
 }
-.monthnav .btn:disabled {
-  opacity: 0.35;
+.monthnav .btn:disabled,
+.monthnav .btn:disabled:hover {
+  background: none;
+  color: var(--disabled);
   cursor: default;
 }
 /* a 2 px status line under every month so the strip can be scanned */
@@ -192,7 +207,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   padding: 2px 6px 6px 30px;
   cursor: pointer;
   text-align: left;
@@ -223,4 +238,162 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* --- month planner: spacing of its parts (were inline styles) --- */
+.strip button {
+  position: relative; /* holds the hidden "this month" text */
+}
+.ck-gap {
+  flex: none;
+  width: 34px;
+}
+.mp-note {
+  margin-bottom: 12px;
+}
+.mp-acts {
+  margin-top: 12px;
+}
+.mp-explain {
+  margin-top: 8px;
+}
+.mp-body {
+  margin-top: 16px;
+}
+.mp-auto {
+  width: auto;
+}
+.mp-endrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Day by day: a budget shows only what is left of it, and says so next to the figure */
+.amt-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: none;
+}
+.amt-unit {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+/* a paid line steps back: its amount goes quiet too, and the tick stops being the loudest mark on the page */
+.row.done .amt {
+  color: var(--muted);
+}
+.row.done .check {
+  accent-color: var(--muted);
+}
+
+/* Day by day: three or more empty days in a row fold into one quiet line that opens them */
+.day-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: left;
+  cursor: pointer;
+}
+.day-run:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.day-run .ico {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.15s;
+}
+/* open: the chevron points down at the days it opened, like a group title */
+.day-run[aria-expanded='true'] .ico {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-run .ico {
+    transition: none;
+  }
+}
+
+/* phones: the sum's answer stays in sight under the top bar once the sum has scrolled away (months.js) */
+.mp-mini {
+  display: none;
+}
+@media (max-width: 900px) {
+  .mp-mini {
+    position: fixed;
+    z-index: 25;
+    top: calc(var(--safe-top, 0px) + var(--topbar-h));
+    min-height: var(--minibar-h);
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    font-size: var(--fs-small);
+    color: var(--muted);
+    transform: translateY(-110%);
+    visibility: hidden;
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s 0.2s;
+  }
+  .mp-mini.on {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mp-mini b {
+    font-size: var(--fs-figure-sm);
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .mp-mini b.bad {
+    color: var(--bad);
+  }
+  .mp-mini b.warn {
+    color: var(--warn);
+  }
+  /* the top bar already names the page, and the strip moves the month (tap a month, swipe it): the title and
+     ‹ This month › give their room to the lines */
+  main[data-view='months'] .head h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .monthnav {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  /* a budget's "€87 spent of €360 · €273 left" gets a line of its own instead of being cut off */
+  .prow .top {
+    flex-wrap: wrap;
+  }
+  .prow .top > .prow-r {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-mini,
+  .mp-mini.on {
+    transition: none;
+  }
 }

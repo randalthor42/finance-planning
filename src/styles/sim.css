@@ -15,7 +15,7 @@
 }
 .sim-controls .frow > span:first-child {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
 }
 .sim-note {
   margin-bottom: 12px;

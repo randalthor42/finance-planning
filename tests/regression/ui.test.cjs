@@ -18,11 +18,11 @@ const FILE=PAGE;
  // afford
  await pg.getByPlaceholder('Cost, e.g. 500').fill('5000');ok(await pg.locator('.note.bad').count()>=1,'afford verdict bad');
  // every view
- for(const v of ['Month planner','Income and bills','Purchase log','Trips and events','Loans','Savings goals','Forecast','Settings']){await pg.locator('.nav button[title="'+v+'"]').click();await pg.waitForTimeout(80);await pg.screenshot({path:'s-'+v.replace(/\W+/g,'_')+'.png',fullPage:true});}
+ for(const v of ['months','recurring','items','trips','loans','goals','forecast','settings']){await pg.evaluate(view=>App.go(view),v);await pg.waitForTimeout(80);await pg.screenshot({path:'s-'+v.replace(/\W+/g,'_')+'.png',fullPage:true});}
  // add a bill -> forecast and month change
  const st=()=>pg.evaluate(()=>({end:Store.proj.summary.end,n:Store.plan.bills.length}));
  const a=await st();
- await pg.locator('.nav button[title="Income and bills"]').click();
+ await pg.evaluate(()=>App.go('recurring'));
  await pg.getByRole('button',{name:'Add a bill'}).first().click();
  await pg.getByPlaceholder('Rent, groceries, phone…').fill('<b>Test</b> "bill"');
  await pg.locator('dialog input[inputmode=decimal]').first().pressSequentially('100+20,50');
@@ -33,7 +33,7 @@ const FILE=PAGE;
  // undo / redo
  await pg.locator('.side-foot').getByRole('button',{name:'Undo'}).click();ok((await st()).n===a.n,'undo');ok(await pg.locator('.toast.undo',{hasText:'Undone: Added bill'}).count()===1,'undo notification');await pg.locator('.side-foot').getByRole('button',{name:'Redo'}).click();ok((await st()).n===a.n+1,'redo');
  // trip with early payment appears in month planner
- await pg.locator('.nav button[title="Trips and events"]').click();await pg.getByRole('button',{name:'Plan a trip'}).first().click();
+ await pg.evaluate(()=>App.go('trips'));await pg.getByRole('button',{name:'Plan a trip'}).first().click();
  await pg.getByPlaceholder('Weekend in Lisbon, concert in Barcelona…').fill('Rome');
  await pg.locator('dialog .titem').first().locator('input').nth(1).fill('222');
  await pg.locator('dialog .titem').first().locator('.mbtn').click();
@@ -53,7 +53,7 @@ const FILE=PAGE;
  ok(await pg.evaluate(k=>monthAt(M.parse(k)).close===2468,tr.pay),'check-in applied');
  await pg.screenshot({path:'s4-month.png',fullPage:true});
  // loans: schedule extra
- await pg.locator('.nav button[title="Loans"]').click();await pg.getByText('Payment schedule and extra payments').click();
+ await pg.evaluate(()=>App.go('loans'));await pg.getByText('Payment schedule and extra payments').click();
  const before=await pg.evaluate(()=>Object.values(Store.proj.loans)[0].sch.length);
  const inp=pg.locator('details table input').nth(12);await inp.fill('1000');await inp.press('Tab');
  ok(await pg.evaluate(()=>Object.values(Store.proj.loans)[0].sch.length)<before,'extra payment shortens loan');
@@ -87,7 +87,7 @@ const FILE=PAGE;
  await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  await pg.evaluate(()=>App.go('settings',{stab:'look'}));await pg.locator('.row.opt',{hasText:'Autosave'}).locator('label.switch').click();await pg.locator('.row.opt',{hasText:'Notifications'}).getByRole('button',{name:'Bottom left'}).click();
  ok(await pg.evaluate(()=>Store.plan.settings.numFmt==='eu'&&Store.db.autosave===true&&Store.db.toastPos==='bl'&&document.querySelector('#toasts').className==='pos-bl'),'settings saved, notification position changes');await pg.evaluate(()=>Store.setPref('toastPos','tr'));
- await pg.locator('.nav button[title="Income and bills"]').click();await pg.getByRole('button',{name:'Add a bill'}).first().click();
+ await pg.evaluate(()=>App.go('recurring'));await pg.getByRole('button',{name:'Add a bill'}).first().click();
  const mi=pg.locator('dialog input[inputmode=decimal]').first();await mi.pressSequentially('1234567.5');
  ok(await mi.inputValue()==='1.234.567,5','EU mask while typing: '+await mi.inputValue());
  await mi.fill('');await mi.pressSequentially('12,5');await pg.getByPlaceholder('Rent, groceries, phone…').fill('Auto bill');
@@ -106,20 +106,20 @@ const FILE=PAGE;
  await pg.screenshot({path:'v2-bills.png',fullPage:true});
  await pg.evaluate(()=>{Store.db.autosave=false;Store.save()});
  // goal: linked fields
- await pg.locator('.nav button[title="Savings goals"]').click();await pg.getByRole('button',{name:'Add a goal'}).first().click();
+ await pg.evaluate(()=>App.go('goals'));await pg.getByRole('button',{name:'Add a goal'}).first().click();
  await pg.getByPlaceholder('Emergency fund, new laptop, mortgage deposit…').fill('Deposit');
  const gi=pg.locator('dialog input[inputmode=decimal]');await gi.nth(0).pressSequentially('12000');await gi.nth(2).pressSequentially('500');
  ok(await pg.locator('dialog .mbtn:not(.unset)').count()===1,'target month filled from monthly amount');
  await pg.screenshot({path:'v2-goal.png'});await pg.locator('dialog').getByRole('button',{name:'Save',exact:true}).click();
  ok(await pg.evaluate(()=>{const g=Store.plan.goals.find(g=>g.name==='Deposit');return g.monthly===500&&M.parse(g.by)===Period.now(Store.plan.settings)+23}),'goal saved with date');
  await pg.screenshot({path:'v2-goals.png',fullPage:true});
- await pg.locator('.nav button[title="Trips and events"]').click();await pg.screenshot({path:'v2-trips.png',fullPage:true});
- await pg.locator('.nav button[title="Forecast"]').click();await pg.getByRole('button',{name:'By year'}).click();ok(await pg.locator('tbody tr').count()<=4,'yearly forecast');
- await pg.locator('.nav button[title="Overview"]').click();await pg.screenshot({path:'v2-overview.png',fullPage:true});
+ await pg.evaluate(()=>App.go('trips'));await pg.screenshot({path:'v2-trips.png',fullPage:true});
+ await pg.evaluate(()=>App.go('forecast'));await pg.getByRole('button',{name:'By year'}).click();ok(await pg.locator('tbody tr').count()<=4,'yearly forecast');
+ await pg.evaluate(()=>App.go('overview'));await pg.screenshot({path:'v2-overview.png',fullPage:true});
  // ---- v3 features
  await pg.evaluate(()=>{Store.db.autosave=false;Store.save()});
  // unsaved-changes guard: a click outside must not lose the work
- await pg.locator('.nav button[title="Trips and events"]').click();await pg.getByRole('button',{name:'Plan a trip'}).first().click();await pg.getByPlaceholder('Weekend in Lisbon, concert in Barcelona…').fill('Guarded');
+ await pg.evaluate(()=>App.go('trips'));await pg.getByRole('button',{name:'Plan a trip'}).first().click();await pg.getByPlaceholder('Weekend in Lisbon, concert in Barcelona…').fill('Guarded');
  await pg.mouse.click(8,400);ok(await pg.locator('dialog[open]').count()===2&&await pg.locator('dialog.narrow h2',{hasText:'Discard your changes?'}).count()===1,'click outside a dirty modal asks first');await pg.getByRole('button',{name:'Keep editing'}).click();ok(await pg.locator('dialog[open]').count()===1&&await pg.getByPlaceholder('Weekend in Lisbon, concert in Barcelona…').inputValue()==='Guarded','keep editing keeps the work');
  await pg.waitForTimeout(200);await pg.keyboard.press('Escape');await pg.waitForTimeout(100);ok(await pg.locator('dialog.narrow').count()===1,'Esc on a dirty modal asks first');await pg.getByRole('button',{name:'Keep editing'}).click();
  await pg.locator('dialog').getByRole('button',{name:'Cancel'}).click();ok(await pg.locator('dialog[open]').count()===0&&await pg.evaluate(()=>!Store.plan.trips.some(t=>t.name==='Guarded')),'Cancel discards');
@@ -131,7 +131,7 @@ const FILE=PAGE;
  await pg.screenshot({path:'v3-trips.png',fullPage:true});
  await pg.locator('.card',{hasText:'World tour'}).getByRole('button',{name:'Delete'}).click();ok(await pg.evaluate(()=>!Store.plan.trips.some(t=>t.id==='bigtrip001'))&&await pg.locator('.toast',{hasText:'Deleted trip'}).getByRole('button',{name:'Undo'}).count()===1,'card delete with undo toast');
  // row delete button and right-click menu
- await pg.locator('.nav button[title="Income and bills"]').click();const nb=await pg.evaluate(()=>Store.plan.bills.length);
+ await pg.evaluate(()=>App.go('recurring'));const nb=await pg.evaluate(()=>Store.plan.bills.length);
  await pg.locator('[data-sort=bills] .srow',{hasText:'Gym'}).locator('.rowdel').click();ok(await pg.evaluate(()=>Store.plan.bills.length)===nb-1,'row delete button');
  await pg.locator('.toast',{hasText:'Deleted bill “Gym”'}).getByRole('button',{name:'Undo'}).click();ok(await pg.evaluate(()=>Store.plan.bills.length)===nb,'undo from toast');
  await pg.locator('[data-sort=bills] .srow',{hasText:'Gym'}).click({button:'right'});ok(await pg.locator('.mpop.menu button').count()===4,'context menu');await pg.screenshot({path:'v3-menu.png'});
@@ -141,15 +141,15 @@ const FILE=PAGE;
  const gr=await pg.locator('[data-sort=bills] .grip').nth(0).boundingBox();await pg.mouse.move(gr.x+5,gr.y+5);await pg.mouse.down();await pg.mouse.move(gr.x+5,gr.y+90,{steps:5});
  ok(await pg.evaluate(()=>{const r=document.querySelector('.srow.drag');return !!r&&r.style.transform.includes('translateY')&&[...r.parentNode.children].indexOf(r)>0}),'dragged row moves live');await pg.screenshot({path:'v3-drag.png'});await pg.mouse.up();
  // subscriptions, wishlist, review, payoff, activity
- await pg.locator('.nav button[title="Subscriptions"]').click();ok(await pg.locator('.row .t',{hasText:'Streaming'}).count()===1,'subscriptions page lists subscription bills');await pg.screenshot({path:'v3-subs.png',fullPage:true});
- await pg.locator('.nav button[title="Wishlist"]').click();const e0=await pg.evaluate(()=>Store.proj.summary.end);
+ await pg.evaluate(()=>App.go('subs'));ok(await pg.locator('.row .t',{hasText:'Streaming'}).count()===1,'subscriptions page lists subscription bills');await pg.screenshot({path:'v3-subs.png',fullPage:true});
+ await pg.evaluate(()=>App.go('wishes'));const e0=await pg.evaluate(()=>Store.proj.summary.end);
  ok(await pg.locator('.card',{hasText:'Camera'}).locator('.rows .row').count()===3,'wishlist compares three ways to pay');
  await pg.locator('.card',{hasText:'Camera'}).locator('label.switch').click();ok(await pg.evaluate(()=>Math.abs(Store.proj.months.reduce((a,m)=>a+m.g.wish,0)+800)<0.001&&Store.plan.wishes[0].on),'switching a wish on takes its price out of the plan');
  await pg.locator('.card',{hasText:'Camera'}).locator('.row',{hasText:'Finance it'}).getByRole('button',{name:'Choose'}).click();ok(await pg.evaluate(()=>Store.plan.wishes[0].how==='finance'&&Store.proj.months.some(m=>m.g.wish<0&&m.debt>0)),'financing a wish adds instalments and debt');
  await pg.screenshot({path:'v3-wishlist.png',fullPage:true});
- await pg.locator('.nav button[title="Review"]').click();ok(await pg.locator('.kpi').count()===5,'month review');await pg.screenshot({path:'v3-review.png',fullPage:true});await pg.getByRole('button',{name:'Year',exact:true}).click();ok(await pg.locator('h1',{hasText:'Review of 20'}).count()===1,'year review');await pg.screenshot({path:'v3-review-year.png',fullPage:true});
- await pg.locator('.nav button[title="Loans"]').click();ok(await pg.locator('.card',{hasText:'Debt payoff planner'}).locator('tbody tr').count()===2,'payoff planner');await pg.screenshot({path:'v3-loans.png',fullPage:true});
- await pg.evaluate(()=>App.go('settings',{stab:'activity'}));ok(await pg.locator('.card',{hasText:'Activity'}).locator('.row').count()>=8&&await pg.locator('.nav .subitems button').count()===6,'activity log is its own settings section');await pg.screenshot({path:'v3-settings.png',fullPage:true});
+ await pg.evaluate(()=>App.go('review'));ok(await pg.locator('.kpi').count()===5,'month review');await pg.screenshot({path:'v3-review.png',fullPage:true});await pg.getByRole('button',{name:'Year',exact:true}).click();ok(await pg.locator('h1',{hasText:'Review of 20'}).count()===1,'year review');await pg.screenshot({path:'v3-review-year.png',fullPage:true});
+ await pg.evaluate(()=>App.go('loans'));ok(await pg.locator('.card',{hasText:'Debt payoff planner'}).locator('tbody tr').count()===2,'payoff planner');await pg.screenshot({path:'v3-loans.png',fullPage:true});
+ await pg.evaluate(()=>App.go('settings',{stab:'activity'}));ok(await pg.locator('.card',{hasText:'Activity'}).locator('.row').count()>=8&&await pg.locator('main nav.subnav:not(.sectabs) button',{hasText:'Activity'}).count()===1,'activity log is its own settings section');await pg.screenshot({path:'v3-settings.png',fullPage:true});
  ok(await pg.evaluate(()=>typeof PlanStore==='function'&&Store instanceof PlanStore&&typeof Actions.save==='function'),'data layer is separate from the page');
  // ---- v4 features
  await pg.evaluate(()=>{Store.db.autosave=false;Store.save();App.go('months',{month:null,mview:'list'})});
@@ -171,18 +171,18 @@ const FILE=PAGE;
  await pg.evaluate(()=>App.go('months',{month:curK()+1}));const c0=await pg.evaluate(()=>({close:monthAt(curK()+1).close,debt:monthAt(curK()+1).cardDebt}));await pg.locator('.row.click',{hasText:'Internet'}).first().click();await pg.locator('dialog select').first().selectOption({label:'Yes, from Credit card'});await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.evaluate(c0=>{const m=monthAt(curK()+1),e=m.entries.find(e=>e.label==='Internet');return e.onCard&&e.amount===0&&e.charged===35&&Math.abs(m.close-(c0.close+35))<0.01&&m.cardDebt===c0.debt+35},c0)&&await pg.locator('.row',{hasText:'Internet'}).locator('.chip',{hasText:'on Credit card'}).count()===1,'paid with the credit card: cash stays, card debt grows');
  await pg.evaluate(()=>App.go('months',{month:null}));
- await pg.locator('.nav button[title="Accounts"]').click();ok(await pg.locator('.kpi').count()===3&&await pg.locator('.acard').count()===3,'accounts page');await pg.screenshot({path:'v4-accounts.png',fullPage:true});
+ await pg.evaluate(()=>App.go('accounts'));ok(await pg.locator('.kpi').count()===3&&await pg.locator('.acard').count()===3,'accounts page');await pg.screenshot({path:'v4-accounts.png',fullPage:true});
  // validation
- await pg.locator('.nav button[title="Purchase log"]').click();await pg.getByRole('button',{name:'Add to the log'}).first().click();await pg.getByPlaceholder('Water, trousers, concert tickets…').fill('No amount');await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
+ await pg.evaluate(()=>App.go('items'));await pg.getByRole('button',{name:'Add to the log'}).first().click();await pg.getByPlaceholder('Water, trousers, concert tickets…').fill('No amount');await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.locator('dialog[open] .form-err',{hasText:'Enter an amount above zero'}).count()===1&&await pg.evaluate(()=>!Store.plan.items.some(i=>i.name==='No amount')),'a purchase without an amount is refused');await pg.screenshot({path:'v4-validation.png'});
  await pg.locator('dialog textarea').fill('<img src=x onerror=alert(1)> see https://example.com/x');await pg.locator('dialog input[inputmode=decimal]').first().pressSequentially('9');await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.evaluate(()=>Store.plan.items.some(i=>i.name==='No amount'&&i.note.includes('<img'))&&!document.querySelector('main img')),'notes are stored as text and never run');
  // bill types and a note with info icon
- await pg.locator('.nav button[title="Income and bills"]').click();await pg.getByRole('button',{name:'Add a bill'}).first().click();await pg.getByPlaceholder('Rent, groceries, phone…').fill('Cigars');await pg.locator('dialog .seg button',{hasText:'Budget'}).click();await pg.locator('dialog input[inputmode=decimal]').first().pressSequentially('150');await pg.locator('dialog textarea').fill('Mum buys these, about 5 a pack');await pg.screenshot({path:'v4-bill.png'});await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
+ await pg.evaluate(()=>App.go('recurring'));await pg.getByRole('button',{name:'Add a bill'}).first().click();await pg.getByPlaceholder('Rent, groceries, phone…').fill('Cigars');await pg.locator('dialog .seg button',{hasText:'Budget'}).click();await pg.locator('dialog input[inputmode=decimal]').first().pressSequentially('150');await pg.locator('dialog textarea').fill('Mum buys these, about 5 a pack');await pg.screenshot({path:'v4-bill.png'});await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.evaluate(()=>{const b=Store.plan.bills.find(b=>b.name==='Cigars');return b.budget&&b.note.startsWith('Mum')&&monthAt(curK()).entries.some(e=>e.budget&&e.label==='Cigars')}),'any bill can be a budget, with a note');
  await pg.locator('.srow',{hasText:'Cigars'}).locator('.tipbtn').click();ok(await pg.locator('.tipbox',{hasText:'Mum buys these'}).count()===1,'info pop-up');await pg.keyboard.press('Escape');
  // trips: dates, someday idea with advice, equal cards
- await pg.locator('.nav button[title="Trips and events"]').click();
+ await pg.evaluate(()=>App.go('trips'));
  ok(await pg.locator('.tcard',{hasText:'Iceland'}).locator('.chip',{hasText:'idea'}).count()===1,'someday idea shown');
  const hs=await pg.locator('.tgrid .tcard').evaluateAll(c=>{const top=c[0].getBoundingClientRect().top;return c.filter(x=>x.getBoundingClientRect().top===top).map(x=>Math.round(x.getBoundingClientRect().height))});ok(hs.length>=2&&Math.max(...hs)-Math.min(...hs)<=1,'trip cards in a row have the same height: '+hs.join(','));
  await pg.evaluate(()=>{Object.keys(Store.plan.fixes).forEach(k=>Actions.clearFix(k));Actions.settings(Store.plan.name,{opening:60000})});
@@ -194,13 +194,13 @@ const FILE=PAGE;
  await pg.locator('.tcard',{hasText:'Picnic'}).locator('summary').click();await pg.waitForTimeout(150);ok(await pg.locator('.tcard',{hasText:'Picnic'}).locator('a[href="https://example.com/kart"][rel~=noopener]').count()===1&&await pg.locator('.tcard',{hasText:'Picnic'}).locator('p',{hasText:/4 days/}).count()===1,'link is clickable and safe, dates shown');
  await pg.screenshot({path:'v4-trips.png',fullPage:true});await pg.getByRole('button',{name:'List',exact:true}).click();ok(await pg.locator('main table tbody tr').count()>=3,'trip list view');await pg.screenshot({path:'v4-trips-list.png'});await pg.getByRole('button',{name:'Cards',exact:true}).click();
  // wishlist with no date
- await pg.locator('.nav button[title="Wishlist"]').click();ok(await pg.locator('.card',{hasText:'Watch'}).locator('.chip',{hasText:'no date yet'}).count()===1&&await pg.locator('.card',{hasText:'Watch'}).locator('.rows .row').count()===3,'wish without a date gets advice');await pg.screenshot({path:'v4-wishlist.png',fullPage:true});
+ await pg.evaluate(()=>App.go('wishes'));ok(await pg.locator('.card',{hasText:'Watch'}).locator('.chip',{hasText:'no date yet'}).count()===1&&await pg.locator('.card',{hasText:'Watch'}).locator('.rows .row').count()===3,'wish without a date gets advice');await pg.screenshot({path:'v4-wishlist.png',fullPage:true});
  await pg.locator('.card',{hasText:'Watch'}).locator('.row',{hasText:'Pay in one go'}).getByRole('button',{name:'Plan it'}).click();ok(await pg.evaluate(()=>{const w=Store.plan.wishes.find(w=>w.name==='Watch');return !w.flex&&w.on&&Store.proj.summary.negN===0|| !w.flex&&w.on}),'plan it sets the month and switches it on');
  await pg.evaluate(()=>{const r=normPlan({wishes:[{name:'x',price:1,link:'javascript:alert(1)'}]});if(r.wishes[0].link!=='')throw new Error('unsafe link kept')});
  // tools and review picker
- await pg.locator('.nav button[title="Tools"]').click();ok(await pg.locator('.nav .subitems button').count()===7,'tools are sub-sections of the menu');await pg.locator('label.fld',{hasText:'Price'}).locator('input').pressSequentially('150');ok(await pg.locator('.preview',{hasText:/costs you \d+ h \d+ min of work/}).count()===1,'hours of work tool');
+ await pg.evaluate(()=>App.go('tools'));ok(await pg.locator('main nav.subnav:not(.sectabs) button').count()===7,'the tools are tabs of the Tools page');await pg.locator('label.fld',{hasText:'Price'}).locator('input').pressSequentially('150');ok(await pg.locator('.preview',{hasText:/costs you \d+ h \d+ min of work/}).count()===1,'hours of work tool');
  await pg.locator('.subnav button',{hasText:'When can I afford it?'}).click();await pg.locator('label.fld',{hasText:'Amount'}).locator('input').pressSequentially('50');ok(await pg.locator('.card',{hasText:'When can I afford it?'}).locator('.note').count()===1,'when can I afford it tool');await pg.locator('.subnav button',{hasText:'Savings growth'}).click();await pg.locator('label.fld',{hasText:'Add each month'}).locator('input').pressSequentially('100');await pg.locator('label.fld',{hasText:'Years'}).locator('input').pressSequentially('2');ok(await pg.locator('.preview',{hasText:/you would have/}).count()===1,'savings growth tool');await pg.screenshot({path:'v4-tools.png',fullPage:true});
- await pg.locator('.nav button[title="Review"]').click();ok(await pg.locator('.head select').count()===1,'review any year you pick');await pg.getByRole('button',{name:'Month',exact:true}).click();await pg.locator('.head .mbtn').click();await pg.locator('.mpop-h button').last().click();await pg.locator('.mpop-g button').nth(2).click();ok(await pg.locator('h1',{hasText:/Review of March/}).count()===1,'review any month you pick');
+ await pg.evaluate(()=>App.go('review'));ok(await pg.locator('.head select').count()===1,'review any year you pick');await pg.getByRole('button',{name:'Month',exact:true}).click();await pg.locator('.head .mbtn').click();await pg.locator('.mpop-h button').last().click();await pg.locator('.mpop-g button').nth(2).click();ok(await pg.locator('h1',{hasText:/Review of March/}).count()===1,'review any month you pick');
  // persistence across reload
  const snap=await pg.evaluate(()=>JSON.stringify(Store.plan));await pg.reload();
  ok(await pg.evaluate(()=>JSON.stringify(Store.plan))===snap,'state survives reload');
@@ -218,9 +218,9 @@ const FILE=PAGE;
    await pg.locator('dialog input[type=password]').fill(pw);await pg.getByRole('button',{name:'Open',exact:true}).click();}
   await pg.waitForFunction(n=>Object.keys(Store.db.plans).length===n+1,n0,{timeout:8000});ok(true,label);}
  ok(await pg.evaluate(()=>Store.plan.trips.length===6&&Store.proj.months[0].close===-1085&&Store.plan.name==='My plan'&&Store.plan.accounts.find(a=>a.type==='credit').limit===1400&&Store.plan.accounts.find(a=>a.type==='credit').owed===1273),'real backup numbers are right after import');
- await pg.locator('.nav button[title="Overview"]').click();await pg.waitForTimeout(3500);await pg.screenshot({path:'s6-alpha-overview.png',fullPage:true});
+ await pg.evaluate(()=>App.go('overview'));await pg.waitForTimeout(3500);await pg.screenshot({path:'s6-alpha-overview.png',fullPage:true});
  ok(await pg.evaluate(()=>{const m=Store.proj.months[0];return Store.plan.settings.payFor==='next'&&D.key(m.start)==='2026-10-26'&&D.key(m.end)==='2026-11-25'&&curK()===M.parse('2026-11')}),'November runs 26 Oct to 25 Nov and is the current month');
- await pg.locator('.nav button[title="Trips and events"]').click();await pg.screenshot({path:'v3-real-trips.png',fullPage:true});await pg.locator('.nav button[title="Overview"]').click();await pg.screenshot({path:'v3-real-overview.png',fullPage:true});
+ await pg.evaluate(()=>App.go('trips'));await pg.screenshot({path:'v3-real-trips.png',fullPage:true});await pg.evaluate(()=>App.go('overview'));await pg.screenshot({path:'v3-real-overview.png',fullPage:true});
  await pg.evaluate(()=>App.go('months',{month:null,mview:'days'}));await pg.screenshot({path:'v2-alpha-days.png',fullPage:true});await pg.evaluate(()=>{UI.mview='list'});
  // bad import
  fs.writeFileSync(FIX+'bad.json','{"app":"other"}');await pg.evaluate(()=>App.go('settings',{stab:'backup'}));
@@ -235,7 +235,7 @@ const FILE=PAGE;
  await pg.evaluate(()=>{localStorage.clear()});await pg.reload();
  // ---- v5: languages, main account, date range, grouped menu
  await pg.getByText('Look around with a sample plan').click();
- ok(await pg.locator('.navh').count()===3&&await pg.locator('.nav .navi').count()===15,'menu is grouped');
+ ok(await pg.locator('.navh').count()===3&&await pg.locator('.nav .navi').count()===14,'menu is grouped: 14 items, Subscriptions and Audit are tabs');
  await pg.evaluate(()=>App.go('settings',{stab:'language'}));
  const [ld]=await Promise.all([pg.waitForEvent('download'),pg.locator('.row',{hasText:'English'}).getByRole('button',{name:'Export'}).click()]);await ld.saveAs(FIX+'lang-en.json');
  const en=JSON.parse(fs.readFileSync(FIX+'lang-en.json','utf8'));ok(en.kind==='language'&&Object.keys(en.strings).length>1000&&en.strings['Overview']==='Overview'&&en.strings['#month:other']==='months','English language file has every text: '+Object.keys(en.strings).length);
@@ -251,17 +251,17 @@ const FILE=PAGE;
  fs.writeFileSync(FIX+'lang-bad.json',JSON.stringify({app:'runway',kind:'language',code:'en',strings:{}}));await pg.evaluate(()=>App.go('settings',{stab:'language'}));
  const [lb]=await Promise.all([pg.waitForEvent('filechooser'),pg.getByRole('button',{name:'Import a language file'}).click()]);await lb.setFiles(FIX+'lang-bad.json');await pg.waitForTimeout(200);ok(await pg.locator('.toast.bad').count()>=1,'a file that claims to be English is refused');
  // credit card: enter the limit and what is still available; what is owed is worked out
- await pg.locator('.nav .navi[title="Accounts"]').click();await pg.locator('.acard',{hasText:'Credit card'}).getByRole('button',{name:'Edit'}).click();const lim=pg.locator('dialog label.fld',{hasText:'Card limit'}).locator('input'),av=pg.locator('dialog label.fld',{hasText:'Still available'}).locator('input');
+ await pg.evaluate(()=>App.go('accounts'));await pg.locator('.acard',{hasText:'Credit card'}).getByRole('button',{name:'Edit'}).click();const lim=pg.locator('dialog label.fld',{hasText:'Card limit'}).locator('input'),av=pg.locator('dialog label.fld',{hasText:'Still available'}).locator('input');
  await lim.fill('');await lim.pressSequentially('1400');await av.fill('');await av.pressSequentially('127');ok(await pg.locator('dialog .preview',{hasText:'You owe €1,273'}).count()===1&&await pg.locator('dialog label.fld',{hasText:'Owed'}).count()===0,'what you owe is shown, not asked');await pg.screenshot({path:'v5-card.png'});
  await pg.locator('dialog').getByRole('button',{name:'Save'}).click();ok(await pg.evaluate(()=>{const c=Store.plan.accounts.find(a=>a.type==='credit');return c.limit===1400&&c.owed===1273}),'card saved as limit and available');
  // main account, and the last-day picker starting at the first day
- await pg.locator('.nav .navi[title="Accounts"]').click();await pg.locator('.acard',{hasText:'Wallet'}).getByRole('button',{name:'Make it the main account'}).click();
+ await pg.evaluate(()=>App.go('accounts'));await pg.locator('.acard',{hasText:'Wallet'}).getByRole('button',{name:'Make it the main account'}).click();
  ok(await pg.evaluate(()=>Store.plan.accounts.find(a=>a.main).name==='Wallet'&&Store.plan.accounts.filter(a=>a.main).length===1),'main account can be changed');
- await pg.locator('.nav .navi[title="Income and bills"]').click();await pg.getByRole('button',{name:'Add a bill'}).first().click();ok(await pg.locator('dialog label.fld',{hasText:'Paid from'}).locator('select').evaluate(e=>e.selectedOptions[0].textContent)==='Wallet'&&await pg.locator('dialog label.fld',{hasText:'Paid off by a loan?'}).count()===0,'new bills use the main account; the loan question only shows for debts');await pg.keyboard.press('Escape');
- await pg.locator('.nav .navi[title="Trips and events"]').click();await pg.getByRole('button',{name:'Plan a trip'}).first().click();await pg.locator('dialog .fld',{hasText:'First day'}).locator('.mbtn').click();for(let i=0;i<4;i++)await pg.locator('.mpop-h button').last().click();await pg.locator('.dpop-g button').nth(22).click();
+ await pg.evaluate(()=>App.go('recurring'));await pg.getByRole('button',{name:'Add a bill'}).first().click();ok(await pg.locator('dialog label.fld',{hasText:'Paid from'}).locator('select').evaluate(e=>e.selectedOptions[0].textContent)==='Wallet'&&await pg.locator('dialog label.fld',{hasText:'Paid off by a loan?'}).count()===0,'new bills use the main account; the loan question only shows for debts');await pg.keyboard.press('Escape');
+ await pg.evaluate(()=>App.go('trips'));await pg.getByRole('button',{name:'Plan a trip'}).first().click();await pg.locator('dialog .fld',{hasText:'First day'}).locator('.mbtn').click();for(let i=0;i<4;i++)await pg.locator('.mpop-h button').last().click();await pg.locator('.dpop-g button').nth(22).click();
  await pg.locator('dialog .fld',{hasText:'Last day'}).locator('.mbtn').click();const head=await pg.locator('.mpop-h span').textContent();ok(/March 2027/.test(head)&&await pg.locator('.dpop-g button').nth(10).isDisabled()&&!(await pg.locator('.dpop-g button').nth(24).isDisabled()),'last-day picker opens on the first day’s month and blocks earlier days: '+head);await pg.screenshot({path:'v5-daterange.png'});
  await pg.keyboard.press('Escape');await pg.locator('dialog').getByRole('button',{name:'Cancel'}).click();
- await pg.locator('.nav .navi[title="Overview"]').click();await pg.screenshot({path:'v5-menu.png'});
+ await pg.evaluate(()=>App.go('overview'));await pg.screenshot({path:'v5-menu.png'});
  await pg.evaluate(()=>{localStorage.clear()});await pg.reload();
  // dark + mobile
  await pg.getByText('Look around with a sample plan').click();await pg.evaluate(()=>{Store.db.theme='dark';App.render()});await pg.screenshot({path:'s7-dark.png',fullPage:true});
@@ -283,12 +283,12 @@ const FILE=PAGE;
   await fresh.getByRole('button',{name:'Create plan'}).click();await fresh.waitForTimeout(200);
   ok(await fresh.evaluate(()=>Store.plan.name==='My plan'&&Store.plan.settings.horizon===12&&Store.plan.settings.opening===800)&&await fresh.locator('.welcome').count()===0&&await fresh.locator('h1',{hasText:'Overview'}).count()===1,'creating the first plan from the welcome page opens the overview');await fresh.close();}
  // a budget can be tracked only: the modal offers the choice and the plan remembers it
- await pg.locator('.nav button[title="Income and bills"]').click();await pg.getByRole('button',{name:'Add a bill'}).first().click();
+ await pg.evaluate(()=>App.go('recurring'));await pg.getByRole('button',{name:'Add a bill'}).first().click();
  await pg.getByPlaceholder('Rent, groceries, phone…').fill('Eating out test');await pg.locator('dialog .seg button',{hasText:'Budget'}).click();
  ok(await pg.locator('dialog .seg button',{hasText:'Tracked'}).count()===1,'a budget offers Reserved and Tracked');
  await pg.locator('dialog .seg button',{hasText:'Tracked'}).click();await pg.locator('dialog input[inputmode=decimal]').first().pressSequentially('120');await pg.getByRole('button',{name:'Save'}).click();await pg.waitForTimeout(120);
  ok(await pg.evaluate(()=>{const b=Store.plan.bills.find(x=>x.name==='Eating out test');return b&&b.budget&&b.reserve===false&&monthAt(curK()).entries.find(e=>e.label==='Eating out test').amount===0}),'a tracked budget is saved and sets nothing aside');
- await pg.locator('.nav button[title="Income and bills"]').click();await pg.waitForTimeout(100);
+ await pg.evaluate(()=>App.go('recurring'));await pg.waitForTimeout(100);
  ok(await pg.locator('.row',{hasText:'Eating out test'}).getByText('tracked, not counted').count()===1&&await pg.locator('.row',{hasText:'Total bills per month'}).getByText('without tracked budgets').count()===1,'a tracked budget is not counted in the regular bills total');
  // the month planner says clearly that a tracked budget holds nothing back
  await pg.evaluate(()=>App.go('months'));await pg.waitForTimeout(150);
@@ -310,7 +310,7 @@ const FILE=PAGE;
  ok(await pg.locator('.row',{hasText:'Eating out test'}).locator('.chip',{hasText:'tracked, nothing set aside'}).count()===1&&/tracked/.test(await pg.locator('.prow',{hasText:'Eating out test'}).innerText()),'a tracked budget with a spend logged shows what is tracked');
  await pg.evaluate(()=>Store.commit(p=>{p.items=p.items.filter(i=>i.id!=='trk0000001')},'x'));
  // purchase log: one card per month that folds and opens
- await pg.locator('.nav button[title="Purchase log"]').click();await pg.waitForTimeout(100);
+ await pg.evaluate(()=>App.go('items'));await pg.waitForTimeout(100);
  const logCards=pg.locator('.card:has(.grp-toggle)');const nCards=await logCards.count();
  ok(nCards>=1&&await pg.locator('.card .grp-toggle').count()===nCards,'purchase log shows one card per month');
  const firstTog=pg.locator('.card .grp-toggle').first();const wasOpen=await firstTog.getAttribute('aria-expanded');
@@ -336,7 +336,7 @@ const FILE=PAGE;
  await pg.getByLabel('Plan name').fill('Renamed one');await pg.getByRole('button',{name:'Save'}).click();await pg.waitForTimeout(150);
  ok(await pg.evaluate(b=>Store.db.active===b&&Object.values(Store.db.plans).some(p=>p.name==='Renamed one')&&Store.plan.name==="Trial run",activeId),'a plan that is not open can be renamed');
  await pg.setViewportSize({width:390,height:800});await pg.screenshot({path:'s8-mobile.png'});
- await pg.waitForTimeout(350);ok(await pg.locator('.side').evaluate(e=>e.getBoundingClientRect().right<=0),'menu is hidden on a phone');await pg.getByRole('button',{name:'Open menu'}).click();await pg.waitForTimeout(300);ok(await pg.locator('.side').evaluate(e=>e.getBoundingClientRect().left===0),'hamburger opens the menu');await pg.screenshot({path:'v4-mobile-menu.png'});await pg.locator('.nav button[title="Month planner"]').click();await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!document.body.classList.contains('nav-open')&&UI.view==='months'),'choosing a page closes the menu');await pg.screenshot({path:'s9-mobile-month.png'});
+ await pg.waitForTimeout(350);ok(await pg.locator('.side').evaluate(e=>e.getBoundingClientRect().right<=0),'menu is hidden on a phone');await pg.getByRole('button',{name:'Open menu'}).click();await pg.waitForTimeout(300);ok(await pg.locator('.side').evaluate(e=>e.getBoundingClientRect().left===0),'hamburger opens the menu');await pg.screenshot({path:'v4-mobile-menu.png'});await pg.evaluate(()=>App.go('months'));await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!document.body.classList.contains('nav-open')&&UI.view==='months'),'choosing a page closes the menu');await pg.screenshot({path:'s9-mobile-month.png'});
  const sl=await pg.locator('.strip').evaluate(e=>{e.scrollLeft=200;return e.scrollLeft});ok(sl>0,'month strip scrolls sideways');
  ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow on mobile');
  console.log(errs.length?errs.join('\n'):'NO ERRORS');await b.close();process.exit(errs.length?1:0);

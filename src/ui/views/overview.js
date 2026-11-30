@@ -5,13 +5,14 @@ import { D, M } from '../../core/dates.js';
 import { fmtNum, money, plainMoney, signed } from '../../core/format.js';
 import { $t, plural } from '../../core/i18n.js';
 import { clamp } from '../../core/util.js';
-import { budgetTrend } from '../../logic/advice.js';
+import { budgetTrend, safeToSpend } from '../../logic/advice.js';
 import { duplicateLines } from '../../logic/audit.js';
-import { loanCalc } from '../../logic/loans.js';
+import { extraPaymentGain } from '../../logic/loans.js';
 import { project } from '../../logic/projection.js';
 import { ctxMenu } from '../components/popover.js';
 import { CAT_NAME } from '../../models/categories.js';
 import { Actions } from '../../state/actions.js';
+import { tickOverdue } from '../helpers.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
@@ -26,7 +27,7 @@ import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { balanceChip, balancesModal } from '../modals/balances.js';
 import { monthEquation } from '../components/monthEquation.js';
-import { monthPosition } from '../../logic/position.js';
+import { monthPosition, overdueLines } from '../../logic/position.js';
 import { goalModal } from '../modals/goal.js';
 import { itemModal, lastBudget, logPurchase, logSpend } from '../modals/item.js';
 import { recModal } from '../modals/recurring.js';
@@ -40,6 +41,26 @@ import { reviewPeriod } from '../../logic/review.js';
 import { forecastScenario } from '../../logic/forecast.js';
 import { goodText, watchText } from './review.js';
 
+/** The extra a month the loan tip tries, and the payoff planner starts with (UI.payExtra). */
+const LOAN_TIP_EXTRA = 50;
+/** The loan tip: with one loan it names it; with several the extra goes to the highest interest first, as on Loans. */
+function loanTipText(gain) {
+  if (gain.count > 1) {
+    return $t(
+      'Putting {0} more a month towards your loans, highest interest first, would save about {1} in interest and make you debt-free {2} sooner.',
+      money(LOAN_TIP_EXTRA),
+      money(gain.saved),
+      plural(gain.sooner, 'month'),
+    );
+  }
+  return $t(
+    'Paying {0} more a month on “{1}” would save about {2} in interest and finish it {3} sooner.',
+    money(LOAN_TIP_EXTRA),
+    gain.order[0],
+    money(gain.saved),
+    plural(gain.sooner, 'month'),
+  );
+}
 function insights() {
   const plan = Store.plan;
   const projection = Store.proj;
@@ -204,27 +225,20 @@ function insights() {
         k: M.parse(b.to),
       }),
     );
-  for (const L of plan.loans) {
-    const c = projection.loans[L.id];
-    if (!c || !L.on || c.end < currentMonth) {
-      continue;
-    }
-    const alt = loanCalc({ ...L, extra: L.extra + 50 });
-    const save = c.int + c.fees - alt.int - alt.fees;
-    const mo = c.sch.length - alt.sch.length;
-    if (save > 1 && mo > 0) {
-      out.push({
-        tone: 'info',
-        text: $t(
-          'Paying {0} more a month on “{1}” would save about {2} and finish {3} sooner.',
-          money(50),
-          L.name,
-          money(save),
-          plural(mo, 'month'),
-        ),
-        act: [$t('Open loans'), () => App.go('loans')],
-      });
-    }
+  // the same sum as the first row of the payoff planner on the Loans page, which "Open loans" shows with this amount
+  const gain = extraPaymentGain(plan, currentMonth, LOAN_TIP_EXTRA);
+  if (gain.saved > 1 && gain.sooner > 0) {
+    out.push({
+      tone: 'info',
+      text: loanTipText(gain),
+      act: [
+        $t('Open loans'),
+        () => {
+          UI.payExtra = LOAN_TIP_EXTRA;
+          App.go('loans');
+        },
+      ],
+    });
   }
   if (summary.avgOut > 0 && m.close + m.savings > 0) {
     const cover = (m.close + m.savings) / summary.avgOut;
@@ -542,19 +556,97 @@ function debtText(debtNow, debtFreeK) {
  * "Safe to spend now": the room above the cushion that no month from now on goes below, so spending it today
  * breaks nothing later (the same rule as "Can I afford this?" and the Wishlist).
  */
-function safeToSpend(projection, fromK, cushion) {
-  const later = projection.months.filter(month => month.k >= fromK);
-  const lowest = later.reduce((low, month) => (month.close < low.close ? month : low), later[0]);
-  const amount = Math.max(0, Math.floor(lowest.close - cushion));
+function safeToSpendTile(projection, fromK, cushion) {
+  const { amount, lowestK } = safeToSpend(projection, fromK, cushion);
   if (amount > 0) {
     return { amount, text: cushion ? $t('keeps every month above your cushion') : $t('keeps every month above zero') };
   }
   return {
     amount,
     text: cushion
-      ? $t('{0} already goes under your cushion', M.label(lowest.k, true))
-      : $t('{0} already goes below zero', M.label(lowest.k, true)),
+      ? $t('{0} already goes under your cushion', M.label(lowestK, true))
+      : $t('{0} already goes below zero', M.label(lowestK, true)),
   };
+}
+/** One line of "Next to pay": its day (or "no fixed day"), whether it asks "paid?", and its note. */
+function dueRow(monthIndex, entry, late) {
+  let when = D.label(entry.date, { weekday: 'short' });
+  if (entry.date === null) {
+    when = $t('No fixed day · {0}', M.label(monthIndex));
+  } else if (late) {
+    when += ' · ' + (entry.amount > 0 ? $t('received?') : $t('paid?'));
+  }
+  return row({
+    title: entry.label,
+    desc: when + (entry.sub ? ' · ' + entry.sub : ''),
+    right: amt(entry.amount),
+    onclick: () => App.go('months', { month: monthIndex }),
+  });
+}
+/** "and 5 more" under a shortened list. */
+const moreLine = count =>
+  count > 0 ? h('div', { class: 'muted small due-more', text: $t('and {0} more', count) }) : null;
+/**
+ * "Next to pay": first the lines of this month whose day has passed without a tick (the same lines the Month planner
+ * asks "paid?" about, logic/position.js), with one button to tick them; then the costs still to pay, soonest first.
+ * Without the first group the card skipped straight to next month's bills while this month's were still open.
+ */
+function nextToPayCard(month, due, today) {
+  const overdue = overdueLines(month, today);
+  const parts = [];
+  if (overdue.length) {
+    parts.push(
+      h('div', { class: 'grp-h', text: $t('Past their date') }),
+      h(
+        'div',
+        { class: 'rows' },
+        overdue.slice(0, 4).map(entry => dueRow(month.k, entry, true)),
+      ),
+      moreLine(overdue.length - 4),
+      h(
+        'div',
+        { class: 'acts due-acts' },
+        btn(
+          $t('Tick {0} past their date', plural(overdue.length, 'line')),
+          () => {
+            tickOverdue(month.key, overdue);
+            // the button goes with the lines it ticked: the keyboard focus moves to the card's title, not the page top
+            requestAnimationFrame(() => {
+              const title = document.querySelector('[data-id="due"] .card h2');
+              if (title) {
+                title.tabIndex = -1;
+                title.focus({ preventScroll: true });
+              }
+            });
+          },
+          'sm',
+          'check',
+        ),
+        btn($t('Open the month'), () => App.go('months', { month: month.k }), 'sm ghost'),
+      ),
+    );
+  }
+  if (due.length) {
+    const room = overdue.length ? 4 : 7;
+    parts.push(
+      overdue.length ? h('div', { class: 'grp-h', text: $t('Still to pay') }) : null,
+      h(
+        'div',
+        { class: 'rows' },
+        due.slice(0, room).map(([monthIndex, entry]) => dueRow(monthIndex, entry, false)),
+      ),
+      moreLine(due.length - room),
+    );
+  }
+  if (!parts.length) {
+    parts.push(h('p', { class: 'muted', text: $t('Nothing left to pay right now.') }));
+  }
+  return card(
+    $t('Next to pay'),
+    overdue.length ? $t('What is past its date first, then what is still to pay.') : $t('Unpaid costs, soonest first.'),
+    null,
+    parts,
+  );
 }
 /** This page offers Design mode (see components/designPages.js). */
 const DESIGN = designable('overview', $t('Overview'));
@@ -662,7 +754,7 @@ V.overview = () => {
     );
   const debtFreeK = debtFreeFrom(projection, currentMonth);
   const lowCls = summary.min < 0 ? 'bad' : summary.min < plan.settings.cushion ? 'warn' : '';
-  const safe = safeToSpend(projection, currentMonth, plan.settings.cushion);
+  const safe = safeToSpendTile(projection, currentMonth, plan.settings.cushion);
   /** One card of the page grid (Design mode can move and resize it). Most cards are a third of the width. */
   const titled = (id, title, el, size) => ({ id, title, el, w: 4, minW: 3, ...size });
   // four numbers, the most useful first: what you can spend safely, where this month ends, the low point, debt.
@@ -801,37 +893,7 @@ V.overview = () => {
       later('insights', $t('Insights'), () => insightsCard(), { cls: 'ov-side', reserve: 430 }),
       later('chart', chartTitle, () => card(chartTitle, null, null, cashChart()), { w: 12, minW: 4, reserve: 365 }),
       titled('calendar', $t('Calendar'), overviewCalendar(), { w: 4, minW: 3 }),
-      later('due', $t('Next to pay'), () => {
-        const due = dueList();
-        return card(
-          $t('Next to pay'),
-          $t('Unpaid costs, soonest first.'),
-          null,
-          due.length
-            ? h(
-                'div',
-                { class: 'rows' },
-                due.slice(0, 7).map(([k, e]) =>
-                  row({
-                    title: e.label,
-                    desc:
-                      (e.date === null ? $t('No fixed day · {0}', M.label(k)) : D.label(e.date, { weekday: 'short' })) +
-                      (e.sub ? ' · ' + e.sub : ''),
-                    right: amt(e.amount),
-                    onclick: () => App.go('months', { month: k }),
-                  }),
-                ),
-                due.length > 7
-                  ? h('div', {
-                      class: 'muted small',
-                      style: 'padding:8px 6px 0',
-                      text: $t('and {0} more', due.length - 7),
-                    })
-                  : null,
-              )
-            : h('p', { class: 'muted', text: $t('Nothing left to pay right now.') }),
-        );
-      }),
+      later('due', $t('Next to pay'), () => nextToPayCard(m, dueList(), today)),
       later('budgets', $t('Budgets this month'), () =>
         budgets.length
           ? card(

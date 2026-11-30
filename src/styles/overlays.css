@@ -15,7 +15,7 @@ dialog.modal.wide {
   width: min(720px, calc(100vw - 24px));
 }
 dialog.modal::backdrop {
-  background: rgba(10, 15, 22, 0.5);
+  background: var(--scrim);
 }
 .modal-in {
   display: flex;
@@ -73,7 +73,7 @@ dialog.modal::backdrop {
   border: 1px solid var(--line-2);
   border-left: 4px solid var(--good);
   box-shadow: var(--shadow-lg);
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   animation: tin 0.18s ease-out;
 }
 .toast .ico {
@@ -95,7 +95,7 @@ dialog.modal::backdrop {
   text-decoration: none;
   font-weight: 400;
   color: var(--faint);
-  font-size: 1.1rem;
+  font-size: var(--fs-figure-sm);
   line-height: 1;
   padding: 0 2px;
 }

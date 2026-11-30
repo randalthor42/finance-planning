@@ -6,6 +6,7 @@
  * and the view (ui/views/review.js) decides how to say it.
  */
 import { r2 } from '../core/util.js';
+import { overdueLines } from './position.js';
 
 const sum = (list, pick) => r2(list.reduce((total, item) => total + pick(item), 0));
 
@@ -77,18 +78,28 @@ export function reviewPeriod(plan, projection, months, today = null) {
   const overBudgets = budgets.filter(budget => budget.spent > budget.planned + 0.005);
   const keptBudgets = budgets.filter(budget => budget.spent > 0 && budget.spent <= budget.planned);
 
+  // Has the person told the app what really happened? Lines past their date that are not ticked, and a running
+  // month whose balance was never checked, mean the figures are still the plan, not real money.
+  const unticked =
+    today === null ? [] : months.flatMap(month => overdueLines(month, today).map(entry => ({ entry, month })));
+  const running = today !== null && first.start <= today && last.end >= today;
+  const current = running ? months.find(month => month.start <= today && month.end >= today) : null;
+  const unchecked = !!current && !current.fix;
+  const reconciled = !unticked.length && !unchecked;
+
   /** What went well. Each item: an id the view knows how to phrase, and the numbers for it. */
   const good = [];
   // Keeping a sliver (under 5% of income and under the cushion) is not worth a green tick.
   const leftOverShare = moneyIn ? leftOver / moneyIn : 0;
   const cushion = plan.settings.cushion;
-  if (leftOver > 0 && (leftOverShare >= 0.05 || (cushion > 0 && leftOver >= cushion))) {
+  // praise about real money waits until the period is reconciled: before that, "kept" is only the plan
+  if (reconciled && leftOver > 0 && (leftOverShare >= 0.05 || (cushion > 0 && leftOver >= cushion))) {
     good.push({ id: 'leftOver', amount: leftOver, share: moneyIn ? leftOver / moneyIn : 0 });
   }
-  if (saved > 0) {
+  if (reconciled && saved > 0) {
     good.push({ id: 'saved', amount: saved, share: moneyIn ? saved / moneyIn : 0 });
   }
-  if (debtChange < -0.005) {
+  if (reconciled && debtChange < -0.005) {
     good.push({ id: 'debtDown', amount: -debtChange });
   }
   // while the period is still running a budget can still be overspent, so it is too early to call it kept
@@ -96,7 +107,7 @@ export function reviewPeriod(plan, projection, months, today = null) {
   if (periodOver && keptBudgets.length && !overBudgets.length) {
     good.push({ id: 'budgetsKept', count: keptBudgets.length, amount: sum(keptBudgets, budget => budget.difference) });
   }
-  if (!negativeMonths.length && !tightMonths.length) {
+  if (reconciled && !negativeMonths.length && !tightMonths.length) {
     good.push({ id: 'aboveCushion' });
   }
   if (months.some(month => month.fix) && unplanned < Math.max(10, moneyOut * 0.02)) {
@@ -105,6 +116,18 @@ export function reviewPeriod(plan, projection, months, today = null) {
 
   /** What to watch, most serious first. */
   const watch = [];
+  // first what the person can settle in a minute: until then every other figure here is the plan
+  if (unticked.length) {
+    watch.push({
+      id: 'unticked',
+      count: unticked.length,
+      amount: sum(unticked, ({ entry }) => Math.abs(entry.amount)),
+      monthIndex: unticked[0].month.k,
+    });
+  }
+  if (unchecked) {
+    watch.push({ id: 'unchecked', monthIndex: current.k });
+  }
   if (negativeMonths.length) {
     const worst = negativeMonths.reduce((a, b) => (b.close < a.close ? b : a));
     watch.push({ id: 'negative', count: negativeMonths.length, amount: worst.close, monthIndex: worst.k });
@@ -150,5 +173,6 @@ export function reviewPeriod(plan, projection, months, today = null) {
     biggest,
     good,
     watch,
+    reconciled,
   };
 }

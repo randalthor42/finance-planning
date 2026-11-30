@@ -61,13 +61,17 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | A page (Overview, Month planner, Trips, …) | `src/ui/views/<name>.js` |
 | An editing window (goal, loan, trip, bill, account, …) | `src/ui/modals/<name>.js` |
 | The menu, routing, rendering | `src/ui/app.js` |
+| Page addresses (`#/months/2026-12/days`), Back and Forward, Android's back button | `src/core/route.js` (pure: address ↔ view state), `src/ui/router.js` (history; `App.go` adds a step), `src/ui/overlayHistory.js` (windows, the bottom sheet and the phone menu close first) |
 | A shared widget (button, modal, form, picker, chart, toast) | `src/ui/components/<name>.js` |
 | How a month is calculated | `src/logic/projection.js` |
 | Loan schedule, payoff planner | `src/logic/loans.js` |
 | Trip costs across a payday | `src/logic/trips.js` |
 | "When can I afford it", budget trends | `src/logic/advice.js` |
 | Forecast methods (measured overrun, recent pace, exponential smoothing, damped trend, stress tests, Monte Carlo range) | `src/logic/forecast.js` |
-| The list of forecasts in the menu, and showing one over the month planner | `FTABS` and `forecastCloses` in `src/ui/views/forecast.js` |
+| The forecasts (the tabs of the Forecast page), and showing one over the month planner | `FTABS` and `forecastCloses` in `src/ui/views/forecast.js` |
+| The menu: its groups, and items that hold several pages (shown as tabs above the page: Income and bills · Subscriptions, Review · Audit) | `MENU` in `src/ui/menu.js`; the tab row (also used by Settings, Tools and Forecast) is `src/ui/components/tabRow.js` |
+| "Add" from anywhere (the + by the search, and in the phone top bar): everything that can be created | `src/ui/addMenu.js` (it reuses each page's editing window) |
+| What the search finds besides plan records (pages, Settings, Tools and Forecast tabs) | `pages()` in `src/ui/modals/search.js` |
 | What the Review page counts as "went well" / "to watch" | `src/logic/review.js` (rules) and `src/ui/views/review.js` (wording) |
 | The consistency rules and the full ledger (Audit page) | `src/logic/audit.js` |
 | What the global search looks through | `src/logic/search.js` (add one entry to `SOURCES`) |
@@ -156,7 +160,9 @@ The UI never edits `Store.plan` directly and never calculates money itself. Plan
    V.myPage = () => page($t('My page'), $t('What this page is for.'), null, card($t('Title'), null, null, content));
    ```
 2. Import it in `src/ui/views/index.js`.
-3. Add one line to `NAV` in `src/ui/app.js`: `['myPage', $t('My page'), 'iconName']`.
+3. Add it to `MENU` in `src/ui/menu.js`: a new item `{ label, icon, views: [['myPage', $t('My page')]] }` in a group, or a
+   second entry in an existing item's `views` to make it a tab of that item. It gets its own address (`#/myPage`), and
+   the search finds it by name.
 
 Nothing else changes. Read data from `Store.plan` and `Store.proj`; change data only through `Actions`.
 

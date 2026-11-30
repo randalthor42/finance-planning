@@ -20,7 +20,7 @@ import { btn } from '../components/button.js';
 import { fanChart } from '../components/charts.js';
 import { dataTable } from '../components/dataTable.js';
 import { info } from '../components/info.js';
-import { card, chip, keep, page, segc } from '../components/layout.js';
+import { card, chip, keep, segc, tabbedPage } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
@@ -686,9 +686,11 @@ export function simCsv(result) {
 
 /**
  * The Simulation page (Forecast › Simulation).
+ * @param {string} title
+ * @param {?HTMLElement} tabs Forecast's row of tabs, shown under the title
  * @returns {Array} the page (layout.js page)
  */
-export function simulationPage(title) {
+export function simulationPage(title, tabs = null) {
   const plan = Store.plan;
   const sim = plan.sim;
   const scenarioId = sim.scenarios.some(s => s.id === UI.simScenario) ? UI.simScenario : null;
@@ -721,7 +723,7 @@ export function simulationPage(title) {
       backtestCard(state.check),
     );
   }
-  return page(
+  return tabbedPage(
     title,
     $t('A range of possible futures, learned from what you really spent. Not one line: many.'),
     [
@@ -738,6 +740,7 @@ export function simulationPage(title) {
         : null,
       ready && result.months.length ? btn($t('Export CSV'), download, '', 'download') : null,
     ],
+    tabs,
     ...body.filter(Boolean),
   );
 }

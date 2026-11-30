@@ -14,6 +14,20 @@ export function roomSeries(proj, cushion) {
   }
   return out;
 }
+/**
+ * "Safe to spend now": the room above the cushion that no month from `fromK` on goes below, so spending it today
+ * breaks nothing later. Rounded DOWN to whole units: showing even 1 more than the room would be the unsafe way to
+ * round. Every page that shows this figure calls this function, so they always agree.
+ * @returns {{amount: number, lowestK: number}} amount is never below 0; lowestK is the month that sets it.
+ */
+export function safeToSpend(proj, fromK, cushion) {
+  const later = proj.months.filter(month => month.k >= fromK);
+  if (!later.length) {
+    return { amount: 0, lowestK: fromK };
+  }
+  const lowest = later.reduce((low, month) => (month.close < low.close ? month : low), later[0]);
+  return { amount: Math.max(0, Math.floor(lowest.close - cushion)), lowestK: lowest.k };
+}
 /** Earliest month (from fromK) in which a one-off cost fits without any later month dropping under the cushion. null = not within the plan. */
 export function firstFit(proj, cushion, cost, fromK) {
   const room = roomSeries(proj, cushion);

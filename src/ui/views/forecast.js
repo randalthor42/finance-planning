@@ -11,8 +11,9 @@ import { App } from '../app.js';
 import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
 import { info } from '../components/info.js';
-import { card, page, segc } from '../components/layout.js';
+import { card, segc, tabbedPage } from '../components/layout.js';
 import { h } from '../dom.js';
+import { tabRow } from '../components/tabRow.js';
 import { memo } from '../memo.js';
 import { UI, nowK } from '../state.js';
 import { simulation } from '../simRun.js';
@@ -283,8 +284,15 @@ V.forecast = () => {
     App.render();
   };
 
+  // the ways of looking ahead, as tabs under the title (each has its own address: #/forecast/pace)
+  const tabs = tabRow({
+    label: $t('Forecast'),
+    tabs: FTABS,
+    current: type,
+    go: key => App.go('forecast', { ftab: key }),
+  });
   if (type === 'sim') {
-    return simulationPage($t('Forecast: {0}', forecastName(type)));
+    return simulationPage($t('Forecast: {0}', forecastName(type)), tabs);
   }
   const isScenario = type !== 'plan';
   const { result } = type === 'plan' ? {} : runForecast(type);
@@ -389,13 +397,14 @@ V.forecast = () => {
     ...forecastInputs(type, setForecast),
   ].filter(Boolean);
 
-  return page(
+  return tabbedPage(
     $t('Forecast: {0}', forecastName(type)),
-    $t('Where your money is heading. Pick another way of looking ahead in the menu.'),
+    $t('Where your money is heading.'),
     [
       type !== 'plan' ? btn($t('Show in the month planner'), showInPlanner, '', 'calendar') : null,
       btn($t('Export CSV'), download, '', 'download'),
     ],
+    tabs,
     card(
       null,
       null,

@@ -30,7 +30,7 @@
   gap: 10px;
   padding: 2px 8px;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--fs-title);
   letter-spacing: -0.01em;
 }
 .brand svg {
@@ -81,7 +81,7 @@
 }
 .save-state {
   flex: 1;
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--faint);
   display: flex;
   align-items: center;
@@ -101,7 +101,7 @@ button.save-state {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   padding: 4px 6px;
   margin: -4px 0 -4px -6px;
   border-radius: 6px;
@@ -134,9 +134,9 @@ main {
   width: 100%;
   margin: 0 auto;
 }
-/* wide tables (forecast, audit ledger) use the whole width */
-main[data-view='forecast'],
-main[data-view='audit'] {
+/* the forecast's wide table (13 columns) uses the whole width. Not the Audit: it is a tab of Review, and the two
+   keep one width so switching between them does not move the page (its ledger has 6 or 7 columns) */
+main[data-view='forecast'] {
   max-width: none;
 }
 .head {
@@ -201,6 +201,21 @@ main[data-view='audit'] {
 }
 
 /* global search: the trigger in the menu and the result rows */
+/* the search and the "Add" icon share one row (ui/app.js) */
+.side-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.side-tools .searchbtn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.side-tools .addbtn {
+  flex: none;
+}
 .searchbtn {
   display: flex;
   align-items: center;
@@ -213,7 +228,7 @@ main[data-view='audit'] {
   background: var(--surface);
   color: var(--muted);
   font: inherit;
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   cursor: pointer;
   text-align: left;
 }
@@ -228,7 +243,7 @@ main[data-view='audit'] {
 }
 .searchbtn kbd {
   font: inherit;
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   padding: 1px 5px;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -249,7 +264,7 @@ main[data-view='audit'] {
 }
 .searchrow .d {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 
@@ -279,6 +294,6 @@ main[data-view='audit'] {
 }
 .searchbox .inp {
   width: 100%;
-  font-size: 1rem;
+  font-size: var(--fs-title);
   padding: 10px 12px;
 }

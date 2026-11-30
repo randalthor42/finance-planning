@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normPlan } from '../../src/models/plan.js';
 import { project } from '../../src/logic/projection.js';
-import { screenExtraCost } from '../../src/logic/advice.js';
+import { roomSeries, safeToSpend, screenExtraCost } from '../../src/logic/advice.js';
 import { wishCalc } from '../../src/logic/wishes.js';
 import { D, M } from '../../src/core/dates.js';
 
@@ -49,4 +49,14 @@ test('screening a wish gives the same verdict as projecting it, for every month 
     }
   }
   assert.equal(compared, 42);
+});
+
+test('safe to spend is the lowest later month above the cushion, rounded down', () => {
+  const proj = { months: [{ k: 10, close: 900.6 }, { k: 11, close: 1774.9 }, { k: 12, close: 2000 }], summary: { s0: 10 } };
+  // from month 11: the lowest later month is 1774.9; above a 500 cushion that is 1274.9, shown as 1274
+  assert.deepEqual(safeToSpend(proj, 11, 500), { amount: 1274, lowestK: 11 });
+  // the same room as the series the Wishlist and the tools screen with, never rounded up past it
+  assert.ok(safeToSpend(proj, 11, 500).amount <= roomSeries(proj, 500)[1]);
+  // never below zero: the shortfall is reported by the month that causes it
+  assert.deepEqual(safeToSpend(proj, 10, 1000), { amount: 0, lowestK: 10 });
 });

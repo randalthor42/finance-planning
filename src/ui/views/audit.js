@@ -43,17 +43,22 @@ const groupName = group =>
   })[group] || group;
 
 /** One line per rule; when they all pass they sit folded under a single "All checks pass" line. */
+/** Wide enough for the checks to sit beside the ledger (styles: .audit-grid). */
+const WIDE = '(min-width: 1440px)';
+/**
+ * The rules, one quiet line each: a passed rule is a tick and its sentence, a failed one is in red with where it
+ * fails. When all pass they fold under one line on narrow screens, and stay open beside the ledger on wide ones.
+ */
 function checksList(checks, failed) {
-  const notes = h(
-    'div',
-    { class: 'notes' },
+  const list = h(
+    'ul',
+    { class: 'checklist' },
     checks.map(check =>
       h(
-        'div',
-        { class: 'note ' + (check.ok ? 'good' : 'bad') },
+        'li',
+        { class: check.ok ? '' : 'bad' },
         icon(check.ok ? 'check' : 'alert'),
-        h('div', {
-          class: 'grow',
+        h('span', {
           text: check.ok
             ? ruleText(check.id)
             : $t('{0} Fails in: {1}', ruleText(check.id), check.failures.slice(0, 6).join(', ')),
@@ -62,9 +67,14 @@ function checksList(checks, failed) {
     ),
   );
   if (failed.length) {
-    return notes;
+    return list;
   }
-  return h('details', { class: 'more' }, h('summary', { text: $t('✓ All {0} checks pass', checks.length) }), notes);
+  return h(
+    'details',
+    { class: 'more', open: matchMedia(WIDE).matches },
+    h('summary', { text: $t('All {0} checks pass', checks.length) }),
+    list,
+  );
 }
 /** "Bills that look entered twice": same name, amount, day and account (often a row copied by accident). */
 function duplicatesNote(plan) {
@@ -134,66 +144,71 @@ V.audit = () => {
     $t('Audit'),
     $t('Proof that the numbers add up: the rules the planner checks, and every line with the balance after it.'),
     [btn($t('Download the full ledger (CSV)'), download, '', 'download')],
-    card(
-      failed.length ? $t('{0} of {1} checks failed', failed.length, checks.length) : $t('Checks'),
-      failed.length
-        ? $t('A failed check means a number somewhere is wrong. Please export a backup and report it.')
-        : null,
-      null,
-      checksList(checks, failed),
-      duplicatesNote(plan),
-    ),
-    card(
-      $t('Ledger'),
-      $t('Every line in order, with the balance after it. Click a column to sort.'),
-      segc(
-        [
-          ['month', M.label(currentMonth)],
-          ['all', $t('Whole plan')],
-        ],
-        scope,
-        value => {
-          UI.auditScope = value;
-          App.render();
-        },
+    // the checks beside the ledger on a wide screen, above it on a narrow one
+    h(
+      'div',
+      { class: 'audit-grid' },
+      card(
+        failed.length ? $t('{0} of {1} checks failed', failed.length, checks.length) : $t('Checks'),
+        failed.length
+          ? $t('A failed check means a number somewhere is wrong. Please export a backup and report it.')
+          : null,
+        null,
+        checksList(checks, failed),
+        duplicatesNote(plan),
       ),
-      dataTable({
-        id: 'audit-' + scope,
-        rows,
-        maxHeight: '70vh',
-        pageSize: 200,
-        rowProps: row => ({ class: row.paid ? '' : 'dim' }),
-        columns: [
-          // one month needs no Month column
-          scope === 'all'
-            ? { label: $t('Month'), value: row => row.monthIndex, cell: row => M.label(row.monthIndex) }
-            : null,
-          {
-            label: $t('Date'),
-            value: row => row.date,
-            cell: row => (row.date === null ? $t('No fixed day') : D.label(row.date)),
+      card(
+        $t('Ledger'),
+        $t('Every line in order, with the balance after it.'),
+        segc(
+          [
+            ['month', M.label(currentMonth)],
+            ['all', $t('Whole plan')],
+          ],
+          scope,
+          value => {
+            UI.auditScope = value;
+            App.render();
           },
-          { label: $t('Type'), align: 'left', value: row => groupName(row.group), cell: row => groupName(row.group) },
-          {
-            label: $t('Name'),
-            align: 'left',
-            value: row => row.label,
-            cell: row => row.label + (row.detail ? ' · ' + row.detail : ''),
-          },
-          {
-            label: $t('Amount'),
-            value: row => row.amount,
-            cell: row => (row.onCard ? $t('{0} on a card', money(row.onCard)) : signed(row.amount)),
-            cellProps: row => ({ class: row.amount < 0 ? '' : row.amount > 0 ? 'good' : 'muted' }),
-          },
-          { label: $t('Paid'), value: row => Number(row.paid), cell: row => (row.paid ? $t('yes') : $t('not yet')) },
-          {
-            label: $t('Balance after'),
-            value: row => row.balance,
-            cell: row => h('b', { class: row.balance < 0 ? 'bad' : '', text: money(row.balance) }),
-          },
-        ].filter(Boolean),
-      }),
+        ),
+        dataTable({
+          id: 'audit-' + scope,
+          rows,
+          maxHeight: '70vh',
+          pageSize: 200,
+          rowProps: row => ({ class: row.paid ? '' : 'dim' }),
+          columns: [
+            // one month needs no Month column
+            scope === 'all'
+              ? { label: $t('Month'), value: row => row.monthIndex, cell: row => M.label(row.monthIndex) }
+              : null,
+            {
+              label: $t('Date'),
+              value: row => row.date,
+              cell: row => (row.date === null ? $t('No fixed day') : D.label(row.date)),
+            },
+            { label: $t('Type'), align: 'left', value: row => groupName(row.group), cell: row => groupName(row.group) },
+            {
+              label: $t('Name'),
+              align: 'left',
+              value: row => row.label,
+              cell: row => row.label + (row.detail ? ' · ' + row.detail : ''),
+            },
+            {
+              label: $t('Amount'),
+              value: row => row.amount,
+              cell: row => (row.onCard ? $t('{0} on a card', money(row.onCard)) : signed(row.amount)),
+              cellProps: row => ({ class: row.amount < 0 ? '' : row.amount > 0 ? 'good' : 'muted' }),
+            },
+            { label: $t('Paid'), value: row => Number(row.paid), cell: row => (row.paid ? $t('yes') : $t('not yet')) },
+            {
+              label: $t('Balance after'),
+              value: row => row.balance,
+              cell: row => h('b', { class: row.balance < 0 ? 'bad' : '', text: money(row.balance) }),
+            },
+          ].filter(Boolean),
+        }),
+      ),
     ),
   );
 };

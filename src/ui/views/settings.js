@@ -12,11 +12,12 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn, ibtn } from '../components/button.js';
 import { info } from '../components/info.js';
-import { card, chip, page, row, segc } from '../components/layout.js';
+import { card, chip, row, segc, tabbedPage } from '../components/layout.js';
 import { designPages } from '../components/designPages.js';
 import { confirmModal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { h } from '../dom.js';
+import { tabRow } from '../components/tabRow.js';
 import { exportModal, importFlow } from '../modals/backup.js';
 import { newPlanModal, renamePlanModal, rollModal, settingsModal } from '../modals/settings.js';
 import { UI, curK, monthAt } from '../state.js';
@@ -394,23 +395,12 @@ V.settings = () => {
       ),
     ],
   };
-  return page(
+  // the chosen tab says which part this is: no subtitle repeating it
+  return tabbedPage(
     $t('Settings'),
-    STABS.find(t => t[0] === tab)[1],
     null,
-    h(
-      'div',
-      { class: 'subnav', role: 'tablist' },
-      STABS.map(t =>
-        h('button', {
-          type: 'button',
-          role: 'tab',
-          'aria-selected': String(t[0] === tab),
-          text: t[1],
-          onclick: () => App.go('settings', { stab: t[0] }),
-        }),
-      ),
-    ),
+    null,
+    tabRow({ label: $t('Settings'), tabs: STABS, current: tab, go: key => App.go('settings', { stab: key }) }),
     // one column on narrow screens; on wide ones the cards of a section sit in two columns (settings-cols), except
     // the sections listed in ONE_COLUMN, where each card takes a whole row
     h('div', { class: 'settings-cols' + (ONE_COLUMN.has(tab) ? ' one' : '') }, pages[tab]()),

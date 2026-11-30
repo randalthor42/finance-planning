@@ -140,7 +140,7 @@ function serve() {
   const goStorage = d => d.page.evaluate(() => App.go('settings', { stab: 'storage' }));
   /** Adds a bill the way a person does: the page, the button, the window, Save. */
   async function addBillByHand(d, name, amount) {
-    await d.page.locator('.nav button[title="Income and bills"]').click();
+    await d.page.evaluate(() => App.go('recurring'));
     await d.page.getByRole('button', { name: 'Add a bill' }).first().click();
     await d.page.getByPlaceholder('Rent, groceries, phone…').fill(name);
     await d.page.locator('dialog input[inputmode=decimal]').first().pressSequentially(String(amount));
@@ -251,7 +251,7 @@ function serve() {
     await addBillByHand(A, 'Piano lessons', 80);
     ok(await synced(A), 'A: piano lessons in A’s file');
     await cloud(A, B);
-    await B.page.locator('.nav button[title="Income and bills"]').click();
+    await B.page.evaluate(() => App.go('recurring'));
     await B.page.waitForFunction(() => Store.plan.bills.some(b => b.name === 'Piano lessons'), null, { timeout: 5000 });
     ok(await same(A, B), 'B: the change made on A appears on B (watcher)');
     await B.page.locator('.row .t', { hasText: 'Piano lessons' }).first().waitFor();

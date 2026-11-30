@@ -23,6 +23,20 @@ export const page = (title, sub, acts, ...body) => [
   ...body,
 ];
 /**
+ * A page whose parts are tabs (Settings, Tools, Forecast): `tabs` (components/tabRow.js) belongs to the head, under
+ * the title. On a phone it comes before the buttons, which act on the tab that is chosen (features.css .has-tabs).
+ */
+export const tabbedPage = (title, sub, acts, tabs, ...body) => [
+  h(
+    'div',
+    { class: 'head has-tabs' },
+    h('div', null, h('h1', { text: title }), sub ? h('p', { text: sub }) : null),
+    h('div', { class: 'acts' }, acts),
+    tabs,
+  ),
+  ...body,
+];
+/**
  * A page whose cards can be arranged: the usual head with a "Design mode" checkbox beside `acts`, and the cards on a
  * grid of 12 columns. `key` names the page for its saved layout; `cards` are GridCard objects (see designGrid.js):
  * { id, title, el, w, h }, in their default order. `options` go to designGrid (layoutKey, ordered, note), and
@@ -153,7 +167,7 @@ export const mono = name => {
   }
   return h('span', {
     class: 'mono',
-    style: `background:hsl(${hue} 42% 42%)`,
+    style: `--mono-hue:${hue}`,
     'aria-hidden': 'true',
     text: (name.trim()[0] || '?').toUpperCase(),
   });
@@ -170,7 +184,7 @@ export const moreMenu = items =>
       'aria-haspopup': 'menu',
       onclick: event => ctxMenu(event, items),
     },
-    icon('menu'),
+    icon('more'),
   );
 export const cardDel = (list, id) => ibtn($t('Delete'), () => remove(list, id), 'ghost sm', 'trash');
 export const keep = (key, summary, build) => {

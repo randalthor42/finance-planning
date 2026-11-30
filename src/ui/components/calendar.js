@@ -93,7 +93,7 @@ import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { UI } from '../state.js';
 import { btn, ibtn } from './button.js';
-import { amt, row } from './layout.js';
+import { amt, chip, row } from './layout.js';
 import { gridGestures } from './gestures.js';
 import { closePop, ctxMenu, popover } from './popover.js';
 import { closeSheet, setSheet, sheetFollow, sheetRelease, sheetState, sheetToggleLabel, showSheet } from './sheet.js';
@@ -995,7 +995,7 @@ export function calendar(options) {
                     openMenu(e, menu);
                   },
                 },
-                icon('menu'),
+                icon('more'),
               )
             : null,
         ],
@@ -1050,7 +1050,6 @@ export function calendar(options) {
         span && n !== null ? $t('Day {0} of {1}', n - ev.date + 1, lastDay(ev) - ev.date + 1) : null,
         ev.sub,
         (groups.get(ev.group) || {}).label,
-        doneText,
       ].filter(Boolean);
       const menu = (o.eventMenu ? o.eventMenu(ev) : []).filter(Array.isArray);
       let actions = [];
@@ -1078,6 +1077,8 @@ export function calendar(options) {
           { class: 'sheet-ev-h' },
           h('i', { class: 'cal-dot' + (ev.tentative ? ' tentative' : ''), 'aria-hidden': 'true' }),
           h('b', { text: ev.title }),
+          // paid or received says so in words next to the title, so a quieter colour is never the only sign
+          doneText ? chip(doneText) : null,
           h('span', { class: 'grow' }),
           ev.amount !== null ? amt(ev.amount) : null,
         ),

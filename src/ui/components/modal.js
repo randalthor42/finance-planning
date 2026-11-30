@@ -8,6 +8,7 @@ import { btn } from './button.js';
 import { POP, closePop } from './popover.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
+import { closed, opened } from '../overlayHistory.js';
 
 /* --- 6.6 modals, forms, toasts --- */
 export function modal({ title, body, foot, wide, onClose, guard, err }) {
@@ -71,6 +72,7 @@ export function modal({ title, body, foot, wide, onClose, guard, err }) {
     }
   });
   d.addEventListener('close', () => {
+    closed(step);
     closePop();
     if (onClose) {
       onClose();
@@ -79,6 +81,8 @@ export function modal({ title, body, foot, wide, onClose, guard, err }) {
   });
   document.body.append(d);
   d.showModal();
+  // Back closes the window as its X does (a window with unsaved changes asks first)
+  const step = opened(tryClose);
   return d;
 }
 /**

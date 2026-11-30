@@ -46,6 +46,16 @@ export function goodText(item) {
 /** One sentence for each thing to watch, with what it costs over a year where that helps. */
 export function watchText(item) {
   switch (item.id) {
+    case 'unticked':
+      return $t(
+        '{0} past their date not ticked yet. Until they are, these figures are the plan, not what happened.',
+        plural(item.count, 'line'),
+      );
+    case 'unchecked':
+      return $t(
+        'Your balance has not been checked in {0}. Update your balances to see how it really went.',
+        M.label(item.monthIndex, true),
+      );
     case 'negative':
       return $t(
         '{0} below zero, the worst at {1} in {2}.',
@@ -260,7 +270,15 @@ V.review = () => {
         $t('What went well'),
         null,
         null,
-        insightList(review.good, goodText, 'good', 'check', $t('Nothing stands out yet.')),
+        insightList(
+          review.good,
+          goodText,
+          'good',
+          'check',
+          review.reconciled
+            ? $t('Nothing stands out yet.')
+            : $t('Tick what has happened and check your balance, and this shows how it went.'),
+        ),
       ),
       card(
         $t('What to watch'),

@@ -1,4 +1,4 @@
-// Browser tests for "My calendar" (Plans and goals): appointments, drafts and applying them, what of the plan it shows.
+// Browser tests for "My calendar" (next to the Month planner in the menu): appointments, drafts and applying them, what of the plan it shows.
 // Run with: npm run test:ui (needs only the sample plan). The clock is fixed on 5 November 2026, so the sample plan and
 // every date below are the same on every run. CHROMIUM=/path/to/chrome uses another browser than Playwright's own.
 const path = require('path');
@@ -38,9 +38,10 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const fill = async (label, value) => dialog().locator('.fld', { hasText: label }).first().locator('input').first().fill(value);
 
   /* ---------- the page ---------- */
-  const group = pg.locator('.navg', { hasText: 'Plans and goals' });
-  ok((await group.locator('.navi').first().getAttribute('data-view')) === 'agenda', 'My calendar is the first page of Plans and goals');
-  await group.locator('.navi[data-view="agenda"]').click();
+  // a page by its name, as a menu section and its tabs open it (App.go, which also asks before My calendar is left)
+  const openPage = view => pg.evaluate(name => App.go(name), view);
+  ok((await pg.locator('#side .navg').first().locator('.navi[data-view="agenda"]').count()) === 1, 'My calendar is in the first group, next to the planner');
+  await pg.locator('#side .navi[data-view="agenda"]').click();
   ok((await pg.locator('h1').textContent()) === 'My calendar', 'the page is called My calendar');
   await cal.waitFor();
   ok((await cal.getAttribute('data-mode')) === 'full', 'a wide screen shows the full month');
@@ -128,14 +129,14 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await countDrafts()) === 2 && (await pg.evaluate(() => Store.plan.items.length)) === itemsBefore, 'Undo makes it a draft again');
 
   /* ---------- leaving with drafts asks first ---------- */
-  await group.locator('.navi[data-view="wishes"]').click();
+  await openPage('wishes');
   ok((await dialog().locator('h2').textContent()) === 'Add your drafts to your plan?', 'leaving the page with new drafts asks');
   await dialog().getByRole('button', { name: 'Keep as drafts' }).click();
   ok((await pg.locator('h1').textContent()) === 'Wishlist', 'Keep as drafts goes on to the page');
-  await group.locator('.navi[data-view="agenda"]').click();
-  await group.locator('.navi[data-view="trips"]').click();
+  await openPage('agenda');
+  await openPage('trips');
   ok((await pg.locator('h1').textContent()) === 'Trips and events', 'it asks once, not every time');
-  await group.locator('.navi[data-view="agenda"]').click();
+  await openPage('agenda');
 
   /* ---------- what it shows of the plan ---------- */
   await pg.getByRole('button', { name: 'Customise' }).click();

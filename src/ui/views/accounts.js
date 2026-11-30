@@ -177,6 +177,23 @@ function accountTable(accounts, projection, monthPosition) {
   });
 }
 
+/**
+ * Under "In your accounts": when it differs from "You have now" in the month's sum, by how much, so two figures for
+ * "my money" never sit side by side unexplained; when they agree, when the balances were last checked.
+ */
+function accountsNote(month, inAccounts) {
+  const difference = inAccounts - positionOf(month, Store.day).now;
+  if (Math.abs(difference) >= 0.5) {
+    if (difference > 0) {
+      return $t('{0} more than “You have now”: update your balances to match', money(difference));
+    }
+    return $t('{0} less than “You have now”: update your balances to match', money(-difference));
+  }
+  if (month.fix && month.fix.d !== null) {
+    return $t('checked on {0}', D.label(month.fix.d));
+  }
+  return $t('not checked this month yet');
+}
 /** This page offers Design mode (see components/designPages.js). */
 const DESIGN = designable('accounts', $t('Accounts'));
 V.accounts = () => {
@@ -310,25 +327,22 @@ V.accounts = () => {
     [
       {
         id: 'kpi-spend',
-        title: $t('To spend now'),
+        title: $t('In your accounts'),
         w: 4,
         minW: 2,
         el: kpi(
           h(
             'div',
             { class: 'l' },
-            $t('To spend now'),
+            $t('In your accounts'),
             info(
               $t(
-                'Bank accounts plus cash. Ticking something as paid after your last update takes it out of the account it was paid from.',
+                'Bank accounts plus cash, as you last entered them. Ticking something as paid takes it out of the account it was paid from. “You have now” in the sum below is what the plan works out from this month’s paid lines; updating your balances makes the two the same.',
               ),
             ),
           ),
           h('div', { class: 'v ' + (spend < 0 ? 'bad' : ''), text: money(spend) }),
-          h('div', {
-            class: 's',
-            text: m.fix && m.fix.d !== null ? $t('checked on {0}', D.label(m.fix.d)) : $t('not checked this month yet'),
-          }),
+          h('div', { class: 's', text: accountsNote(m, spend) }),
         ),
       },
       {

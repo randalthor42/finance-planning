@@ -119,7 +119,8 @@ export function itemModal(id, preset, title, target = inPlan) {
           ]
         : []),
       { k: 'name', type: 'text', label: $t('Description'), ph: $t('Water, trousers, concert tickets…'), list: names() },
-      { k: 'amount', type: 'money', label: $t('Amount'), half: true },
+      // a new transaction starts at its amount: the budget and the description are often left as they are
+      { k: 'amount', type: 'money', label: $t('Amount'), half: true, first: true },
       {
         k: 'date',
         type: 'date',

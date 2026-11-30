@@ -21,11 +21,16 @@ const op = sign => h('div', { class: 'op', 'aria-hidden': 'true', text: sign });
 
 /**
  * @param {ReturnType<import('../../logic/position.js').monthPosition>} position
- * @param {{endLabel: string, endClass?: string, status?: Node|string|null, perDayText?: string|null}} options
- *   status: shown under "You have now" (the balance check chip); perDayText: shown under "Budgets left";
+ * @param {{endLabel: string, startLabel?: string, endClass?: string, status?: Node|string|null,
+ *   perDayText?: string|null}} options
+ *   startLabel: the first term's name ("You have now" by default; a month not started yet "Starts with");
+ *   status: shown under the first term (the balance check chip); perDayText: shown under "Budgets left";
  *   pulse: terms that just changed ('now', 'comingIn', 'toPay'), highlighted briefly so the person sees what moved.
  */
-export function monthEquation(position, { endLabel, endClass = '', status = null, perDayText = null, pulse = [] }) {
+export function monthEquation(
+  position,
+  { endLabel, startLabel = $t('You have now'), endClass = '', status = null, perDayText = null, pulse = [] },
+) {
   const small = text => (text ? h('div', { class: 's', text }) : null);
   const statusNode = typeof status === 'string' ? small(status) : status;
   // the box is a size container: the sum lays itself out by the width of the card it sits in, not of the screen
@@ -38,7 +43,8 @@ export function monthEquation(position, { endLabel, endClass = '', status = null
         class: 'meq',
         role: 'group',
         'aria-label': $t(
-          '{0} now, plus {1} coming in, minus {2} to pay, minus {3} in budgets: {4}',
+          '{0}: {1}, plus {2} coming in, minus {3} to pay, minus {4} in budgets: {5}',
+          startLabel,
           money(position.now),
           money(position.comingIn),
           money(position.toPay),
@@ -46,7 +52,7 @@ export function monthEquation(position, { endLabel, endClass = '', status = null
           money(position.close),
         ),
       },
-      term($t('You have now'), position.now, {
+      term(startLabel, position.now, {
         className: position.now < 0 ? 'bad' : '',
         sub: statusNode,
         pulse: pulse.includes('now'),

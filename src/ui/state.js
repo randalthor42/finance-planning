@@ -39,6 +39,8 @@ export const UI = {
   closedGroups: new Set(),
   /** Month planner: budgets whose logged spends are unfolded ('YYYY-MM:billId'). Folded by default. */
   openBudgets: new Set(),
+  /** Month planner, Day by day: runs of empty days the person unfolded ('YYYY-MM:firstDay'). Folded by default. */
+  openDayRuns: new Set(),
   /** Transactions page: months the person folded or opened by hand ({ 'YYYY-MM': true when folded }). Past months start folded. */
   itemMonths: {},
   /** Sort of each data table by its id: { column, descending }. */
@@ -58,7 +60,6 @@ export const UI = {
   /** A forecast shown on top of the month planner, or null. Display only: the plan is not changed. */
   overlay: null,
   /** The open menu item's sub-sections are folded away (click the item again to open them). */
-  subClosed: false,
   /** Accounts page: 'cards' or 'list'. */
   accountView: 'cards',
   /** The page whose cards are being arranged (Design mode, components/designGrid.js), or null. Ends on leaving it. */

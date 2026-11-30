@@ -14,54 +14,16 @@ import { searchModal } from './modals/search.js';
 import { UI } from './state.js';
 import { Lock, applyPrivacy } from './lock.js';
 import { checkReminders } from './reminders.js';
-import { FTABS } from './views/forecast.js';
 import { langPicker } from './views/language.js';
 import { LEAVE, V } from './views/registry.js';
+import { MENU, itemOf, viewName } from './menu.js';
+import { tabRow } from './components/tabRow.js';
+import { addMenu } from './addMenu.js';
+import { startRouter, syncRoute, willNavigate } from './router.js';
+import { closed, opened } from './overlayHistory.js';
 import { syncIcon } from './views/syncSettings.js';
-import { STABS } from './views/settings.js';
-import { TOOLS } from './views/tools.js';
 
 /* --- 6.10 shell --- */
-/** The menu, in groups. A view with sub-sections lists them under itself while it is open. */
-const NAV = [
-  [
-    '',
-    [
-      ['overview', $t('Overview'), 'home'],
-      ['months', $t('Month planner'), 'calendar'],
-      ['forecast', $t('Forecast'), 'table'],
-      ['review', $t('Review'), 'chart'],
-      ['audit', $t('Audit'), 'check'],
-    ],
-  ],
-  [
-    $t('Money'),
-    [
-      ['accounts', $t('Accounts'), 'bank'],
-      ['recurring', $t('Income and bills'), 'repeat'],
-      ['subs', $t('Subscriptions'), 'list'],
-      ['items', $t('Transactions'), 'tag'],
-    ],
-  ],
-  [
-    $t('Plans and goals'),
-    [
-      ['agenda', $t('My calendar'), 'agenda'],
-      ['trips', $t('Trips and events'), 'plane'],
-      ['wishes', $t('Wishlist'), 'star'],
-      ['goals', $t('Savings goals'), 'target'],
-      ['loans', $t('Loans'), 'copy'],
-    ],
-  ],
-  [
-    $t('More'),
-    [
-      ['tools', $t('Tools'), 'clock'],
-      ['settings', $t('Settings'), 'gear'],
-    ],
-  ],
-];
-const NAV_ALL = NAV.flatMap(g => g[1]);
 /**
  * Where the changes went, at the foot of the menu: the browser storage and, when it is on, the data file
  * (state/fileSync.js). When something needs the person (permission for the file, no file chosen, an error) it is a
@@ -110,12 +72,10 @@ function saveState() {
   }
   return badge($t('Saved'), $t('Every change is saved in this browser straight away.'));
 }
-const SUBS = { settings: () => [STABS, 'stab'], tools: () => [TOOLS, 'ttab'], forecast: () => [FTABS, 'ftab'] };
 function renderSide() {
   const db = Store.db;
   const toStorage = () => App.go('settings', { stab: 'storage' });
   const plans = Object.values(db.plans);
-  const current = NAV_ALL.find(n => n[0] === UI.view);
   const logo = () =>
     sv(
       'svg',
@@ -219,41 +179,45 @@ function renderSide() {
           icon('lock'),
         )
       : null;
-  const item = n => {
-    const hasSub = !!SUBS[n[0]] && UI.view === n[0];
-    const sub = hasSub && !UI.subClosed ? SUBS[n[0]]() : null;
+  // the menu (ui/menu.js). An item that holds several pages lists the others under it as links, so each page is one
+  // click away and can be found in the menu; on the page they are tabs
+  const activeItem = itemOf(UI.view);
+  const subLinks = entry =>
+    entry.views.length > 1
+      ? h(
+          'div',
+          { class: 'subitems' },
+          entry.views.slice(1).map(([view, name]) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                'data-view': view,
+                'aria-current': UI.view === view ? 'page' : null,
+                onclick: () => App.go(view),
+              },
+              h('span', { text: name }),
+            ),
+          ),
+        )
+      : null;
+  const item = entry => {
+    const first = entry.views[0][0];
     return [
       h(
         'button',
         {
           type: 'button',
           class: 'navi',
-          'data-view': n[0],
-          'aria-current': UI.view === n[0] ? 'page' : null,
-          'aria-expanded': hasSub ? String(!UI.subClosed) : null,
-          title: n[1],
-          onclick: () => (hasSub ? App.toggleSub() : App.go(n[0])),
+          'data-view': first,
+          'aria-current': UI.view === first || (activeItem === entry && entry.views.length === 1) ? 'page' : null,
+          title: entry.label,
+          onclick: () => App.go(first),
         },
-        icon(n[2]),
-        h('span', { text: n[1] }),
+        icon(entry.icon),
+        h('span', { text: entry.label }),
       ),
-      sub
-        ? h(
-            'div',
-            { class: 'subitems' },
-            sub[0].map((t, i) =>
-              h(
-                'button',
-                {
-                  type: 'button',
-                  'aria-current': (UI[sub[1]] || sub[0][0][0]) === t[0] ? 'true' : null,
-                  onclick: () => App.go(n[0], { [sub[1]]: t[0] }),
-                },
-                h('span', { text: t[1] }),
-              ),
-            ),
-          )
-        : null,
+      subLinks(entry),
     ];
   };
   $('#side').replaceChildren(
@@ -273,17 +237,42 @@ function renderSide() {
         icon('x'),
       ),
     ),
+    // search, and "Add": one menu of everything that can be created, from any page (ui/addMenu.js), as an icon so the
+    // menu stays the same length
     h(
-      'button',
-      { type: 'button', class: 'searchbtn', title: $t('Search your plan (Ctrl K)'), onclick: searchModal },
-      icon('list'),
-      h('span', { class: 'grow', text: $t('Search…') }),
-      h('kbd', { text: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K' }),
+      'div',
+      { class: 'side-tools' },
+      h(
+        'button',
+        { type: 'button', class: 'searchbtn', title: $t('Search your plan (Ctrl K)'), onclick: searchModal },
+        icon('list'),
+        h('span', { class: 'grow', text: $t('Search…') }),
+        h('kbd', { text: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K' }),
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn icon addbtn',
+          'aria-label': $t('Add'),
+          'aria-haspopup': 'menu',
+          title: $t('Add'),
+          onclick: addMenu,
+        },
+        icon('plus'),
+      ),
     ),
     h(
       'nav',
       { class: 'nav', 'aria-label': $t('Sections') },
-      NAV.map(g => h('div', { class: 'navg' }, g[0] ? h('div', { class: 'navh', text: g[0] }) : null, g[1].map(item))),
+      MENU.map(group =>
+        h(
+          'div',
+          { class: 'navg' },
+          group.label ? h('div', { class: 'navh', text: group.label }) : null,
+          group.items.map(item),
+        ),
+      ),
     ),
     h('div', { class: 'side-foot' }, langPicker(), saveState(), syncIcon(toStorage), eye(), lockNow(), undo(), redo()),
   );
@@ -301,15 +290,68 @@ function renderSide() {
       icon('menu'),
     ),
     home(),
-    h('b', { text: current ? current[1] : APP.name }),
+    h('b', { text: viewName(UI.view) || APP.name }),
     h('span', { class: 'grow' }),
     ...[syncIcon(toStorage), eye(), lockNow()].filter(Boolean), // none while Drive sync is off; replaceChildren would write null as text
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn ghost icon',
+        'aria-label': $t('Add'),
+        'aria-haspopup': 'menu',
+        title: $t('Add'),
+        onclick: addMenu,
+      },
+      icon('plus'),
+    ),
     undo(),
     redo(),
   );
 }
 /** The page was opened from the menu: its title gets the focus when it is drawn (see App.go). */
 let focusPage = false;
+/** The history step of the open phone menu (ui/overlayHistory.js), or null. */
+let menuStep = null;
+/**
+ * What names a control across a redraw: its `data-fk` when it has one (a control whose label changes, like "Mark all
+ * paid" / "Untick all"), else what a screen reader would read for it. Views are drawn again from scratch after every
+ * change, so without this a tick with the keyboard sent the focus back to the top of the page.
+ */
+const focusName = el =>
+  el.dataset.fk ||
+  [
+    el.tagName,
+    el.type || '',
+    el.getAttribute('role') || '',
+    el.getAttribute('aria-label') || '',
+    (el.textContent || '').trim().slice(0, 60),
+  ].join('|');
+/** Where the focus is inside the page: its name and which of the controls with that name it is. */
+function focusSpot(main) {
+  const active = document.activeElement;
+  if (!active || active === main || !main.contains(active) || active.matches('h1')) {
+    return null;
+  }
+  const name = focusName(active);
+  const alike = [...main.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')].filter(
+    el => focusName(el) === name,
+  );
+  return { name, index: alike.indexOf(active) };
+}
+/** Puts the focus back on the same control after a redraw, or on the nearest one with its name. */
+function restoreFocus(main, spot) {
+  if (!spot) {
+    return;
+  }
+  const alike = [...main.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')].filter(
+    el => focusName(el) === spot.name && !el.disabled,
+  );
+  const target = alike[Math.min(spot.index, alike.length - 1)];
+  if (target) {
+    target.focus({ preventScroll: true });
+  }
+}
 export const App = {
   render() {
     if (!Store.db) {
@@ -326,9 +368,14 @@ export const App = {
     $('#toasts').className = 'pos-' + Store.db.toastPos;
     const main = $('#main');
     const plan = Store.plan;
+    if (plan) {
+      // the first draw of a plan opens the page in the address (a bookmark, a reload), then follows it
+      startRouter(App);
+    }
     const view = plan ? (V[UI.view] ? UI.view : 'overview') : 'welcome';
     const same = main.dataset.view === view;
     const y = scrollY;
+    const spot = same ? focusSpot(main) : null;
     $('#app').classList.toggle('bare', !plan);
     if (plan) {
       renderSide();
@@ -352,6 +399,20 @@ export const App = {
         }),
       );
     }
+    if (plan) {
+      // a menu item with several pages shows them as tabs above the page; the menu reopens the last one used
+      const entry = itemOf(view);
+      if (entry.views.length > 1) {
+        const tabs = tabRow({
+          label: entry.label,
+          tabs: entry.views,
+          current: view,
+          go: next => App.go(next),
+          top: true,
+        });
+        content = [tabs, content];
+      }
+    }
     main.replaceChildren(...[content].flat(Infinity).filter(Boolean));
     main.dataset.view = view;
     scrollTo(0, same ? y : 0);
@@ -362,8 +423,13 @@ export const App = {
       // opened from the menu: a screen reader starts reading the new page, and Tab goes on from its title
       h1.tabIndex = -1;
       h1.focus({ preventScroll: true });
+    } else if (spot && document.activeElement === document.body) {
+      restoreFocus(main, spot);
     }
     focusPage = false;
+    if (plan) {
+      syncRoute();
+    }
   },
   /**
    * The data file's status changed (state/fileSync.js): the badge in the menu is drawn again, not the whole page,
@@ -375,11 +441,6 @@ export const App = {
     } else {
       renderSide();
     }
-  },
-  /** Fold or unfold the sub-sections of the open menu item. */
-  toggleSub() {
-    UI.subClosed = !UI.subClosed;
-    App.render();
   },
   go(view, o) {
     // a page may ask something first (My calendar: add the drafts to the plan?), then go on with proceed
@@ -394,12 +455,22 @@ export const App = {
     }
     Object.assign(UI, o || {});
     UI.view = view;
-    UI.subClosed = false;
+    // a new history step, so Back comes back here (ui/router.js)
+    willNavigate();
     App.menu(false, true);
     App.render();
   },
   menu(open, quiet) {
+    const wasOpen = document.body.classList.contains('nav-open');
     document.body.classList.toggle('nav-open', !!open);
+    // the phone menu is one step of the history: Back closes it (ui/overlayHistory.js)
+    if (open && !wasOpen) {
+      menuStep = opened(() => App.menu(false));
+    } else if (!open && menuStep) {
+      const step = menuStep;
+      menuStep = null;
+      closed(step);
+    }
     if (!quiet) {
       renderSide();
     }

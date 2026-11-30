@@ -37,6 +37,14 @@ biometrics count (fingerprint, or a face check made for payments), never the pho
 opens by itself on the lock screen; "Use PIN" closes it. As in the browser it unlocks the screen lock only, so it is off
 while the data is encrypted (only the PIN makes that key), and after 5 failed tries only the PIN opens the app.
 
+## The back button
+
+Android's back button goes back like the browser's: it closes an open window, the bottom sheet or the menu first, then
+goes to the page before (`src/ui/router.js`, `src/ui/overlayHistory.js`). From the first page it opens the Overview,
+and from the Overview it closes the app. It uses the native half of `@capacitor/app` (MIT, pinned) through the same
+bridge: its `backButton` event and `exitApp`; its JavaScript is not bundled. Without that plugin in the build, the back
+button would close the app on any page.
+
 ## The release key
 
 The first release build makes a signing key in `signing.folder` (default `~/.runway-android/signing`: `release.p12` and

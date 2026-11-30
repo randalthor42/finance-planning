@@ -21,6 +21,7 @@
 import { $t } from '../../core/i18n.js';
 import { axisOf, sheetSnap, swipeStep, velocity } from '../../core/gesture.js';
 import { h } from '../dom.js';
+import { closed, opened } from '../overlayHistory.js';
 
 let S = null;
 
@@ -92,7 +93,9 @@ export function showSheet(o) {
     { class: 'sheet', role: 'dialog', 'aria-modal': 'true', tabindex: -1, onkeydown: onKey },
     h('div', { class: 'sheet-in' }, head, body),
   );
-  S = { o, el, scrim, head, body, state: o.state === 'full' ? 'full' : 'peek', dragging: false };
+  S = { o, el, scrim, head, body, state: o.state === 'full' ? 'full' : 'peek', dragging: false, step: null };
+  // Back closes the sheet before it leaves the page (ui/overlayHistory.js)
+  S.step = opened(() => closeSheet());
   draw();
   document.body.append(scrim, el);
   document.documentElement.classList.add('sheet-lock');
@@ -118,8 +121,9 @@ export function closeSheet() {
   if (!S) {
     return;
   }
-  const { el, scrim, o } = S;
+  const { el, scrim, o, step } = S;
   S = null;
+  closed(step);
   document.documentElement.classList.remove('sheet-lock');
   removeEventListener('resize', onResize);
   if (ownerWatch) {

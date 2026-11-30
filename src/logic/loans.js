@@ -166,3 +166,27 @@ export function payoffPlan(plan, fromK, extra, strategy) {
   }
   return { endK: k - 1, interest: r2(interest), order, count: ls.length };
 }
+
+/**
+ * What one payoff plan gains over another: the interest it saves and how many months sooner every loan is paid.
+ * The Loans page's planner shows this in its "You save" column; anything else that talks about paying loans off
+ * faster must use it too, so two pages never give two answers to one question.
+ * @param {{endK: number, interest: number}} base The plan without extra payments.
+ * @param {{endK: number, interest: number}} result The plan with them.
+ * @returns {{saved: number, sooner: number}}
+ */
+export function payoffGain(base, result) {
+  return { saved: r2(base.interest - result.interest), sooner: base.endK - result.endK };
+}
+
+/**
+ * Paying `extra` more a month towards the loans from month `fromK` on, highest interest first (the planner's first
+ * row): what it saves and how much sooner the person is debt-free. Payments already made are not counted again, which
+ * is why it starts from `fromK` and not from each loan's first month.
+ * @returns {{saved: number, sooner: number, count: number, order: string[]}} count = loans still running
+ */
+export function extraPaymentGain(plan, fromK, extra) {
+  const base = payoffPlan(plan, fromK, 0, null);
+  const faster = payoffPlan(plan, fromK, extra, 'avalanche');
+  return { ...payoffGain(base, faster), count: base.count, order: faster.order };
+}

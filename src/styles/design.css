@@ -24,7 +24,7 @@
 
 /* --- arranging --- */
 .dg-toggle {
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
 }
 .dg-bar {
   align-items: center;
@@ -110,7 +110,7 @@
 }
 .dg-size {
   padding: 4px 7px;
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

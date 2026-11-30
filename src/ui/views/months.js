@@ -20,11 +20,11 @@ import { coverNote, fixNote } from '../components/monthNotes.js';
 import { ctxMenu } from '../components/popover.js';
 import { toast } from '../components/toast.js';
 import { h } from '../dom.js';
-import { accName, remove, tickOf } from '../helpers.js';
+import { accName, remove, tickOf, tickOverdue } from '../helpers.js';
 import { icon } from '../icons.js';
 import { balanceChip, balancesModal } from '../modals/balances.js';
 import { monthEquation } from '../components/monthEquation.js';
-import { monthPosition } from '../../logic/position.js';
+import { isTickable, monthPosition, overdueLines } from '../../logic/position.js';
 import { entryModal } from '../modals/entry.js';
 import { itemModal, logPurchase, logSpend } from '../modals/item.js';
 import { loanModal } from '../modals/loan.js';
@@ -46,6 +46,101 @@ function monthNav(k, summary) {
     previous,
     btn($t('This month'), () => App.go('months', { month: null }), ''),
     next,
+  );
+}
+/** Watches the sum of the last drawn month planner (one at a time: a new drawing lets go of the old one). */
+let sumWatcher = null;
+/**
+ * On a phone the sum scrolls away long before the lines you tick. This small bar under the top bar keeps its answer
+ * ("Left by payday €1,775") in sight once the sum is above the screen. It repeats what the sum says, so it is hidden
+ * from screen readers. Wider screens never show it (months.css).
+ */
+function followSum(equation, label, value, className) {
+  const bar = h(
+    'div',
+    { class: 'mp-mini', 'aria-hidden': 'true' },
+    h('span', { text: label }),
+    h('b', { class: 'num ' + className, text: value }),
+  );
+  if (sumWatcher) {
+    sumWatcher.disconnect();
+    sumWatcher = null;
+  }
+  if (typeof IntersectionObserver === 'function') {
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!equation.isConnected) {
+        watcher.disconnect();
+        return;
+      }
+      bar.classList.toggle('on', !entry.isIntersecting && entry.boundingClientRect.bottom < 0);
+    });
+    sumWatcher = watcher;
+    requestAnimationFrame(() => {
+      if (sumWatcher === watcher && equation.isConnected) {
+        watcher.observe(equation);
+      }
+    });
+  }
+  return bar;
+}
+/**
+ * The name of the sum's first term. In the month you are living in it is what you have now; a month that has not
+ * started and has nothing ticked starts with the end of the month before; otherwise it is what the ticked lines put
+ * in your balance.
+ */
+function startLabel(month, inMonth) {
+  if (inMonth) {
+    return $t('You have now');
+  }
+  const anyPaid = month.entries.some(e => e.paid && !e.fix);
+  return Store.day < month.start && !anyPaid ? $t('Starts with') : $t('In your balance');
+}
+/** Under "Budgets left": what that is a day for the days left, or that today is the last of them. */
+function perDayText(position) {
+  if (!(position.budgetsLeft > 0) || !position.daysLeft) {
+    return null;
+  }
+  if (position.daysLeft === 1) {
+    return $t('last day of the month');
+  }
+  return $t('{0}/day for {1}', money(position.perDay), plural(position.daysLeft, 'day'));
+}
+/** "3/8 paid" next to a group title; once every line is ticked, a short "all paid" (or "all received" for income). */
+function tickCountText(group, paidCount, total) {
+  if (paidCount < total) {
+    return $t('{0}/{1} paid', paidCount, total);
+  }
+  return group === 'inc' ? $t('all received') : $t('all paid');
+}
+/**
+ * Day by day: the quiet line that stands for a run of empty days, from `firstDay` to `lastDay`. It opens and folds
+ * them again; its `data-fk` names it across the redraw, so the keyboard focus stays on it either way.
+ */
+function dayRunToggle(runKey, isOpen, firstDay, lastDay) {
+  return h(
+    'button',
+    {
+      type: 'button',
+      class: 'day-run',
+      'data-fk': 'run:' + runKey,
+      'aria-expanded': String(isOpen),
+      onclick: () => {
+        if (isOpen) {
+          UI.openDayRuns.delete(runKey);
+        } else {
+          UI.openDayRuns.add(runKey);
+        }
+        App.render();
+      },
+    },
+    icon('right'),
+    h('span', {
+      text: $t(
+        '{0} to {1}: nothing planned',
+        D.label(firstDay, { weekday: 'short' }),
+        D.label(lastDay, { weekday: 'short' }),
+      ),
+    }),
   );
 }
 /** The figures to flash once after a tick in month `monthKey` (then forgotten, so a later redraw does not flash again). */
@@ -71,7 +166,7 @@ V.months = () => {
   const overlayBanner = overlay
     ? h(
         'div',
-        { class: 'note info', style: 'margin-bottom:10px' },
+        { class: 'note info mp-note' },
         icon('info'),
         h(
           'div',
@@ -87,12 +182,11 @@ V.months = () => {
           }),
           h(
             'div',
-            { class: 'acts', style: 'margin-top:8px' },
+            { class: 'acts mp-acts' },
             h(
               'select',
               {
-                class: 'inp sm',
-                style: 'width:auto',
+                class: 'inp sm mp-auto',
                 'aria-label': $t('Forecast to show'),
                 onchange: event => {
                   UI.overlay = event.target.value;
@@ -151,6 +245,7 @@ V.months = () => {
             role: 'tab',
             tabindex: x.k === k ? 0 : -1,
             'aria-selected': String(x.k === k),
+            'aria-current': x.k === now ? 'date' : null,
             class: [
               overlay ? (shownClose(x) < 0 ? 'neg' : '') : x.status,
               x.k === k ? 'sel' : '',
@@ -158,7 +253,11 @@ V.months = () => {
             ].join(' '),
             onclick: () => App.go('months', { month: x.k }),
           },
-          h('b', { text: M.label(x.k) }),
+          h(
+            'b',
+            { text: M.label(x.k) },
+            x.k === now ? h('span', { class: 'strip-now', text: $t('this month') }) : null,
+          ),
           h('span', { text: compact(shownClose(x)) }),
         ),
       ),
@@ -211,10 +310,19 @@ V.months = () => {
           ctxMenu(event, budgetActions(e));
         },
       },
-      icon('menu'),
+      icon('more'),
     );
+  /** What a budget line shows on its right: Day by day lists the logged spends on their own days, so there it shows
+   * only what the budget still holds (the lines then add up to the day's total); By type folds the spends under the
+   * budget, so it shows the whole budget. */
+  const budgetAmount = (b, e, dayView) => {
+    if (dayView) {
+      return e.amount;
+    }
+    return -(b.closed || !b.reserve ? b.spent : Math.max(b.planned, b.spent));
+  };
   /** One ledger line. Budgets show a progress bar; spends logged against a budget are always "paid". */
-  const line = (e, showDate, sub) => {
+  const line = (e, showDate, sub, dayView) => {
     const adj = e.group === 'adjust';
     const b = e.budget;
     // a budget has no tick box: closing it ("done for this month, release the rest") is a row action of its own
@@ -232,7 +340,7 @@ V.months = () => {
     // the tick box sits in a larger click area of its own, so ticking never opens the row
     const cb =
       adj || b
-        ? h('span', { style: 'width:34px' })
+        ? h('span', { class: 'ck-gap' })
         : h(
             'label',
             {
@@ -258,18 +366,17 @@ V.months = () => {
       cls: (e.paid && !b && !e.of && !e.fix ? 'done ' : '') + (e.skipped ? 'off ' : '') + (sub ? 'subrow' : ''),
       chips: [
         e.note ? info(e.note) : null,
+        isOverdue(e) ? chip(e.amount > 0 ? $t('overdue, received?') : $t('overdue, paid?'), 'warn') : null,
         e.onCard
           ? chip($t('on {0}', accName(e.onCard)), 'warn')
           : e.paid && e.paidFrom && !e.of && !Store.plan.accounts.find(a => a.id === e.paidFrom && a.main)
             ? chip($t('from {0}', accName(e.paidFrom)))
             : null,
         e.vary && !e.over ? chip($t('estimate')) : null,
-        b
-          ? chip(
-              b.closed || b.done ? $t('closed') : !b.reserve ? $t('tracked budget') : $t('budget'),
-              b.left < 0 ? 'bad' : 'acc',
-            )
-          : null,
+        // the bar already says "budget"; a chip only for what the bar cannot say
+        b && (b.closed || b.done) ? chip($t('closed')) : null,
+        b && !b.closed && !b.done && !b.reserve ? chip($t('tracked'), 'acc') : null,
+        b && b.left < 0 ? chip($t('over budget'), 'bad') : null,
         e.skipped
           ? chip($t('skipped this month'), 'warn')
           : e.over || (b && b.reserveOver)
@@ -292,7 +399,15 @@ V.months = () => {
             )
           : null,
         b ? budgetMenuButton(e) : null,
-        amt(b ? -(b.closed || !b.reserve ? b.spent : Math.max(b.planned, b.spent)) : e.onCard ? -e.charged : e.amount),
+        b && dayView && b.reserve && !b.closed && !b.done
+          ? // only what is still left of it: say so, or it reads as a different budget than By type's
+            h(
+              'span',
+              { class: 'amt-left' },
+              amt(budgetAmount(b, e, dayView)),
+              h('span', { class: 'amt-unit', text: $t('left') }),
+            )
+          : amt(b ? budgetAmount(b, e, dayView) : e.onCard ? -e.charged : e.amount),
       ],
       onclick: !adj && e.key !== 'whatif' ? () => entryModal(e, m) : null,
       menu: b ? budgetActions(e) : null,
@@ -300,6 +415,14 @@ V.months = () => {
   };
   // a tracked budget with nothing logged holds nothing back, so it stays out of the lines, the counts and "tick all"
   const shown = m.entries.filter(e => !quiet(e));
+  // the lines a tick applies to: bills and income. Budgets are closed one by one, logged spends are always paid,
+  // a correction is one paid line. The "paid" counts and "Mark all paid" count only these.
+  const tickable = shown.filter(isTickable).map(e => e.key);
+  const tickableSet = new Set(tickable);
+  // a line whose day has passed without a tick (logic/position.js, shared with the Overview's "Next to pay")
+  const overdue = overdueLines(m, Store.day).filter(e => tickableSet.has(e.key));
+  const overdueKeys = new Set(overdue.map(e => e.key));
+  const isOverdue = e => overdueKeys.has(e.key);
   const body = [];
   /**
    * The spends logged against one budget, folded by default ("20 spends · 515,59 €"): a month of groceries would
@@ -371,12 +494,16 @@ V.months = () => {
       const tops = es.filter(e => !e.of || !es.some(x => x.budget && x.id === e.of));
       // the group title folds its lines away; the total stays visible either way
       const isClosed = UI.closedGroups.has(g);
-      const paidCount = es.filter(e => e.paid).length;
+      // only lines that can be ticked are counted: a budget is never ticked, so it would keep the count short forever
+      const ticks = es.filter(e => tickableSet.has(e.key));
+      const paidCount = ticks.filter(e => e.paid).length;
+      const allTicked = ticks.length > 0 && paidCount === ticks.length;
       body.push(
         h(
           'button',
           {
             type: 'button',
+            'data-fk': 'grp:' + g,
             class: 'grp-h grp-toggle' + (isClosed ? ' closed' : ''),
             'aria-expanded': String(!isClosed),
             title: isClosed ? $t('Show the lines') : $t('Hide the lines'),
@@ -392,7 +519,12 @@ V.months = () => {
           icon('right'),
           h('span', { text: label }),
           // a correction is always one paid line, so a count would only add noise there
-          g === 'adjust' ? null : h('span', { class: 'grp-n', text: $t('{0}/{1} paid', paidCount, es.length) }),
+          g === 'adjust' || !ticks.length
+            ? null
+            : h('span', {
+                class: 'grp-n' + (allTicked ? ' all' : ''),
+                text: tickCountText(g, paidCount, ticks.length),
+              }),
           h('span', { class: 'grow' }),
           h('span', { class: 'num', text: signed(es.reduce((a, e) => a + e.amount, 0)) }),
         ),
@@ -437,16 +569,36 @@ V.months = () => {
             h('span', { class: 'muted', text: $t('counted on the first day, to be safe') }),
             h('span', { class: 'bal', text: signed(und.reduce((a, e) => a + e.amount, 0)) }),
           ),
-          und.map(e => line(e, false)),
+          und.map(e => line(e, false, false, true)),
         ),
       );
     }
+    // a day with nothing on it that is not today or payday: three or more of them in a row fold into one line
+    const isBlank = n => !(by[n] || []).length && n !== Store.day && !(n === m.start && settings.payDay);
+    const runsOpen = UI.openDayRuns;
+    /** The last day of a run of empty days that is open: no new run starts inside it. */
+    let openRunEnd = -1;
     for (let n = m.start; n <= m.end; n++) {
       const es = by[n] || [];
       const bal = balances.get(n);
       if (bal < low) {
         low = bal;
         lowDay = n;
+      }
+      let runEnd = n;
+      while (n > openRunEnd && runEnd < m.end && isBlank(n) && isBlank(runEnd + 1)) {
+        runEnd++;
+      }
+      if (runEnd - n >= 2) {
+        const runKey = m.key + ':' + n;
+        const runOpen = runsOpen.has(runKey);
+        // the line stays above the days it opened, so it can fold them again and keeps the keyboard focus
+        body.push(dayRunToggle(runKey, runOpen, n, runEnd));
+        if (!runOpen) {
+          n = runEnd;
+          continue;
+        }
+        openRunEnd = runEnd;
       }
       body.push(
         h(
@@ -465,14 +617,14 @@ V.months = () => {
               : h('span', { class: 'bal' }),
             ibtn($t('Add something on {0}', D.label(n)), () => itemModal(null, { date: D.key(n) }), 'ghost sm', 'plus'),
           ),
-          es.map(e => line(e, false)),
+          es.map(e => line(e, false, false, true)),
         ),
       );
     }
     body.unshift(
       h(
         'div',
-        { class: 'note ' + (low < 0 ? 'bad' : 'info'), style: 'margin-bottom:10px' },
+        { class: 'note mp-note ' + (low < 0 ? 'bad' : 'info') },
         icon(low < 0 ? 'alert' : 'info'),
         h('div', {
           class: 'grow',
@@ -482,9 +634,7 @@ V.months = () => {
     );
   }
   let actualVal = null;
-  // "Mark all paid" ticks bills and income; budgets are closed one by one with their own action
-  const tickable = shown.filter(e => e.group !== 'adjust' && !e.of && !e.budget && e.key !== 'whatif').map(e => e.key);
-  const allPaid = tickable.length > 0 && m.entries.filter(e => tickable.includes(e.key)).every(e => e.paid);
+  const allPaid = tickable.length > 0 && m.entries.filter(e => tickableSet.has(e.key)).every(e => e.paid);
   const inMonth = Store.day >= m.start && Store.day <= m.end;
   const budgets = m.entries.filter(e => e.budget);
   const over = Store.day > m.end;
@@ -502,8 +652,6 @@ V.months = () => {
   const paidIn = sumIf(e => e.paid && e.amount > 0 && !e.fix);
   const paidOut = -sumIf(e => e.paid && e.amount < 0 && !e.fix);
   const position = monthPosition(m, Store.day);
-  const fl = (l, v, className) =>
-    h('div', null, h('div', { class: 'l', text: l }), h('div', { class: 'v ' + (className || ''), text: v }));
   const endCls = m.status === 'neg' ? 'bad' : m.status === 'tight' ? 'warn' : '';
   const note = h('textarea', {
     class: 'inp',
@@ -519,23 +667,14 @@ V.months = () => {
   // the same "budgets left" as the sum above and the Overview (a closed budget holds nothing back)
   const budgetLeft = position.budgetsLeft;
   const trackedSpent = trackedBudgets.reduce((a, e) => a + e.budget.spent, 0);
+  // the amount a day is shown once, under "Budgets left" in the sum; this note says only what the sum cannot
   const budgetsNote = () => {
     const parts = [];
     if (reservedBudgets.length) {
       parts.push(
         trackedBudgets.length
-          ? $t(
-              '{0} still set aside, about {1} a day for {2}.',
-              money(budgetLeft),
-              money(budgetLeft / daysLeft),
-              plural(daysLeft, 'day'),
-            )
-          : $t(
-              '{0} left in total, about {1} a day for {2}.',
-              money(budgetLeft),
-              money(budgetLeft / daysLeft),
-              plural(daysLeft, 'day'),
-            ),
+          ? $t('{0} still set aside.', money(budgetLeft))
+          : $t('{0} left in total.', money(budgetLeft)),
       );
     }
     if (trackedBudgets.length) {
@@ -562,10 +701,12 @@ V.months = () => {
   // one button, one menu: everything that can be added to this month
   const addMenu = event =>
     ctxMenu(event, [
-      [$t('Expense'), addExpense],
-      [$t('Income'), () => itemModal(null, { month: monthKey, kind: 'in', cat: 'other' })],
+      // the same words as the Spent / Received switch of the window each one opens
+      [$t('Money spent'), addExpense],
+      [$t('Money received'), () => itemModal(null, { month: monthKey, kind: 'in', cat: 'other' })],
       [$t('Trip or event'), () => tripModal(null, { month: monthKey })],
       [$t('Recurring bill'), () => recModal('bills', null, { from: monthKey })],
+      [$t('Subscription'), () => recModal('bills', null, { cat: 'subs', from: monthKey })],
       [$t('Budget'), () => recModal('bills', null, { budget: true })],
       [$t('Loan'), () => loanModal()],
     ]);
@@ -602,9 +743,56 @@ V.months = () => {
       correction,
     ].filter(Boolean);
   };
+  // one month, one sum: every month is the same equation, only its first term is named for where it stands
+  const equation = monthEquation(position, {
+    pulse: takePulse(m.key),
+    startLabel: startLabel(m, inMonth),
+    endLabel,
+    endClass: endCls,
+    status: inMonth ? balanceChip(m) : null,
+    perDayText: perDayText(position),
+  });
+  const mini = followSum(equation, endLabel, money(m.close), endCls);
   // the sum behind the tiles, folded away until someone wants to see it
   const explainBox = props =>
     h('details', { class: 'more' }, h('summary', { text: $t('How this adds up') }), h('p', props));
+  /**
+   * Tick buttons under the sum. Lines past their date come first: they are the ones that ask "did this happen?".
+   * A month that has not started gets no "Mark all paid": ticking ahead is done line by line.
+   */
+  const tickActions = () => {
+    const notStarted = Store.day < m.start;
+    const showAll = tickable.length && !notStarted;
+    if (!showAll && !overdue.length && !inMonth) {
+      return null;
+    }
+    const allButton = showAll
+      ? btn(
+          allPaid ? $t('Untick all') : $t('Mark all paid'),
+          () => Actions.setPaidAll(m.key, m.entries.filter(e => tickableSet.has(e.key)).map(tickOf), !allPaid),
+          'sm ghost',
+          'check',
+        )
+      : null;
+    if (allButton) {
+      // its label changes with a click; the key keeps the focus on it across the redraw
+      allButton.dataset.fk = 'tick-all';
+    }
+    return h(
+      'div',
+      { class: 'acts mp-acts' },
+      overdue.length
+        ? btn(
+            $t('Tick {0} past their date', plural(overdue.length, 'line')),
+            () => tickOverdue(m.key, overdue),
+            'sm',
+            'check',
+          )
+        : null,
+      allButton,
+      info($t('Ticked = already in your balance.')),
+    );
+  };
   return page(
     $t('Month planner'),
     null,
@@ -616,15 +804,15 @@ V.months = () => {
           ['calendar', $t('Calendar')],
         ],
         UI.mview,
-        v => {
-          UI.mview = v;
-          App.render();
-        },
+        // a layout is its own address (#/months/…/days), so Back returns to the one before
+        v => App.go('months', { mview: v }),
       ),
       monthNav(k, summary),
     ],
     overlayBanner,
     strip,
+    // outside the cards: a card skips its paint while off screen (content-visibility), which would hide a fixed bar
+    mini,
     h(
       'div',
       // the calendar needs the width: its side cards move underneath
@@ -639,52 +827,17 @@ V.months = () => {
           .join(' · ') || null,
         btn($t('Add to this month'), addMenu, 'primary sm', 'plus'),
         coverNote(m),
-        inMonth
-          ? monthEquation(position, {
-              pulse: takePulse(m.key),
-              endLabel,
-              endClass: endCls,
-              status: balanceChip(m),
-              perDayText:
-                position.budgetsLeft > 0 && position.daysLeft
-                  ? $t('{0}/day for {1}', money(position.perDay), plural(position.daysLeft, 'day'))
-                  : null,
-            })
-          : h(
-              'div',
-              { class: 'flow' },
-              fl($t('Start of month'), money(m.open)),
-              fl($t('Money in'), signed(m.inc), 'good'),
-              fl($t('Money out'), money(-m.out)),
-              m.moved ? fl($t('Borrowed or from savings'), signed(m.moved)) : null,
-              fl(endLabel, money(m.close), endCls),
-            ),
-        // the equation shows the current month's sum; other months keep the sentence version
+        equation,
+        // the sentences behind the sum, for a month you are not living in
         inMonth
           ? null
           : explainBox({
-              class: 'small muted',
-              style: 'margin-top:8px',
+              class: 'small muted mp-explain',
               text: explainSentences().join(' '),
             }),
-        tickable.length || inMonth
-          ? h(
-              'div',
-              { class: 'acts', style: 'margin-top:10px' },
-              tickable.length
-                ? btn(
-                    allPaid ? $t('Untick all') : $t('Mark all paid'),
-                    () =>
-                      Actions.setPaidAll(m.key, m.entries.filter(e => tickable.includes(e.key)).map(tickOf), !allPaid),
-                    'sm ghost',
-                    'check',
-                  )
-                : null,
-              info($t('Ticked = already in your balance.')),
-            )
-          : null,
+        tickActions(),
         body.length
-          ? h('div', { style: 'margin-top:14px' }, body)
+          ? h('div', { class: 'mp-body' }, body)
           : empty(
               $t('Nothing in this month yet'),
               $t('Add income and bills, or a one-off for this month.'),
@@ -749,7 +902,7 @@ V.months = () => {
               }),
               h(
                 'div',
-                { class: 'acts', style: 'margin-top:8px' },
+                { class: 'acts mp-acts' },
                 btn($t('Add another budget'), () => recModal('bills', null, { budget: true }), 'sm ghost', 'plus'),
               ),
             )
@@ -776,7 +929,7 @@ V.months = () => {
                   ),
                 ),
                 ibtn(
-                  $t('Hide this card'),
+                  $t('Hide until you reload the page'),
                   () => {
                     // hidden for this visit only: it is back the next time the page is loaded
                     UI.hideCheck = true;
@@ -791,28 +944,24 @@ V.months = () => {
               inMonth
                 ? h(
                     'div',
-                    { class: 'acts', style: 'margin-top:8px' },
+                    { class: 'acts mp-acts' },
                     btn($t('Update balances'), balancesModal, 'sm primary'),
                     m.fix ? btn($t('Remove the correction'), () => Actions.clearFix(m.key), 'sm ghost') : null,
                   )
                 : h(
                     'div',
-                    null,
-                    h(
-                      'div',
-                      { style: 'display:flex;gap:8px;margin-top:6px' },
-                      actual,
-                      btn(
-                        $t('Save'),
-                        () => {
-                          if (actualVal != null) {
-                            Actions.setEnd(m.key, actualVal);
-                          }
-                        },
-                        '',
-                      ),
-                      m.fix ? btn($t('Clear'), () => Actions.clearFix(m.key), 'ghost') : null,
+                    { class: 'mp-endrow' },
+                    actual,
+                    btn(
+                      $t('Save'),
+                      () => {
+                        if (actualVal != null) {
+                          Actions.setEnd(m.key, actualVal);
+                        }
+                      },
+                      '',
                     ),
+                    m.fix ? btn($t('Clear'), () => Actions.clearFix(m.key), 'ghost') : null,
                   ),
             )
           : null,

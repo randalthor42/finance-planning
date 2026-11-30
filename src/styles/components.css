@@ -24,7 +24,7 @@ main .card {
 }
 .card-h p {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   font-weight: 400;
 }
 .btn {
@@ -64,14 +64,28 @@ main .card {
 }
 .btn.sm {
   padding: 4px 9px;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
 }
 .btn.icon {
   padding: 6px;
 }
+/* disabled is quieter by colour, not opacity (see Accessibility in README.md); its icons follow currentColor */
 .btn:disabled {
-  opacity: 0.4;
+  color: var(--disabled);
   cursor: default;
+}
+.btn:disabled:hover {
+  background: var(--surface);
+}
+.btn.ghost:disabled:hover {
+  background: none;
+}
+.btn.primary:disabled,
+.btn.primary:disabled:hover {
+  background: var(--surface-3);
+  border-color: var(--surface-3);
+  color: var(--disabled);
+  filter: none;
 }
 .chip {
   display: inline-flex;
@@ -81,7 +95,7 @@ main .card {
   border-radius: 99px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-label);
   white-space: nowrap;
 }
 .chip.good {
@@ -115,18 +129,18 @@ main .card {
   padding: 14px 16px;
 }
 .kpi .l {
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .kpi .v {
-  font-size: 1.5rem;
+  font-size: var(--fs-figure);
   font-weight: 680;
   letter-spacing: -0.02em;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
 .kpi .s {
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 
@@ -163,7 +177,7 @@ main .card {
   white-space: nowrap;
 }
 .row .d {
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -178,8 +192,13 @@ main .card {
 .row.off {
   color: var(--muted);
 }
-.row.off > :is(.mono, .ico, svg) {
-  opacity: 0.5;
+/* switched off: its badge and icons go grey by colour, not by opacity (DESIGN.md, Quieter-by-Colour) */
+.row.off > .mono {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+.row.off > :is(.ico, svg) {
+  color: var(--faint);
 }
 /* a paid line is muted, not struck through: a struck-through salary reads as "cancelled" */
 .row.done .t {
@@ -191,7 +210,7 @@ main .card {
   align-items: baseline;
   margin: 16px 0 2px;
   padding: 0 6px;
-  font-size: 0.76rem;
+  font-size: var(--fs-label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--faint);
@@ -228,7 +247,7 @@ main .card {
   padding: 10px 12px;
   border-radius: var(--r-sm);
   background: var(--surface-2);
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   align-items: flex-start;
 }
 .note .ico {
@@ -288,7 +307,7 @@ main .card {
   gap: 10px;
   align-items: center;
   padding: 5px 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
 }
 .catrow > .num {
   text-align: right;
@@ -307,7 +326,7 @@ main .card {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
 }
 th,
@@ -318,7 +337,7 @@ td {
   border-bottom: 1px solid var(--line);
 }
 th {
-  font-size: 0.74rem;
+  font-size: var(--fs-label);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--faint);
@@ -393,7 +412,7 @@ td .inp {
 }
 .meq {
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1.2fr;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1.4fr;
   align-items: stretch;
   gap: 8px;
   margin: 12px 0 4px;
@@ -405,30 +424,49 @@ td .inp {
   min-width: 0;
 }
 .meq-t .l {
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .meq-t .v {
-  font-size: 1.15rem;
+  font-size: var(--fs-figure-sm);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .meq-t .s {
-  font-size: 0.76rem;
+  font-size: var(--fs-label);
   color: var(--muted);
   margin-top: 2px;
 }
+/* a chip under a term (the balance check) wraps inside the tile instead of running under the next one */
+.meq-t .chip {
+  max-width: 100%;
+  white-space: normal;
+  margin-top: 4px;
+  text-align: left;
+}
 .meq-t.total {
   background: var(--accent-soft);
+  align-self: stretch;
+}
+/* the answer of the sum is its peak: the Figure style, and a label tinted from the tile's own hue */
+.meq-t.total .l {
+  color: var(--accent);
+}
+.meq-t.total .v {
+  font-size: var(--fs-figure);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 .meq .op {
   align-self: center;
   color: var(--muted);
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: var(--fs-figure-sm);
 }
-@container (max-width: 640px) {
+/* five terms in a row need about 150 px each; under that they go two per row (a desktop card is often ~660 px) */
+@container (max-width: 760px) {
   /* two terms per row; each operator moves in front of its term's label */
   .meq {
     grid-template-columns: 1fr 1fr;
@@ -487,7 +525,7 @@ td .inp {
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   width: 100%;
   min-width: 0;
 }
@@ -503,7 +541,7 @@ td .inp {
   background: var(--surface);
   color: var(--muted);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   cursor: pointer;
 }
 .lbar-btn:hover,
@@ -517,7 +555,7 @@ td .inp {
 }
 .lbar-count {
   margin-left: auto;
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -539,7 +577,7 @@ td .inp {
   cursor: pointer;
   border: 1px solid var(--line-2);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   display: inline-flex;
   align-items: center;
   gap: 4px;

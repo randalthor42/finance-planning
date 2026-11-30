@@ -36,8 +36,6 @@
   padding: 5px;
   border-radius: 6px;
   line-height: 0;
-  /* visible enough to be seen (an icon needs 3:1, WCAG 1.4.11), quiet enough not to compete with the amount */
-  opacity: 0.8;
 }
 .row:hover .rowdel,
 .row:focus-within .rowdel,
@@ -81,7 +79,7 @@
 /* a section title and a dividing line inside a menu (ctxMenu: a string, or '-') */
 .mpop.menu .menu-h {
   padding: 8px 10px 2px;
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -109,7 +107,7 @@
 }
 .dpop-g span {
   text-align: center;
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   color: var(--faint);
   padding: 2px 0;
 }
@@ -142,7 +140,7 @@
 }
 .row.subrow .t {
   font-weight: 450;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
 }
 .row .mini {
   margin-top: 5px;
@@ -156,7 +154,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px;
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
 }
 .day-h b {
   min-width: 92px;
@@ -204,10 +202,10 @@
   margin: 10px 0 12px;
 }
 .nowgrid .tile .v {
-  font-size: 1.25rem;
+  font-size: var(--fs-headline-sm);
 }
 .nowgrid .tile .s {
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 .prow {
@@ -217,7 +215,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   margin-bottom: 4px;
 }
 .prow .top > span:last-child {
@@ -277,7 +275,7 @@
 }
 .mpop.tipbox {
   width: min(300px, calc(100vw - 16px));
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
 }
 .tipbox p {
@@ -291,7 +289,7 @@
   padding: 8px 12px;
   border-radius: 8px;
   background: var(--bad-soft);
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
 }
 .form-err:empty {
   display: none;
@@ -336,6 +334,8 @@ dialog.modal.narrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* the hue comes from the name (layout.js mono); a switched-off row sets it grey (components.css) */
+  background: hsl(var(--mono-hue, 0) 42% 42%);
   color: #fff;
   font-weight: 700;
   flex: none;
@@ -365,7 +365,7 @@ dialog.modal.narrow {
   overflow-wrap: anywhere;
 }
 .tverdict {
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   margin: 10px 0 6px;
   min-height: 2.9em;
   color: var(--muted);
@@ -420,24 +420,50 @@ tr.dim td {
   margin-bottom: -1px;
   white-space: nowrap;
 }
-.subnav button[aria-selected='true'] {
+.subnav button:hover {
+  color: var(--text);
+}
+/* the chosen tab: a page with its own address (components/tabRow.js) */
+.subnav button[aria-current='page'] {
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
-.subitems {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 4px 30px;
-  border-left: 1px solid var(--line);
+/* more tabs past an edge (components/tabRow.js): that edge fades, so a row that scrolls says so */
+.subnav.more-right {
+  -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, currentColor calc(100% - 40px), transparent);
 }
-.nav .subitems button {
-  padding: 5px 10px;
-  font-size: 0.88rem;
+.subnav.more-left {
+  -webkit-mask-image: linear-gradient(to left, currentColor calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to left, currentColor calc(100% - 40px), transparent);
 }
-.nav .subitems button[aria-current] {
-  color: var(--accent);
-  background: none;
-  font-weight: 650;
+.subnav.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, currentColor 40px, currentColor calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, transparent, currentColor 40px, currentColor calc(100% - 40px), transparent);
+}
+/* a page whose parts are tabs (layout.js tabbedPage): the row is part of the head, under the title; on a phone it
+   comes before the buttons, which act on the tab that is chosen */
+.head.has-tabs > .subnav {
+  flex-basis: 100%;
+  order: 3;
+  margin: 4px 0 0;
+}
+@media (max-width: 900px) {
+  .head.has-tabs > .subnav {
+    order: 1;
+  }
+  .head.has-tabs > .acts {
+    order: 2;
+  }
+}
+/* the pages of one menu item (Income and bills · Subscriptions), above the page title: a step up from a page's own tabs */
+.subnav.sectabs {
+  margin-bottom: 20px;
+}
+.subnav.sectabs button {
+  padding: 10px 14px;
+  font-size: var(--fs-body);
+  font-weight: 600;
 }
 .kpi .l {
   display: flex;
@@ -467,6 +493,7 @@ tr.dim td {
     position: sticky;
     top: 0;
     z-index: 30;
+    min-height: var(--topbar-h);
     padding: 6px 8px;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
@@ -519,7 +546,7 @@ tr.dim td {
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(10, 15, 22, 0.5);
+    background: var(--scrim);
   }
   .navx {
     display: inline-flex;
@@ -536,7 +563,7 @@ tr.dim td {
     width: 100%;
   }
   h1 {
-    font-size: 1.3rem;
+    font-size: var(--fs-headline-sm);
   }
   .card {
     padding: 14px;
@@ -546,6 +573,14 @@ tr.dim td {
   }
   .btn.sm {
     min-height: 34px;
+  }
+  /* a control reached with Tab or by a screen reader scrolls clear of the sticky top bar (WCAG 2.4.11) */
+  html {
+    scroll-padding-top: calc(var(--safe-top, 0px) + var(--topbar-h) + 8px);
+  }
+  /* …and of the month planner's summary bar while it shows */
+  html:has(.mp-mini.on) {
+    scroll-padding-top: calc(var(--safe-top, 0px) + var(--topbar-h) + var(--minibar-h) + 8px);
   }
   .nav button {
     padding: 11px 10px;
@@ -560,14 +595,11 @@ tr.dim td {
   .tblw {
     -webkit-overflow-scrolling: touch;
   }
-  .rowdel {
-    opacity: 0.8;
-  }
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kpi .v {
-    font-size: 1.2rem;
+    font-size: var(--fs-figure-sm);
   }
   .subnav {
     overflow-x: auto;
@@ -625,11 +657,11 @@ tr.dim td {
 }
 .bname {
   font-weight: 750;
-  font-size: 1.02rem;
+  font-size: var(--fs-title);
   letter-spacing: -0.01em;
 }
 .plan-name {
-  font-size: 0.78rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   font-weight: 500;
   white-space: nowrap;
@@ -639,9 +671,33 @@ tr.dim td {
 .brand .plan-pick {
   margin: 3px 0 0;
   padding: 2px 4px;
-  font-size: 0.8rem;
+  font-size: var(--fs-caption);
   font-weight: 500;
   width: 100%;
+}
+.navh {
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  font-weight: 650;
+  padding: 8px 10px 4px;
+}
+/* a page that is also a tab of the item above it (Subscriptions under Income and bills): one click away in the menu */
+.subitems {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 2px 30px;
+  border-left: 1px solid var(--line);
+}
+.nav .subitems button {
+  padding: 5px 10px;
+  font-size: var(--fs-small);
+}
+.nav .subitems button[aria-current] {
+  color: var(--accent);
+  background: none;
+  font-weight: 650;
 }
 .navg {
   display: flex;
@@ -649,19 +705,11 @@ tr.dim td {
   gap: 1px;
   margin-bottom: 8px;
 }
-.navh {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--faint);
-  font-weight: 700;
-  padding: 8px 10px 4px;
-}
 .nav .navi {
   position: relative;
   border-radius: 8px;
   padding: 7px 10px;
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
 }
 .nav .navi[aria-current='page'] {
   font-weight: 650;
@@ -688,7 +736,7 @@ tr.dim td {
   background: none;
   border-radius: 6px;
   padding: 4px 7px;
-  font-size: 0.75rem;
+  font-size: var(--fs-label);
   font-weight: 650;
   color: var(--muted);
 }
@@ -736,13 +784,15 @@ tr.dim td {
   margin: 0;
   padding-left: 20px;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.dpop-g button:disabled {
-  opacity: 0.3;
+.dpop-g button:disabled,
+.dpop-g button:disabled:hover {
+  background: none;
+  color: var(--disabled);
   cursor: default;
 }
 @media (max-width: 900px) {
@@ -768,7 +818,7 @@ tr.dim td {
 
 /* accounts: one card per account */
 .acard .abig {
-  font-size: 1.5rem;
+  font-size: var(--fs-figure);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   margin: 2px 0 2px;
@@ -780,7 +830,7 @@ tr.dim td {
   margin-top: 10px;
   display: grid;
   gap: 4px;
-  font-size: 0.86rem;
+  font-size: var(--fs-small);
 }
 .aline {
   display: flex;
@@ -866,7 +916,7 @@ tr.dim td {
 /* v0.9 S10: cards and navigation */
 /* a credit card's big number is what it owes */
 .acard .abig-l {
-  font-size: 0.9rem;
+  font-size: var(--fs-body);
   font-weight: 550;
   color: var(--muted);
   margin-left: 6px;
@@ -881,7 +931,7 @@ tr.dim td {
 }
 /* the "In plan" switch on trip and wish cards says what it does */
 .switch.inplan span {
-  font-size: 0.82rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 /* Settings: one column, two on wide screens */
@@ -920,23 +970,6 @@ tr.dim td {
     margin-bottom: 0;
   }
 }
-/* Tools: one sub-navigation at a time, the menu's sub-items on wide screens and the tab bar on phones (where the menu
-   is a drawer). Settings shows both: the tab bar and the menu's sub-items mark the same section. */
-@media (min-width: 861px) {
-  main[data-view='tools'] .subnav {
-    display: none;
-  }
-}
-@media (max-width: 860px) {
-  .nav .subitems {
-    display: none;
-  }
-  /* Forecast has no tab bar of its own: keep its sub-items in the menu */
-  .nav .navi[data-view='forecast'] + .subitems {
-    display: flex;
-  }
-}
-
 /* Settings > Language: one card per language, two to a row (one on a phone) */
 .lang-grid {
   display: grid;
@@ -992,4 +1025,55 @@ tr.dim td {
 .nowcard > .acts {
   margin-top: auto;
   padding-top: 2px;
+}
+
+/* Overview, "Next to pay": the tick button under the lines past their date, and "and 5 more" under a short list */
+.due-acts {
+  margin: 8px 0 4px;
+}
+.due-more {
+  padding: 8px 6px 0;
+}
+
+/* Audit: the checks beside the ledger on a wide screen (a narrow column), above it on a narrow one */
+.audit-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.audit-grid > .card {
+  margin: 0;
+  min-width: 0;
+}
+/* from 1440 px the ledger keeps all its columns beside a 280 px column; narrower, the checks go above it */
+@media (min-width: 1440px) {
+  .audit-grid {
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+  }
+}
+/* the rules, one quiet line each: a tick and the sentence; a failed one in red */
+.checklist {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.checklist li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.checklist .ico {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--good);
+}
+.checklist li.bad,
+.checklist li.bad .ico {
+  color: var(--bad);
 }

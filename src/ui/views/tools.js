@@ -13,9 +13,10 @@ import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
 import { listState, listToolbar } from '../components/listToolbar.js';
 import { applyQuery } from '../../logic/listQuery.js';
-import { card, page } from '../components/layout.js';
+import { card, tabbedPage } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
+import { tabRow } from '../components/tabRow.js';
 import { icon } from '../icons.js';
 import { loanModal } from '../modals/loan.js';
 import { wishModal } from '../modals/wish.js';
@@ -183,7 +184,8 @@ V.tools = () => {
                     k === null
                       ? $t(
                           'Not within your plan. The most you can spare in any month is {0}.',
-                          money(Math.max(0, ...room)),
+                          // rounded down, like "Safe to spend" (logic/advice.js safeToSpend)
+                          money(Math.max(0, Math.floor(Math.max(...room)))),
                         )
                       : k === currentMonth
                         ? $t(
@@ -349,23 +351,11 @@ V.tools = () => {
   };
   const body = tools[tab]();
   upd();
-  return page(
+  return tabbedPage(
     $t('Tools'),
     $t('Small calculators. The first two use the numbers in your plan. None of them changes anything.'),
     null,
-    h(
-      'div',
-      { class: 'subnav', role: 'tablist' },
-      TOOLS.map(x =>
-        h('button', {
-          type: 'button',
-          role: 'tab',
-          'aria-selected': String(x[0] === tab),
-          text: x[1],
-          onclick: () => App.go('tools', { ttab: x[0] }),
-        }),
-      ),
-    ),
+    tabRow({ label: $t('Tools'), tabs: TOOLS, current: tab, go: key => App.go('tools', { ttab: key }) }),
     h('div', { style: 'max-width:760px' }, body),
   );
 };

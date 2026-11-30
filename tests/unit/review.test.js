@@ -126,3 +126,49 @@ test('duplicate bills are found, including a "copy"', () => {
   });
   assert.deepEqual(duplicateLines(plan), [{ list: 'bills', names: ['Prime', 'Prime copy'], amount: 4.99 }]);
 });
+
+/* --- a month nobody has checked is not praised (the plan is not yet what happened) --- */
+
+const runningMonth = (extra = {}) => {
+  const plan = normPlan({
+    settings: { startMonth: '2026-11', opening: 100, cushion: 50 },
+    incomes: [{ id: 'salary01', name: 'Salary', amount: 1000, day: 1 }],
+    bills: [{ id: 'rent0001', name: 'Rent', amount: 400, day: 2, cat: 'housing' }],
+    ...extra,
+  });
+  const today = D.parse('2026-11-14');
+  const projection = project(plan, { today });
+  return reviewPeriod(plan, projection, [projection.months[0]], today);
+};
+
+test('lines past their date that are not ticked come first in what to watch', () => {
+  const review = runningMonth();
+  assert.equal(review.watch[0].id, 'unticked');
+  assert.equal(review.watch[0].count, 2);
+  assert.equal(review.watch[0].amount, 1400);
+  assert.equal(review.reconciled, false);
+});
+
+test('a running month whose balance was never checked is something to watch', () => {
+  const ticked = { paid: { '2026-11': { 'inc:salary01': true, 'bill:rent0001': true } } };
+  assert.ok(runningMonth(ticked).watch.some(item => item.id === 'unchecked'));
+  const checked = runningMonth({ ...ticked, fixes: { '2026-11': { d: '2026-11-14', a: 0 } } });
+  assert.equal(
+    checked.watch.some(item => item.id === 'unchecked'),
+    false,
+  );
+});
+
+test('praise about real money waits until the month is reconciled', () => {
+  const unchecked = runningMonth();
+  assert.equal(
+    unchecked.good.some(item => item.id === 'leftOver' || item.id === 'aboveCushion'),
+    false,
+  );
+  const reconciled = runningMonth({
+    paid: { '2026-11': { 'inc:salary01': true, 'bill:rent0001': true } },
+    fixes: { '2026-11': { d: '2026-11-14', a: 0 } },
+  });
+  assert.equal(reconciled.reconciled, true);
+  assert.ok(reconciled.good.some(item => item.id === 'leftOver'));
+});

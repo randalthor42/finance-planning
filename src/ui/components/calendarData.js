@@ -36,7 +36,7 @@ import { curK } from '../state.js';
 /** The groups of plan events (logic/calendar.js entryGroup), in legend order, with their colours. */
 export const PLAN_GROUPS = [
   { key: 'inc', label: $t('Income'), tone: 'good' },
-  { key: 'bill', label: $t('Bills'), tone: 'bad' },
+  { key: 'bill', label: $t('Bills'), tone: 'ink' },
   { key: 'budget', label: $t('Budgets'), tone: 'warn' },
   { key: 'spend', label: $t('Transactions'), tone: 'acc' },
   { key: 'trip', label: $t('Trips and events'), tone: 'trip' },

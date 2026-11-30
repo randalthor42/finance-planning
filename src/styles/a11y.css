@@ -84,8 +84,47 @@
     min-width: 44px;
     min-height: 44px;
   }
-  .btn {
+  /* .btn.sm and the segmented and list-bar controls are named here too: phone rules elsewhere (features.css) set
+     .btn.sm to 34 px with more specificity than .btn, which beat this rule */
+  .btn,
+  .btn.sm,
+  .seg button,
+  .subnav button,
+  .nav .subitems button,
+  .lbar-btn,
+  .lbar .listchip,
+  .listchip {
     min-height: 44px;
+  }
+  /* a legend's switches stay pill-sized to the eye (36 px); what reacts to a tap is 44 px, and the wrapped rows are
+     spaced so those areas do not overlap */
+  .legend {
+    row-gap: 8px;
+  }
+  .legend button {
+    position: relative;
+    min-height: 36px;
+  }
+  .legend button::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  /* the row's delete and drag handles keep their small icons; their tap area grows to 44 px around them */
+  .rowdel,
+  .grip {
+    position: relative;
+  }
+  .rowdel::before,
+  .grip::before {
+    content: '';
+    position: absolute;
+    /* 26 x 26 grows to 44 x 44 */
+    inset: -9px;
+  }
+  .grip::before {
+    /* 22 x 26 grows to 44 x 44 */
+    inset: -9px -11px;
   }
   .check {
     width: 26px;
