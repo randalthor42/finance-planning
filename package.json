@@ -12,6 +12,7 @@
     "apk:preview": "node scripts/build-apk.mjs --preview",
     "test": "node --test \"tests/unit/*.test.js\"",
     "test:regression": "node tests/regression/engine.test.mjs",
+    "test:private": "node tests/regression/engine.private.test.mjs",
     "test:file": "vite build --mode test --outDir dist-test && node tests/regression/filesync.ui.cjs",
     "test:pwa": "vite build && vite build --mode test --outDir dist-test && node tests/regression/pwa.ui.cjs",
     "test:overview": "vite build --mode test --outDir dist-test && node tests/regression/overview.ui.cjs",

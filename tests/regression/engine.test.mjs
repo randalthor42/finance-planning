@@ -11,17 +11,6 @@ import { tripParts, tripSpan } from '../../src/logic/trips.js';
 import { M, D, Period } from '../../src/core/dates.js';
 import { parseMoney } from '../../src/core/format.js';
 const FIX = fileURLToPath(new URL('../fixtures/', import.meta.url));
-// --- alpha reference
-const al=fs.readFileSync(FIX+'alpha-reference.html','utf8').split('\n');
-const ref=new Function(al.slice(65,74).join('\n').replace('<script>','')+';let S=D();'+al.slice(76,89).join('\n')+';return calc()')();
-const plan=normPlan(JSON.parse(fs.readFileSync(FIX+'alpha-plan.json')).plans[0]);
-const P=project(plan);
-let maxd=0;ref.rows.forEach((r,i)=>{maxd=Math.max(maxd,Math.abs(r.bal-P.months[i].close))});
-console.log('alpha vs new: max balance diff',maxd.toFixed(3),'| alpha end',ref.bal.toFixed(2),'new end',P.summary.end);
-assert(maxd<0.5); assert.strictEqual(ref.rows.length,P.months.length);
-const lc=P.loans.loan0001; assert(Math.abs(lc.pay-ref.pay)<1e-6&&Math.abs(lc.P-ref.P)<1e-6&&Math.abs(lc.int-ref.int)<1e-6);
-// --- idempotent normalisation
-assert.strictEqual(JSON.stringify(normPlan(plan)),JSON.stringify(plan));
 // --- hostile input
 const bad=normPlan({name:'<img src=x onerror=alert(1)>'.repeat(9),settings:{horizon:1e9,opening:'abc',startMonth:'2026-13',currency:'eur'},incomes:'x',bills:[null,5,{amount:-5,every:7,from:'2027-05',to:'2027-01',untilLoan:'nope'},{id:'same',amount:NaN},{id:'same',amount:Infinity}],items:[{amount:'12.345',kind:'zzz',month:'bad'}],overrides:{'__proto__':{x:1},'2027-01':{'__proto__':5,'constructor':1,'bill:abcd':-4,'bill:same':'7'}},paid:{'2027-01':{'bill:same':'yes','inc:aaaa':true}},loans:[{amount:1000,rate:999,term:0,extras:{'2027-02':-5,'x':3}}],trips:[{items:[{pay:'never',amount:1e99}]}],actuals:{'2027-02':'NaN'},notes:{'2027-01':5}});
 assert.strictEqual(bad.name.length,40);assert.strictEqual(bad.settings.horizon,120);assert.strictEqual(bad.settings.opening,0);assert.strictEqual(bad.settings.currency,'EUR');
@@ -96,11 +85,6 @@ const SN={payDay:26,payShift:'next',payFor:'next'};
 assert.strictEqual(D.key(Period.start(SN,kN)),'2026-10-26');assert.strictEqual(D.key(Period.end(SN,kN)),'2026-11-25');assert.strictEqual(Period.of(SN,D.parse('2026-11-14')),kN);assert.strictEqual(Period.of(SN,D.parse('2026-11-26')),kD);
 assert.strictEqual(D.key(Period.dayIn(SN,kN,28,'none')),'2026-10-28');assert.strictEqual(D.key(Period.dayIn(SN,kN,5,'none')),'2026-11-05');
 assert.strictEqual(normPlan({settings:{payDay:26}}).settings.payFor,'next');assert.strictEqual(normPlan({settings:{payDay:5}}).settings.payFor,'same');
-const real=normPlan(JSON.parse(fs.readFileSync(FIX+'real.json')).plans[0]),RP=project(real,{today:D.parse('2026-11-14')});
-assert.strictEqual(real.trips.length,2);assert.strictEqual(RP.months[0].inc,2250);assert.strictEqual(RP.months[0].out,1121+330+400);assert.strictEqual(RP.months[0].close,60+2250-1851);
-assert.strictEqual(RP.months[1].close,459+2250-1121-200-570);assert.strictEqual(RP.months[2].net,1129);
-const paidAll=JSON.parse(JSON.stringify(real));paidAll.paid={'2026-11':{}};RP.months[0].entries.forEach(e=>{paidAll.paid['2026-11'][e.key]=true});
-assert.strictEqual(project(normPlan(paidAll),{today:D.parse('2026-11-14')}).summary.end,RP.summary.end,'ticking things as paid never changes the maths');
 const wp=p=>normPlan({settings:{startMonth:'2027-01',horizon:24,opening:5000},incomes:[{amount:1000}],wishes:[Object.assign({id:'wsh1',name:'Camera',price:1200,month:'2027-07',months:6,on:true},p)]});
 const wc=project(wp({how:'cash'})),wf=project(wp({how:'finance',apr:0})),ws=project(wp({how:'save'})),wo=project(wp({on:false})),wi=project(wp({how:'finance',apr:12}));
 assert.strictEqual(wo.summary.end-wc.summary.end,1200);assert.strictEqual(wo.summary.end-wf.summary.end,1200);assert.strictEqual(wo.summary.end-ws.summary.end,1200);assert(wo.summary.end-wi.summary.end>1240);
@@ -112,9 +96,7 @@ const p0=payoffPlan(two,k0,0,null),pa=payoffPlan(two,k0,100,'avalanche'),ps=payo
 assert.strictEqual(p0.endK,k0+47);assert(Math.abs(p0.interest-(loanCalc(two.loans[0]).int+loanCalc(two.loans[1]).int))<0.05);assert(pa.endK<p0.endK&&pa.interest<p0.interest);assert.strictEqual(pa.order[0],'B');assert(ps.interest>=pa.interest-0.01);
 
 // ---- v4: real-balance snapshots, tickable budgets, first fit, trends, new fields
-const r2=JSON.parse(fs.readFileSync(FIX+'real2.json')).plans[0],T=D.parse('2026-11-14');
-const rA=normPlan(r2),PA=project(rA,{today:T});assert.strictEqual(JSON.stringify(normPlan(rA)),JSON.stringify(rA));
-assert.strictEqual(PA.months[0].out,1444+330+400);assert.strictEqual(PA.months[0].close,60+2250-2174);
+const T=D.parse('2026-11-14');
 // ticked budget without spends counts as fully used; with spends the rest is released
 const bq=x=>project(normPlan({settings:{startMonth:'2027-01',opening:1000},bills:[{id:'bud1',amount:300,budget:true}],items:x.items||[],paid:x.paid||{}}),{today:D.parse('2027-01-10')}).months[0];
 assert.strictEqual(bq({}).close,700);assert.strictEqual(bq({paid:{'2027-01':{'bill:bud1':true}}}).close,700);assert.strictEqual(bq({paid:{'2027-01':{'bill:bud1':true}}}).paidOut,300);
@@ -129,12 +111,6 @@ assert.strictEqual(nf.accounts.length,3);assert.strictEqual(nf.accounts[1].limit
 assert.strictEqual(nf.trips[0].on,false);assert.strictEqual(nf.trips[0].to,null);assert.strictEqual(nf.trips[1].to,'2027-01-06');assert.strictEqual(nf.wishes[0].on,false);assert.strictEqual(nf.wishes[0].link,'');assert.strictEqual(nf.wishes[1].link,'https://example.com/a?b=1');
 
 // ---- v5: ticks with a date, proration of budgets, credit cards, the real numbers
-const r3=JSON.parse(fs.readFileSync(FIX+'real3.json')).plans[0],rN=normPlan(r3),PN=project(rN,{today:T}),n0=PN.months[0];
-assert.strictEqual(JSON.stringify(normPlan(rN)),JSON.stringify(rN));assert.strictEqual(rN.accounts.find(a=>a.type==='credit').limit,1400);assert.strictEqual(rN.accounts.find(a=>a.type==='credit').owed,1273);
-{let b=rN.settings.opening;for(const m of PN.months){b=Math.round((b+m.entries.reduce((a,e)=>a+e.amount,0))*100)/100;assert(Math.abs(b-m.close)<0.011,'conservation v5 '+m.key);}}
-// credit card: 1400 owed; the monthly payment bill pays it down; the loan that replaces the bill clears it
-const rC2=JSON.parse(JSON.stringify(r3));rC2.bills.find(b=>b.name==='Credit card payment').payTo='2c0y3s149r';rC2.bills.find(b=>b.name==='Credit card payment').untilLoan='loan0001';rC2.paid={};
-const PCd=project(normPlan(rC2),{today:T});assert.strictEqual(PCd.months[0].cardDebt,1163);assert.strictEqual(PCd.months[1].cardDebt,1053);assert.strictEqual(PCd.months[2].cardDebt,943);assert.strictEqual(PCd.months[3].cardDebt,0);assert.strictEqual(PCd.months[0].credit,237);assert(PCd.months[0].debt>=1163);
 // something paid with the card takes no cash and adds to the card
 const cc=x=>project(normPlan({settings:{startMonth:'2026-11',opening:1000},accounts:[{id:'card1',type:'credit',limit:1000,owed:100,apr:12},{id:'main1',balance:1000}],items:[Object.assign({id:'itm1',amount:200,month:'2026-11'},x)]}),{today:T});
 assert.strictEqual(cc({}).months[0].close,800);assert.strictEqual(cc({}).months[0].cardDebt,100);
@@ -153,8 +129,6 @@ const q=x=>{const p=normPlan(Object.assign({settings:{startMonth:'2026-11',openi
  // old data: a real balance on a day and a month-end check-in both become one correction, once
  const mg=q(Object.assign({},tk,{snaps:{'2026-11-02':999,'2026-11-14':500,'bad':5}}));assert.deepStrictEqual(mg.p.fixes,{'2026-11':{d:'2026-11-14',a:-200}});assert.strictEqual(mg.p.snaps,undefined);assert.strictEqual(mg.p.actuals,undefined);assert.strictEqual(mg.m.now,500);assert.strictEqual(JSON.stringify(normPlan(mg.p)),JSON.stringify(mg.p));
  const ma=q({actuals:{'2026-11':300,'2026-12':10}});assert.strictEqual(ma.m.close,300);assert.strictEqual(ma.P.months[1].close,10);assert.strictEqual(ma.P.months[2].open,10);}
-const r5=JSON.parse(fs.readFileSync(FIX+'real5.json')).plans[0],p5=normPlan(r5),P5=project(p5,{today:T});
-assert.strictEqual(P5.months[0].now,425);assert.strictEqual(JSON.stringify(normPlan(p5)),JSON.stringify(p5));console.log('real5',JSON.stringify(p5.fixes),'ends',P5.months[0].close,'to come',P5.months[0].todo);
 // ---- covering a short month from a credit card: cash comes in, the card owes more, the payment bill pays it down
 {const cv=x=>{const p=normPlan({settings:{startMonth:'2026-11',opening:0},accounts:[{id:'card0001',type:'credit',limit:1000,owed:200},{id:'save0001',type:'savings',balance:500}],bills:[{id:'big00001',amount:300},{id:'cardpay1',amount:50,payTo:'card0001'}],items:x||[]});return {p,P:project(p,{today:T})}};
  const c0=cv(),c1=cv([{id:'cover001',amount:350,kind:'in',month:'2026-11',cover:'card0001'}]);
@@ -163,22 +137,4 @@ assert.strictEqual(P5.months[0].now,425);assert.strictEqual(JSON.stringify(normP
  const c2=cv([{id:'cover002',amount:350,kind:'in',month:'2026-11',cover:'save0001'}]);assert.strictEqual(c2.P.months[0].close,0);assert.strictEqual(c2.P.months[0].cardDebt,150);}
 
 // ---- a trip that crosses a payday is shared between the two salary months by days
-const r6=JSON.parse(fs.readFileSync(FIX+'real6.json')).plans[0],p6=normPlan(r6),t6=p6.trips.find(x=>x.name==='Nis + Novi Sad'),sp6=tripSpan(p6.settings,t6),parts6=tripParts(p6.settings,t6);
-console.log('span',JSON.stringify(sp6.map(([k,d])=>[M.key(k),d])));
-assert.strictEqual(sp6.length,2);assert.strictEqual(sp6[0][1]+sp6[1][1],19);
-const sum6=k=>Math.round(parts6.filter(x=>x.k===k).reduce((a,x)=>a+x.amount,0)*100)/100;console.log('split',sum6(sp6[0][0]),sum6(sp6[1][0]));
-assert.strictEqual(Math.round((sum6(sp6[0][0])+sum6(sp6[1][0]))*100)/100,1100);
-for(const it of t6.items)assert.strictEqual(Math.round(parts6.filter(x=>x.id===it.id).reduce((a,x)=>a+x.amount,0)*100),it.amount*100);
-const P6=project(p6,{today:T}),tr6=i=>-P6.months[i].entries.filter(e=>e.group==='trip'&&e.id===t6.id).reduce((a,e)=>a+e.amount,0);
-assert.strictEqual(Math.round(tr6(1)*100)/100,sum6(sp6[0][0]));assert.strictEqual(Math.round(tr6(2)*100)/100,sum6(sp6[1][0]));
-const one6=JSON.parse(JSON.stringify(r6));one6.trips.find(x=>x.name==='Nis + Novi Sad').items[0].pay='2026-12';const pp6=tripParts(normPlan(one6).settings,normPlan(one6).trips.find(x=>x.name==='Nis + Novi Sad'));assert.strictEqual(pp6.filter(x=>x.id===t6.items[0].id).length,1);assert.strictEqual(pp6[0].amount,30);
-assert.strictEqual(tripSpan(p6.settings,p6.trips.find(x=>x.name==='Clair Obscur Concert')).length,0);assert.strictEqual(tripParts(p6.settings,p6.trips[0]).length,4);
-console.log('months',P6.months.slice(0,4).map(m=>M.label(m.k)+' '+m.close).join(', '));
 console.log('all engine tests passed');
-// ---- a tick never changes where a month ends, whatever the line is (also a purchase planned on a credit card)
-{const r=JSON.parse(fs.readFileSync(FIX+'real6.json')).plans[0],p0=normPlan(r),P0=project(p0,{today:T}),main=p0.accounts.find(a=>a.main).id;
- for(const e of P0.months[0].entries.filter(e=>e.key!=='adjust'&&!e.of)){const q=JSON.parse(JSON.stringify(p0));q.paid['2026-11']=q.paid['2026-11']||{};
-  if(q.paid['2026-11'][e.key])delete q.paid['2026-11'][e.key];else q.paid['2026-11'][e.key]={d:'2026-11-14',a:e.account||main,v:0,t:null};
-  const P1=project(normPlan(q),{today:T});if(!e.budget)assert.strictEqual(P1.months[0].close,P0.months[0].close,'tick changed the month end: '+e.label);}
- const mom=P0.months[0].entries.find(e=>e.label.startsWith('Mom'));assert(mom.onCard&&mom.account&&mom.amount===0);console.log('tick invariance ok');}
-

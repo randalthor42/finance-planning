@@ -6,6 +6,8 @@ tests/regression/shots/
 # real backups used as test data: personal finances, never publish them
 tests/fixtures/real*.json
 tests/fixtures/alpha-*
+# engine checks that read those backups and name real amounts
+tests/regression/engine.private.test.mjs
 # written by the browser tests with a password made for that run
 tests/fixtures/enc.json
 .idea/

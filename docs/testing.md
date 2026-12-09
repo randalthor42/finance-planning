@@ -43,5 +43,7 @@ plans of every device and of the shared copy (the data file, or the Drive file).
 
 ## Suites that need more
 
-`tests/regression/engine.test.mjs`, `ui.test.cjs`, `smoke.cjs` and `calendar.ui.cjs` need private fixtures
-(`tests/fixtures/real*.json`, not in git) or fixed dates; they are not part of `npm run check`.
+`ui.test.cjs`, `smoke.cjs` and `calendar.ui.cjs` need private fixtures (`tests/fixtures/real*.json`, not in git) or
+fixed dates; they are not part of `npm run check`. `tests/regression/engine.test.mjs` uses made-up plans only. The engine
+checks against the private fixtures are in `tests/regression/engine.private.test.mjs` (`npm run test:private`), which is
+gitignored with them because it names real amounts.
