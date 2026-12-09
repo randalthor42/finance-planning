@@ -322,7 +322,7 @@ function serve() {
     await A.page.evaluate(() => Actions.save('bills', { id: 'offline1', name: 'Made before reconnecting', amount: 7 }));
     await A.page.waitForTimeout(450);
     ok((await readDisk(A)) === before, 'A: nothing is written without permission');
-    ok((await A.page.evaluate(() => localStorage.getItem(APP.key))).includes('Made before reconnecting'), 'A: the change is safe in the browser');
+    ok((await A.page.evaluate(() => localStorage.getItem(APP.key))).includes('Made before reconnecting'), 'A: the change is saved in the browser storage');
     await goStorage(A);
     await A.page.screenshot({ path: path.join(__dirname, 'shots', 'file-5-reconnect.png') });
     await badge(A).click();
