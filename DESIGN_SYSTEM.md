@@ -24,7 +24,7 @@ to use and extend them. Built for **desktop and phone** from the same code, in *
 4. [Tokens](#4-tokens)
 5. [Themes and density](#5-themes-and-density)
 6. [Desktop and phone](#6-desktop-and-phone)
-7. [Layout primitives](#7-layout-primitives)
+7. [Page and layout](#7-page-and-layout)
 8. [Components](#8-components)
 9. [Domain components](#9-domain-components)
 10. [Patterns](#10-patterns)
@@ -68,7 +68,7 @@ to use and extend them. Built for **desktop and phone** from the same code, in *
 ```
 
 Each level uses only the levels to its left. A page never reaches past a component to a token value; a component
-never reads a primitive colour, only a semantic or component token.
+never reads a palette step, only a semantic or component token (domain components may use palette steps, section 9).
 
 ### 2.2 Files
 
@@ -76,10 +76,10 @@ never reads a primitive colour, only a semantic or component token.
 src/styles/
   main.css                 @layer order and imports (the only entry)
   tokens/
-    primitives.css         raw scales: colour ramps, space, size, radius, type, shadow, z, duration
-    semantic.css           meanings, light theme (:root)
-    dark.css               meanings, dark theme (:root[data-theme='dark'])
-    density.css            phone, touch and reduced-motion overrides of semantic tokens
+    palette.css            GENERATED from design/palette.json: 12 steps per role, light and dark
+    scale.css              space, size, radius, type, shadow, z, motion (rem; px only for hairlines)
+    semantic.css           the 19 interface colours and layout spacing, as steps of the palette
+    density.css            phone, touch and reduced-motion overrides
   base/
     reset.css              box sizing, margins, form controls inherit font
     type.css               body text, headings, .rw-t-* roles, tabular figures
@@ -90,8 +90,14 @@ src/styles/
   shell/                   app.css, sidebar.css, topbar.css, drawer.css, page-head.css
   pages/                   rules that belong to exactly one page (overview.css, audit.css …), kept small
 
+design/
+  palette.json             which colour scale plays which role (the one file to edit for colours)
+build/
+  radixColors.js           Radix Colors 3.0.0 values (MIT), used only by `npm run palette`
+  palette.js               writes src/styles/tokens/palette.css from design/palette.json
+
 src/ui/
-  ds/                      one factory per component: Button.js, Card.js, Chip.js … and index.js
+  ds/                      one factory per component: Page.js, Button.js, Card.js … and index.js
   components/              domain components (monthEquation, calendar, charts, designGrid …)
   views/, modals/          pages and editing windows: compose ds/ and components/
 ```
@@ -119,11 +125,11 @@ The factory decides **structure and behaviour**; the CSS decides **look**. Neith
 ### 2.5 How a value flows
 
 ```
---blue-600 (primitive) ─► --color-accent (semantic) ─► --btn-primary-bg (component) ─► .rw-btn[data-variant=primary]
+palette.json "accent": "indigo" ─► --accent-9 (palette) ─► --color-accent (semantic) ─► --btn-primary-bg (component) ─► .rw-btn[data-variant=primary]
 ```
 
-Change `--blue-600` → every blue thing changes. Change `--color-accent` → everything that means "action / you are
-here" changes. Change `--btn-primary-bg` → only primary buttons change.
+Change `"accent"` in `palette.json` → every accent shade changes, light and dark. Change `--color-accent` → everything
+that means "action / you are here" uses another step. Change `--btn-primary-bg` → only primary buttons change.
 
 ---
 
@@ -131,8 +137,9 @@ here" changes. Change `--btn-primary-bg` → only primary buttons change.
 
 | Thing | Pattern | Examples |
 |---|---|---|
-| Primitive token | `--{hue}-{step}`, `--{scale}-{step}` | `--blue-600`, `--space-4`, `--radius-lg` |
-| Semantic token | `--{category}-{role}[-{variant}]` | `--color-text-muted`, `--color-bg-recessed`, `--space-card` |
+| Palette step | `--{role}-{1…12}` | `--gray-3`, `--accent-9`, `--bad-11` |
+| Scale token | `--{scale}-{step}` | `--space-4`, `--radius-lg`, `--fs-body` |
+| Semantic token | `--{category}-{role}[-{variant}]` | `--color-text-muted`, `--color-recessed`, `--space-card` |
 | Component token | `--{component}-{property}[-{variant}]` | `--btn-h`, `--btn-pad-x-sm`, `--card-pad` |
 | Component class | `.rw-{component}` | `.rw-btn`, `.rw-card`, `.rw-dialog` |
 | Part of a component | `.rw-{component}__{part}` | `.rw-card__head`, `.rw-row__amount` |
@@ -150,184 +157,226 @@ Rules:
 
 ## 4. Tokens
 
-All values below are the system's values. Where a value differs from the code before the migration, the old value
-is in brackets.
+Kept deliberately small: **one palette file, 19 interface colours, 11 spacing steps.** If a value isn't a token, it
+doesn't exist.
 
-### 4.1 Colour primitives
+**Units.** Everything a person reads or taps is in `rem`, so it follows the size the person chose for text on their
+phone or browser: spacing, sizes, radius, type. Only hairlines stay in `px` (borders, the focus ring, shadows), because
+a 1px line should stay 1px. Breakpoints are in `em` (they follow zoom too). The root size is never changed:
+`1rem` = the browser's default (16px unless the person changed it). Pixel values in this file are given at 16px.
 
-Primitives are raw colours. **Never used directly by components**; only semantic tokens point at them.
+### 4.1 The palette
 
-Each ramp runs from light to dark. Light and dark themes pick different steps of the same ramps.
+The palette is defined in **one file** and everything else follows it.
 
-| Ramp | Steps |
+```
+design/palette.json          ← you edit this (which colour plays which role)
+        │  npm run palette
+        ▼
+src/styles/tokens/palette.css   ← generated: 12 steps per role, light and dark
+        │
+        ▼
+src/styles/tokens/semantic.css  ← roles → steps (never changes when the palette changes)
+        │
+        ▼
+components
+```
+
+`design/palette.json`:
+
+```json
+{
+  "source": "radix-colors 3.0.0",
+  "gray": "slate",
+  "accent": "indigo",
+  "good": "jade",
+  "bad": "tomato",
+  "warn": "amber",
+  "chart": { "cash": "blue", "save": "teal", "debt": "orange", "trip": "violet", "wish": "plum" },
+  "overrides": {}
+}
+```
+
+- **Changing a colour everywhere is one word.** `"accent": "blue"` and `npm run palette` → every button, link, focus
+  ring, active menu item, progress bar and chart highlight changes, in both themes.
+- `build/radixColors.js` holds the Radix Colors values (MIT, copied unchanged, licence noted). It is a dev-time file:
+  only the generated `palette.css` ships, so the app has no new dependency and stays offline.
+- `overrides` replaces single steps when we need to (`{ "light": { "gray-2": "#f5f6f8" } }`), or a whole custom
+  scale (12 hex values for light and 12 for dark), so we are never locked into Radix.
+- A unit test fails when `palette.css` is out of date with `palette.json`, and when a required contrast pair fails
+  (section 11).
+
+**What the generated file contains** (role scales, not hue names, so nothing downstream knows "indigo"):
+
+| Variables | From |
 |---|---|
-| Slate (neutrals) | `--slate-0 #ffffff` · `--slate-25 #f5f6f8` · `--slate-50 #f0f2f5` · `--slate-75 #e9eef4` · `--slate-100 #e7eaef` · `--slate-150 #e2e6ec` · `--slate-200 #cfd5de` · `--slate-300 #a7b3c1` · `--slate-350 #9aa3ae` · `--slate-400 #8d9aaa` · `--slate-500 #5f6978` · `--slate-550 #5c6875` · `--slate-600 #4f5a69` · `--slate-700 #34414f` · `--slate-750 #26313d` · `--slate-775 #25303c` · `--slate-800 #1c252f` · `--slate-850 #161d25` · `--slate-900 #131a22` · `--slate-925 #0e1318` · `--slate-950 #0b1220` |
-| Blue (accent) | `--blue-50 #e8eefc` · `--blue-300 #6f9bff` · `--blue-600 #2457d6` · `--blue-900 #1b2a4a` |
-| Green (good) | `--green-50 #e3f4ed` · `--green-300 #4fd1a1` · `--green-700 #0f7a55` · `--green-900 #12332a` |
-| Red (bad) | `--red-25 #fdf1ef` · `--red-50 #fbe9e7` · `--red-150 #f0c7c1` · `--red-300 #ff8d80` · `--red-600 #c2332a` · `--red-800 #5e3b3d` · `--red-900 #3d1c19` · `--red-950 #2a1c20` |
-| Amber (warn) | `--amber-25 #fdf6ea` · `--amber-50 #fdf1dc` · `--amber-150 #efd6a8` · `--amber-300 #f0b354` · `--amber-700 #a15c00` · `--amber-800 #5e4b2b` · `--amber-900 #3a2c12` · `--amber-950 #272219` |
+| `--gray-1` … `--gray-12` | `gray` |
+| `--accent-1` … `--accent-12`, `--accent-contrast` | `accent` (`--accent-contrast` is white, or near-black for light hues such as amber, lime, sky, mint, yellow) |
+| `--good-1` … `--good-12` | `good` |
+| `--bad-1` … `--bad-12` | `bad` |
+| `--warn-1` … `--warn-12`, `--warn-contrast` | `warn` |
+| `--chart-cash`, `--chart-save`, `--chart-debt`, `--chart-trip`, `--chart-wish` | step 10 of each `chart` hue (≥ 3:1 on cards in both themes) |
+| `--black-a5`, `--black-a8` | scrim (Radix black alpha) |
 
-Series hues (charts and calendar only): `--series-blue #2a78d6 / #3987e5`, `--series-green #1baf7a / #199e70`,
-`--series-orange #eb6834 / #d95926`, `--series-violet #7a4fd0 / #a68bff`, `--series-magenta #c03d86 / #f07ab8`
-(light / dark).
+Light values sit in `:root`, dark values in `:root[data-theme='dark']`.
 
-### 4.2 Semantic colour
+**What each step is for** (the Radix convention, used for every scale):
 
-The only colours components use. Each has a light and a dark value (Two-Theme Rule, `DESIGN.md`).
+| Step | Use |
+|---|---|
+| 1 | App background |
+| 2 | Subtle background (cards on a phone, striped rows, tinted calendar days) |
+| 3 | Component background (soft chips, notes, hover on a recessed thing) |
+| 4 | Hovered component background |
+| 5 | Pressed / selected component background |
+| 6 | Subtle borders and separators |
+| 7 | Borders of controls (inputs, buttons) |
+| 8 | Hovered borders, disabled text |
+| 9 | Solid background (primary button, switch on, progress) — the purest colour |
+| 10 | Hovered solid background; chart lines |
+| 11 | Coloured text (readable on steps 1–3 and on the surface) |
+| 12 | High-contrast text |
 
-**Backgrounds**
+**The default palette** (Radix Colors 3.0.0):
 
-| Token | Light | Dark | Use |
+| Role | Scale | Light 1 → 12 | Dark 1 → 12 |
 |---|---|---|---|
-| `--color-bg-canvas` | `#f5f6f8` | `#0e1318` | Page behind cards. |
-| `--color-bg-surface` | `#ffffff` | `#161d25` | Cards, dialogs, inputs, sidebar, top bar, toasts. |
-| `--color-bg-recessed` | `#f0f2f5` | `#1c252f` | Hover fill, equation terms, notes, segmented track, switched-off card. |
-| `--color-bg-sunken` | `#e7eaef` | `#25303c` | Empty progress track, disabled primary fill, deepest fill. |
-| `--color-bg-accent` | `#2457d6` | `#6f9bff` | Primary button, switch on, progress fill. |
-| `--color-bg-accent-soft` | `#e8eefc` | `#1b2a4a` | Active nav item, equation total, accent chip. |
-| `--color-bg-good-soft` | `#e3f4ed` | `#12332a` | Good chip, good note. |
-| `--color-bg-bad-soft` | `#fbe9e7` | `#3d1c19` | Bad chip, error note. |
-| `--color-bg-warn-soft` | `#fdf1dc` | `#3a2c12` | Warn chip, warning note. |
-| `--color-bg-bad-tint` | `#fdf1ef` | `#2a1c20` | Calendar day below zero. |
-| `--color-bg-warn-tint` | `#fdf6ea` | `#272219` | Calendar day under the cushion. |
-| `--color-scrim` | `rgba(10,15,22,.45)` | `rgba(0,0,0,.55)` | Behind dialogs, sheets, drawers. |
+| gray | Slate | `#fcfcfd #f9f9fb #f0f0f3 #e8e8ec #e0e1e6 #d9d9e0 #cdced6 #b9bbc6 #8b8d98 #80838d #60646c #1c2024` | `#111113 #18191b #212225 #272a2d #2e3135 #363a3f #43484e #5a6169 #696e77 #777b84 #b0b4ba #edeef0` |
+| accent | Indigo | `#fdfdfe #f7f9ff #edf2fe #e1e9ff #d2deff #c1d0ff #abbdf9 #8da4ef #3e63dd #3358d4 #3a5bc7 #1f2d5c` | `#11131f #141726 #182449 #1d2e62 #253974 #304384 #3a4f97 #435db1 #3e63dd #5472e4 #9eb1ff #d6e1ff` |
+| good | Jade | `#fbfefd #f4fbf7 #e6f7ed #d6f1e3 #c3e9d7 #acdec8 #8bceb6 #56ba9f #29a383 #26997b #208368 #1d3b31` | `#0d1512 #121c18 #0f2e22 #0b3b2c #114837 #1b5745 #246854 #2a7e68 #29a383 #27b08b #1fd8a4 #adf0d4` |
+| bad | Tomato | `#fffcfc #fff8f7 #feebe7 #ffdcd3 #ffcdc2 #fdbdaf #f5a898 #ec8e7b #e54d2e #dd4425 #d13415 #5c271f` | `#181111 #1f1513 #391714 #4e1511 #5e1c16 #6e2920 #853a2d #ac4d39 #e54d2e #ec6142 #ff977d #fbd3cb` |
+| warn | Amber | `#fefdfb #fefbe9 #fff7c2 #ffee9c #fbe577 #f3d673 #e9c162 #e2a336 #ffc53d #ffba18 #ab6400 #4f3422` | `#16120c #1d180f #302008 #3f2700 #4d3000 #5c3d05 #714f19 #8f6424 #ffc53d #ffd60a #ffca16 #ffe7b3` |
+| chart | Blue, Teal, Orange, Violet, Plum (step 10) | `#0588f0 #0d9b8a #ef5f00 #654dc4 #a144af` | `#3b9eff #0eb39e #ff801f #7d66d9 #b658c4` |
 
-**Text and icons**
+Compared with today: the accent `#2457d6` becomes Indigo 9 `#3e63dd` (a touch lighter); in dark mode the primary
+button becomes Indigo 9 with white text instead of light blue with dark text; neutrals become Radix Slate.
 
-| Token | Light | Dark | Contrast | Use |
-|---|---|---|---|---|
-| `--color-text` | `#131a22` | `#e9eef4` | ≥ 15:1 | Body text, figures. |
-| `--color-text-muted` | `#4f5a69` | `#a7b3c1` | ≥ 6.3:1 | Descriptions, paid lines, inactive nav. |
-| `--color-text-faint` | `#5f6978` | `#8d9aaa` | ≥ 4.5:1 on every surface | Labels, table headers, hints. |
-| `--color-text-disabled` | `#9aa3ae` | `#5c6875` | exempt | Disabled controls only. |
-| `--color-text-accent` | `#2457d6` | `#6f9bff` | ≥ 4.5:1 | Links, active nav text, equation total label. |
-| `--color-text-on-accent` | `#ffffff` | `#0b1220` | ≥ 4.5:1 | Text on `--color-bg-accent`. |
-| `--color-text-good` | `#0f7a55` | `#4fd1a1` | ≥ 4.5:1 | Money in, safe to spend, paid. |
-| `--color-text-bad` | `#c2332a` | `#ff8d80` | ≥ 4.5:1 | Below zero, errors, destructive. |
-| `--color-text-warn` | `#a15c00` | `#f0b354` | ≥ 4.5:1 | Under the cushion, warnings. |
+### 4.2 Interface colours (19)
 
-**Borders**
+Components use only these (plus the step table above inside domain components, section 9). Each is defined once in
+`semantic.css` as a step of a role scale, so it is right in both themes automatically.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-border` | `#e2e6ec` | `#26313d` | Hairline: cards, rows, table rules. |
-| `--color-border-strong` | `#cfd5de` | `#34414f` | Inputs, buttons, switch off. |
-| `--color-border-accent` | `#2457d6` | `#6f9bff` | Focused search, selected day. |
-| `--color-border-bad` | `#f0c7c1` | `#5e3b3d` | Calendar day below zero. |
-| `--color-border-warn` | `#efd6a8` | `#5e4b2b` | Calendar day under the cushion. |
-| `--color-focus` | `#2457d6` | `#6f9bff` | Focus ring. |
+| Token | Step (light / dark) | Use |
+|---|---|---|
+| **Backgrounds** | | |
+| `--color-canvas` | gray-2 / gray-1 | Page behind cards. |
+| `--color-surface` | white / gray-2 | Cards, dialogs, inputs, sidebar, top bar, toasts. |
+| `--color-recessed` | gray-3 | Hover fills, equation terms, notes, segmented track, switched-off card. |
+| `--color-sunken` | gray-4 | Empty progress track, disabled primary button, deepest fill. |
+| `--color-scrim` | black-a8 / black-a8 | Behind dialogs, sheets, drawers. |
+| **Text** | | |
+| `--color-text` | gray-12 | Body text and figures. |
+| `--color-text-muted` | gray-11 | Descriptions, paid lines, hints, labels, table headers (was `--muted` and `--faint`). |
+| `--color-text-disabled` | gray-8 | Disabled controls only (exempt from contrast). |
+| **Borders** | | |
+| `--color-border` | gray-5 | Hairlines: cards, rows, table rules. |
+| `--color-border-strong` | gray-7 | Inputs, buttons, switch off. |
+| **Accent** | | |
+| `--color-accent` | accent-9 | Primary button, switch on, progress, focus ring. |
+| `--color-accent-text` | accent-11 | Links, active nav text, equation total label. |
+| `--color-accent-soft` | accent-3 | Active nav item, equation total, selected segment tint. |
+| **Status** (money meaning only) | | |
+| `--color-good` / `--color-good-soft` | good-11 / good-3 | Money in, safe to spend, paid, success. |
+| `--color-bad` / `--color-bad-soft` | bad-11 / bad-3 | Below zero, errors, destructive. |
+| `--color-warn` / `--color-warn-soft` | warn-11 / warn-3 | Under the cushion, warnings, not checked. |
 
-**Other**
+Text on a soft status fill (chips, notes) uses step 12 of its scale (`--good-12` …), because step 11 on step 3 is just
+under 4.5:1 in the light theme. The icon in a note stays step 11.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-knob` | `#ffffff` | `#e9eef4` | Switch knob. |
-| `--color-series-cash` | `#2a78d6` | `#3987e5` | Cash line. |
-| `--color-series-save` | `#1baf7a` | `#199e70` | Savings. |
-| `--color-series-debt` | `#eb6834` | `#d95926` | Debt. |
-| `--color-series-trip` | `#7a4fd0` | `#a68bff` | Trips and events. |
-| `--color-series-wish` | `#c03d86` | `#f07ab8` | Wishlist. |
+What was removed and why: `--faint` (indistinguishable from `--muted`), the four calendar tint and edge colours
+(now `--bad-2`, `--bad-6`, `--warn-2`, `--warn-6`), `--knob` (white / gray-12), `--accent-ink` (now
+`--accent-contrast` from the palette), and the series colours (now `--chart-*` from the palette).
 
-**Colour rules** (from `DESIGN.md`): one accent; green/red/amber mean money status only; series colours only in
-charts and the calendar; quieter means a quieter colour, never opacity.
+**Colour rules** (from `DESIGN.md`): one accent; good/bad/warn mean money status only; chart colours only in charts
+and the calendar; quieter means a quieter colour, never opacity.
 
 ### 4.3 Space
 
-4 px base, with 2 px half-steps where the interface needs them.
+One scale, in `rem`. The name is the number of 4px steps (`--space-3` = 3 × 4px = 12px).
 
-| Token | Value | | Token | Value |
-|---|---|---|---|---|
-| `--space-0` | 0 | | `--space-4` | 16px |
-| `--space-0-5` | 2px | | `--space-5` | 20px |
-| `--space-1` | 4px | | `--space-6` | 24px |
-| `--space-1-5` | 6px | | `--space-7` | 28px |
-| `--space-2` | 8px | | `--space-8` | 32px |
-| `--space-2-5` | 10px | | `--space-10` | 40px |
-| `--space-3` | 12px | | `--space-12` | 48px |
-
-**Semantic space** (what components and layouts use):
-
-| Token | Desktop | Phone ≤ 900 px | Use |
+| Token | rem | px | Typical use |
 |---|---|---|---|
-| `--space-page-x` | 28px | 12px | Main area, left and right. |
-| `--space-page-y` | 24px [26] | 16px | Main area, top and bottom. |
-| `--space-section` | 16px | 12px | Between cards and between page sections. |
-| `--space-card` | 16px [18] | 14px | Inside a card. |
-| `--space-card-head` | 12px | 10px | Under a card head. |
-| `--space-tile-y` / `-x` | 14px / 16px | 12px / 14px | Inside a KPI tile. |
-| `--space-row-y` / `-x` | 8px [9] / 6px | 12px / 6px | Money rows (taller to the thumb). |
-| `--space-stack-xs` | 4px | 4px | Label to control, title to detail. |
-| `--space-stack-sm` | 8px [6] | 8px | Tight vertical rhythm. |
-| `--space-stack-md` | 12px | 12px | Default vertical rhythm in a card. |
-| `--space-stack-lg` | 16px | 16px | Between groups in a card. |
-| `--space-inline-xs` | 4px | 4px | Chip contents. |
-| `--space-inline-sm` | 6px [7] | 6px | Icon and label in a button. |
-| `--space-inline-md` | 8px | 8px | Between buttons. |
-| `--space-field-x` | 14px | 14px | Between two fields side by side. |
-| `--space-field-y` | 12px | 12px | Between fields. |
+| `--space-0` | 0 | 0 | |
+| `--space-0-5` | 0.125rem | 2 | Segmented track, tiny optical gaps |
+| `--space-1` | 0.25rem | 4 | Label to control, chip contents |
+| `--space-2` | 0.5rem | 8 | Icon to label, between buttons, row padding |
+| `--space-3` | 0.75rem | 12 | Default gap inside a card, between fields |
+| `--space-4` | 1rem | 16 | Card padding, between cards |
+| `--space-6` | 1.5rem | 24 | Page padding, between page sections |
+| `--space-8` | 2rem | 32 | Page padding on wide screens, empty states |
+| `--space-12` | 3rem | 48 | Large empty states, welcome page |
+| `--space-16` | 4rem | 64 | Lock screen, welcome page |
+| `--space-20` | 5rem | 80 | Bottom room above the phone home bar for floating buttons |
+
+That replaces 26 different values (1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 18, 22, 26 px …). The two most used odd
+values move as follows: **6px → 4 or 8**, **10px → 8 or 12**, chosen per place with before/after screenshots.
+
+**Layout spacing** (the only named spacings; everything else uses the scale directly):
+
+| Token | Desktop | Phone ≤ 56.25em (900px) | Use |
+|---|---|---|---|
+| `--space-page-x` | `--space-8` (32) [28] | `--space-3` (12) | Main area, left and right. |
+| `--space-page-y` | `--space-6` (24) [26] | `--space-4` (16) | Main area, top and bottom. |
+| `--space-section` | `--space-4` (16) | `--space-3` (12) | Between cards and page sections. |
+| `--space-card` | `--space-4` (16) [18] | `--space-3` (12) | Inside cards, tiles, dialogs. |
+| `--space-row` | `--space-2` (8) [9] | `--space-3` (12) on touch | Vertical padding of list rows. |
 
 ### 4.4 Size
 
-| Token | Value | Use |
-|---|---|---|
-| `--size-icon-sm` | 14px | Icons in toolbars and chips. |
-| `--size-icon` | 18px | Default icon. |
-| `--size-icon-lg` | 24px | Logo, empty states. |
-| `--size-control-sm` | 30px | Small buttons, toolbar pills. |
-| `--size-control` | 36px | Buttons, inputs, selects. |
-| `--size-control-lg` | 44px | Primary action on phones. |
-| `--size-hit` | 44px | Minimum touch target (applied under `pointer: coarse`). |
-| `--size-dot` | 8px | Status dots. |
-| `--size-switch-w` / `-h` | 36px / 20px | Switch track. |
-| `--size-progress` | 8px | Progress bar height. |
-| `--size-sidebar` | 236px | Desktop sidebar. |
-| `--size-topbar` | 57px | Phone top bar. |
-| `--size-minibar` | 46px | Month summary bar under the top bar. |
-| `--size-dialog` | 540px | Dialog. |
-| `--size-dialog-wide` | 720px | Wide dialog. |
-| `--size-content` | `clamp(1180px, 88vw, 1480px)` | Main content width on desktop. |
-| `--size-measure` | 70ch | Longest line of running text. |
+| Token | rem | px | Use |
+|---|---|---|---|
+| `--size-icon-sm` | 0.875rem | 14 | Icons in toolbars and chips. |
+| `--size-icon` | 1.125rem | 18 | Default icon. |
+| `--size-icon-lg` | 1.5rem | 24 | Logo, empty states. |
+| `--size-control-sm` | 1.875rem | 30 | Small buttons, toolbar pills. |
+| `--size-control` | 2.25rem | 36 | Buttons, inputs, selects. |
+| `--size-hit` | 2.75rem | 44 | Minimum touch target; every control under `pointer: coarse`. |
+| `--size-chip` | 1.25rem | 20 | Chip height. |
+| `--size-dot` | 0.5rem | 8 | Status dots, progress bar height. |
+| `--size-switch` | 2.25rem × 1.25rem | 36 × 20 | Switch track. |
+| `--size-sidebar` | 14.75rem | 236 | Desktop sidebar. |
+| `--size-topbar` | `calc(var(--size-hit) + var(--space-3) + 1px)` | 57 | Phone top bar (button, padding, hairline). |
+| `--size-minibar` | 2.875rem | 46 | Phone month bar under the top bar. |
+| `--size-dialog` | 33.75rem | 540 | Dialog. |
+| `--size-dialog-wide` | 45rem | 720 | Wide dialog. |
+| `--size-content` | `clamp(73.75rem, 88vw, 92.5rem)` | 1180–1480 | Main content width on desktop. |
+| `--size-measure` | 70ch | | Longest line of running text. |
 
 ### 4.5 Radius
 
-| Token | Value | Use |
-|---|---|---|
-| `--radius-xs` | 4px | Bars inside charts, tiny marks. |
-| `--radius-sm` | 6px | Segments, rows on hover, menu options. |
-| `--radius-md` | 8px | Buttons, inputs, notes, nav items, equation terms. |
-| `--radius-lg` | 12px | Cards, tiles, toasts [10]. |
-| `--radius-xl` | 14px | Dialogs; top corners of sheets [16]. |
-| `--radius-pill` | 999px | Chips, toolbar controls, progress, switch [99px]. |
-| `--radius-round` | 50% | Dots, knobs, avatars. |
-
-Semantic aliases: `--radius-control: var(--radius-md)`, `--radius-inner: var(--radius-sm)`,
-`--radius-container: var(--radius-lg)`, `--radius-overlay: var(--radius-xl)`.
+| Token | rem | px | Use |
+|---|---|---|---|
+| `--radius-sm` | 0.25rem | 4 [6] | Segments, rows on hover, menu options, chart bars. |
+| `--radius-md` | 0.5rem | 8 | Buttons, inputs, notes, nav items, equation terms. |
+| `--radius-lg` | 0.75rem | 12 | Cards, tiles, toasts [10]. |
+| `--radius-xl` | 1rem | 16 | Dialogs [14], top corners of sheets. |
+| `--radius-pill` | 999px | | Chips, toolbar controls, progress, switch. |
+| `--radius-round` | 50% | | Dots, knobs. |
 
 ### 4.6 Typography
 
 **Family**: `--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif`;
 `--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (codes only, never amounts). No web fonts.
 
-**Size**
+**Size** (already `rem` today):
 
-| Token | Value | px |
+| Token | rem | px |
 |---|---|---|
 | `--fs-label` | 0.75rem | 12 |
-| `--fs-caption` | 0.8rem | 12.8 |
-| `--fs-small` | 0.85rem | 13.6 |
+| `--fs-caption` | 0.8125rem | 13 [12.8] |
+| `--fs-small` | 0.875rem | 14 [13.6] |
 | `--fs-body` | 0.9375rem | 15 |
 | `--fs-title` | 1rem | 16 |
-| `--fs-figure-sm` | 1.15rem | 18.4 |
-| `--fs-headline-sm` | 1.3rem | 20.8 |
+| `--fs-figure-sm` | 1.125rem | 18 [18.4] |
+| `--fs-headline-sm` | 1.25rem | 20 [20.8] |
 | `--fs-figure` | 1.5rem | 24 |
 | `--fs-display` | 2rem | 32 |
-| `--fs-input-touch` | 16px | iOS doesn't zoom from 16 px |
+| `--fs-input-touch` | 1rem | 16 (iOS doesn't zoom from 16px) |
 
-**Weight**: `--fw-regular 400`, `--fw-medium 550` [450, 500], `--fw-semibold 600`, `--fw-strong 650`,
-`--fw-figure 680`, `--fw-bold 700` [750].
+**Weight** (4, from 9): `--fw-regular 400`, `--fw-medium 550`, `--fw-semibold 650`, `--fw-bold 700`.
+Today's 450 and 500 become 550, 600 and 680 become 650, 750 becomes 700.
 
-**Line height**: `--lh-tight 1.2`, `--lh-snug 1.25`, `--lh-body 1.5`.
-**Tracking**: `--ls-tight -0.02em`, `--ls-title -0.005em`, `--ls-label 0.06em`.
+**Line height**: `--lh-tight 1.2`, `--lh-body 1.5`. **Tracking**: `--ls-tight -0.02em`, `--ls-label 0.06em`.
 
 **Roles** (use the class or `Text({ role })`; never combine size and weight by hand):
 
@@ -335,94 +384,75 @@ Semantic aliases: `--radius-control: var(--radius-md)`, `--radius-inner: var(--r
 |---|---|---|---|---|---|
 | Display | `.rw-t-display` | display | bold | tight | Welcome page only. |
 | Headline | `.rw-t-headline` | figure (headline-sm on phone) | bold | lh-tight, ls-tight | Page title, one per page. |
-| Figure | `.rw-t-figure` | figure | figure | lh-snug, ls-tight, tabular | KPI values, balances. |
-| Figure small | `.rw-t-figure-sm` | figure-sm | strong | tabular | Equation terms. |
-| Title | `.rw-t-title` | title | bold | ls-title | Card and dialog titles. |
+| Figure | `.rw-t-figure` | figure | semibold | lh-tight, ls-tight, tabular | KPI values, balances. |
+| Figure small | `.rw-t-figure-sm` | figure-sm | semibold | tabular | Equation terms. |
+| Title | `.rw-t-title` | title | bold | | Card and dialog titles. |
 | Body | `.rw-t-body` | body | regular | lh-body | Default. |
 | Body strong | `.rw-t-strong` | body | medium | | Row titles, buttons. |
 | Small | `.rw-t-small` | small | regular | | Card subtitles, small buttons. |
 | Caption | `.rw-t-caption` | caption | regular | muted colour | Row details, hints, sub-lines. |
-| Label | `.rw-t-label` | label | strong | uppercase, ls-label, faint colour | Group headers, table headers, nav sections. |
+| Label | `.rw-t-label` | label | semibold | uppercase, ls-label, muted colour | Group headers, table headers, nav sections. |
 | Number | `.rw-num` | inherit | inherit | `tabular-nums`, no wrap | Any amount, count or date column. |
 
-12 px (Label) is the floor for anything a person must read.
+12px (Label) is the floor for anything a person must read.
 
-### 4.7 Borders and focus
-
-| Token | Value |
-|---|---|
-| `--border-width` | 1px |
-| `--border` | `var(--border-width) solid var(--color-border)` |
-| `--border-strong` | `var(--border-width) solid var(--color-border-strong)` |
-| `--focus-width` | 2px |
-| `--focus-offset` | 2px |
-| `--focus-ring` | `var(--focus-width) solid var(--color-focus)` (as `outline`) |
-| `--accent-edge` | 4px (toast left edge, active-tab underline) |
-
-### 4.8 Elevation
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--shadow-none` | none | none | Flat. |
-| `--shadow-whisper` | `0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06)` | `0 1px 2px rgba(0,0,0,.3)` | Cards, tiles, selected segment. |
-| `--shadow-float` | `0 12px 32px rgba(16,24,40,.18)` | `0 12px 32px rgba(0,0,0,.5)` | Dialogs, toasts, menus, sheets. |
-| `--shadow-ring` | `inset 0 0 0 1px var(--color-border-strong)` | same | Outlined tiles and days. |
-| `--shadow-ring-accent` | `inset 0 0 0 2px var(--color-border-accent)` | same | Selected day, selected card in Design mode. |
-
-Rule: at rest a surface gets a hairline and at most `--shadow-whisper`; `--shadow-float` only for what floats.
-
-### 4.9 Layers
+### 4.7 Borders, focus and elevation (px on purpose)
 
 | Token | Value | Use |
 |---|---|---|
-| `--z-base` | 0 | Normal flow. |
-| `--z-raised` | 1 | Stretched row buttons, overlapped chart labels. |
-| `--z-sticky` | 10 | Sticky table headers, sticky toolbars. |
-| `--z-topbar` | 30 | Phone top bar and minibar. |
-| `--z-drawer` | 50 | Phone menu drawer. |
-| `--z-sheet` | 60 | Bottom sheet. |
-| `--z-popover` | 80 | Menus, popovers, date pickers. |
+| `--border` | `1px solid var(--color-border)` | Hairlines. |
+| `--border-strong` | `1px solid var(--color-border-strong)` | Controls. |
+| `--focus-ring` | `2px solid var(--color-accent)`, offset 2px | Every focusable element. |
+| `--edge` | `4px` | Toast left edge, active-tab underline. |
+| `--shadow-rest` | light `0 1px 2px rgb(16 24 40 / .05), 0 1px 3px rgb(16 24 40 / .06)`; dark `0 1px 2px rgb(0 0 0 / .3)` | Cards, tiles, selected segment. |
+| `--shadow-float` | light `0 12px 32px rgb(16 24 40 / .18)`; dark `0 12px 32px rgb(0 0 0 / .5)` | Dialogs, toasts, menus, sheets. |
+
+Two shadows only. At rest a surface gets a hairline and at most `--shadow-rest`; `--shadow-float` only for what
+floats. Rings (selected day, selected card) are `box-shadow: inset 0 0 0 2px var(--color-accent)`, written in the
+component.
+
+### 4.8 Layers
+
+| Token | Value | Use |
+|---|---|---|
+| `--z-raised` | 1 | Stretched row buttons, overlapped labels. |
+| `--z-sticky` | 10 | Sticky table headers and toolbars. |
+| `--z-bar` | 30 | Phone top bar and month bar. |
+| `--z-overlay` | 50 | Drawer, sheet. |
+| `--z-popover` | 80 | Menus, popovers, pickers. |
 | `--z-modal` | 90 | Dialogs. |
 | `--z-toast` | 1000 | Toasts. |
-| `--z-lock` | 2000 | App lock screen (above everything the person could read). |
-| `--z-debug` | 3000 | Dev tools only. |
+| `--z-lock` | 2000 | App lock screen. |
 
-### 4.10 Motion
+### 4.9 Motion
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-instant` | 0.12s | Hover, colour changes. |
-| `--dur-fast` | 0.15s | Switch, search widening. |
-| `--dur-base` | 0.2s | Popovers, tabs, cards moving in Design mode. |
-| `--dur-slow` | 0.24s | Sheets and drawers. |
+| `--dur-fast` | 0.15s | Hover, colour, switch. |
+| `--dur-base` | 0.2s | Popovers, tabs, cards moving. |
+| `--dur-slow` | 0.25s | Sheets, drawers. |
 | `--dur-pulse` | 1.2s | Figure-changed pulse, spinners. |
-| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Things moving into place. |
-| `--ease-out` | `ease-out` | Things appearing. |
+| `--ease` | `cubic-bezier(0.2, 0, 0, 1)` | Everything. |
 
-Under `prefers-reduced-motion: reduce`, `tokens/density.css` sets every `--dur-*` to `0.01ms`. Components never
-declare their own reduced-motion block.
+Under `prefers-reduced-motion: reduce`, every `--dur-*` becomes `0.01ms` once, in `density.css`.
 
-### 4.11 Breakpoints and containers
+### 4.10 Breakpoints and containers
 
-CSS can't use custom properties in `@media`, so breakpoints are a fixed, tested set:
+Breakpoints are in `em` so they follow zoom. CSS can't put variables in `@media`, so this is a fixed, tested set:
 
-| Name | Query | Meaning |
-|---|---|---|
-| `sm` | `(max-width: 520px)` | Small phone: paired fields stack, toolbars wrap. |
-| `md` | `(max-width: 900px)` / `(min-width: 901px)` | Phone and tablet shell ↔ desktop shell. |
-| `lg` | `(min-width: 1200px)` | Wide desktop: side columns appear. |
-| `xl` | `(min-width: 1440px)` | Very wide: ledger beside its checks. |
+| Name | Query | px at 16 | Meaning |
+|---|---|---|---|
+| `sm` | `(max-width: 32.5em)` | 520 | Small phone: paired fields stack, toolbars wrap. |
+| `md` | `(max-width: 56.25em)` / `(min-width: 56.26em)` | 900 | Phone and tablet shell ↔ desktop shell. |
+| `lg` | `(min-width: 75em)` | 1200 | Wide desktop: side columns appear. |
+| `xl` | `(min-width: 90em)` | 1440 | Very wide: ledger beside its checks. |
 
-Input queries: `(pointer: coarse)` (touch sizes), `(hover: none)` (show hover-only controls),
-`(prefers-reduced-motion: reduce)`, `(forced-colors: active)`, `print`.
+Input queries: `(pointer: coarse)`, `(hover: none)`, `(prefers-reduced-motion: reduce)`, `(forced-colors: active)`,
+`print`.
 
-Components respond to their own width with **container queries**, using named containers:
-
-| Container | Set on | Breaks at |
-|---|---|---|
-| `rw-card` | every `.rw-card` | 420px, 640px |
-| `rw-equation` | month equation | 760px (5 terms in a row ↔ 2 per row) |
-| `rw-grid` | Design-mode grid | 600px (12 columns ↔ 1) |
+Components respond to their own width with **container queries** in `rem`: every `Card` and every `Page` region is a
+container, so a component behaves the same in a narrow column on desktop as on a phone. The month equation breaks
+at `47.5rem` (760px).
 
 ---
 
@@ -432,10 +462,11 @@ Components respond to their own width with **container queries**, using named co
 
 - `:root` holds the light theme; `:root[data-theme='dark']` the dark theme. `app.js` sets `data-theme` from the
   setting (`light`, `dark`, `auto` → follows `prefers-color-scheme`).
-- Only **semantic** colour and shadow tokens change between themes. Primitives, space, size and components don't
-  know which theme is on.
-- To add a theme (say high contrast): add `:root[data-theme='contrast']` in `tokens/` overriding semantic tokens.
-  Nothing else changes.
+- Only `palette.css` has two sets of values. `semantic.css` maps roles to steps once (with the canvas/surface swap
+  for dark), and nothing below it knows which theme is on.
+- To change the colours: edit `design/palette.json`, run `npm run palette`.
+- To add a theme (say high contrast): add a third block to the generated palette (a `"themes"` entry in
+  `palette.json`). Nothing else changes.
 
 ### 5.2 Density
 
@@ -443,11 +474,12 @@ Density is automatic, from the device:
 
 | Condition | Changes |
 |---|---|
-| `(max-width: 900px)` | Page, section and card spacing shrink (see 4.3, "Phone" column); page title uses `--fs-headline-sm`. |
-| `(pointer: coarse)` | `--size-control` and `--size-control-sm` become `--size-hit` (44px); `--space-row-y` grows; inputs use `--fs-input-touch`. |
+| `(max-width: 56.25em)` | Layout spacing shrinks (4.3, "Phone" column); the page title uses `--fs-headline-sm`. |
+| `(pointer: coarse)` | `--size-control` and `--size-control-sm` become `--size-hit`; `--space-row` grows; inputs use `--fs-input-touch`. |
 | `(prefers-reduced-motion: reduce)` | All `--dur-*` become 0.01ms. |
+| The person's text size | Everything in `rem` follows it: a person who sets larger text gets larger spacing and controls, not just larger letters. |
 
-A manual override is reserved: `:root[data-density='compact' | 'comfortable']` in `tokens/density.css`.
+A manual override is reserved: `:root[data-density='compact' | 'comfortable']` in `density.css`.
 
 ---
 
@@ -489,55 +521,67 @@ component registers there; views never handle Back themselves.
 
 ---
 
-## 7. Layout primitives
+## 7. Page and layout
 
-Layout belongs to primitives, so views never write margins or inline styles.
+Layout belongs to the system, so views never write a grid, a margin or an inline style.
 
-### Stack
+### 7.1 Page
 
-Vertical flow with one gap.
+Every view returns one `Page`. It owns the heading, the content width, the page padding, the gap between sections
+and the arrangement of the body, on desktop and on phone.
 
 ```js
-Stack({ gap: 'md' }, title, Note({ tone: 'warn', text }), actions)
+Page({
+  title: $t('Trips'),
+  subtitle: $t('What each trip costs and which months pay for it.'),
+  actions: Button({ label: $t('Add trip'), icon: 'plus', variant: 'primary', onClick: tripModal }),
+  tabs,                       // optional: Tabs({ level: 'page', … })
+  layout: 'lead',             // single · lead · columns · tiles · designable
+  before: Toolbar({ … }),     // optional: full width, between the heading and the body
+  main: [ …cards ],           // lead: the wide column
+  side: [ …cards ],           // lead: the narrow column
+});
 ```
 
-| Option | Values | Token |
+| `layout` | Desktop | Phone | Pages |
+|---|---|---|---|
+| `single` | One column, full content width. | One column. | Month planner, Calendar, Forecast tables. |
+| `lead` | `main` (1.7fr) beside `side` (1fr); from `lg`, a fixed side width. | `side` moves under `main` (or above it with `sideFirst`). | Overview, Trips, Audit. |
+| `columns` | Two columns that each fill from the top (no holes next to a tall card). | One column. | Settings, Language, Goals, Loans. |
+| `tiles` | Auto-fit grid, `min` per tile (default 9.375rem / 150px). | Two per row. | KPI rows, account cards. |
+| `designable` | The 12-column Design-mode grid (`DesignGrid`), the person arranges cards. | One column in the saved order. | Overview and other arrangeable pages. |
+
+What `Page` does for you:
+
+- **Heading**: `title` (Headline), `subtitle` (muted), `actions` on the right; `tabs` under the title. On a phone:
+  smaller title, tabs before actions, actions wrap.
+- **Width and padding**: `--size-content`, `--space-page-x/y`, safe areas on phones.
+- **Rhythm**: `--space-section` between the heading, `before`, and every card.
+- **Containers**: each region is a container, so cards inside reflow by their own width.
+- **Performance**: cards below the fold skip layout until scrolled to (`content-visibility: auto`).
+- **Design mode**: `layout: 'designable'` takes `key` and `cards` (GridCard objects) and adds the Design-mode switch
+  to the actions.
+
+### 7.2 Page templates
+
+Most pages are one of four shapes. A template is a `Page` with its slots fixed, so similar pages look and behave the
+same.
+
+| Template | Slots | Example |
 |---|---|---|
-| `gap` | `xs · sm · md · lg · section` | `--space-stack-*`, `--space-section` |
-| `align` | `stretch` (default) `· start · center · end` | |
+| `ListPage` | heading, `Toolbar`, `List` or `DataTable`, totals card | Income and bills, Subscriptions, Transactions |
+| `DashboardPage` | heading, `tiles`, then `lead` cards | Overview, Forecast, Review |
+| `SettingsPage` | heading with page `Tabs`, `columns` of cards | Settings, Tools |
+| `FullPage` | heading, one full-bleed component | Calendar, My calendar, Simulation |
 
-### Cluster
+### 7.3 Inside a card
 
-Horizontal group that wraps (buttons, chips, filters).
-
-```js
-Cluster({ gap: 'md', justify: 'end' }, Button({ label: $t('Cancel') }), Button({ label: $t('Save'), variant: 'primary' }))
-```
-
-| Option | Values |
-|---|---|
-| `gap` | `xs · sm · md` (`--space-inline-*`) |
-| `justify` | `start · center · end · between` |
-| `wrap` | `true` (default) `· false` |
-
-### Grid
-
-Responsive card grid.
-
-```js
-Grid({ columns: 'lead' }, mainCard, sideCard)   // 1.7fr / 1fr on desktop, 1 column on phone
-Grid({ columns: 'auto', min: 150 }, ...tiles)   // auto-fit tiles
-```
-
-| Option | Values |
-|---|---|
-| `columns` | `1 · 2 · lead · auto` |
-| `min` | minimum column width for `auto` (px) |
-| `gap` | `section` (default) `· md` |
-
-### Spacer
-
-`Spacer()` pushes the following siblings to the end of a `Cluster` (replaces `.sp`).
+| Primitive | Does | Replaces |
+|---|---|---|
+| `Stack({ gap: 1 · 2 · 3 · 4 })` | Vertical flow with one gap (`--space-*`). | `style: 'margin-top:8px'` and similar (74 places). |
+| `Cluster({ gap, justify: start · center · end · between, wrap })` | Horizontal group that wraps (buttons, chips, filters). | `.acts`. |
+| `Grid({ columns: 2 · 'auto', min })` | Small grids inside a card (fields, mini tiles). | `.rgrid`, `.lang-grid`, ad-hoc grids. |
+| `Spacer()` | Pushes the following items to the end of a `Cluster`. | `.sp`. |
 
 ---
 
@@ -584,9 +628,9 @@ The one button of the app.
   | `danger` | Default look, bad text. | Delete, reset. Always behind `ConfirmDialog` when it can't be undone. |
   | `link` | Text only, accent, underline on hover. | Inline actions inside a sentence ("Undo"). |
 
-- **Sizes**: `md` (`--size-control`, padding `--btn-pad-x` 12px [13]), `sm` (`--size-control-sm`, 8px [9],
-  `--fs-small`), `lg` (`--size-control-lg`, phones' primary action). Under `pointer: coarse` every size is ≥ 44px.
-- **States**: hover (`--color-bg-recessed`; primary brightens), `:focus-visible` (focus ring), `:active`,
+- **Sizes**: `md` (`--size-control`, padding `0 var(--space-3)` [7px 13px]), `sm` (`--size-control-sm`,
+  `0 var(--space-2)`, `--fs-small`), `lg` (`--size-hit`, phones' primary action). Under `pointer: coarse` every size is ≥ 44px.
+- **States**: hover (`--color-recessed`; primary uses `--accent-10`), `:focus-visible` (focus ring), `:active`,
   `aria-pressed="true"` (accent-soft fill, accent text), `:disabled` (disabled text; primary becomes sunken fill —
   never opacity), `data-busy` (spinner replaces icon, keeps width).
 - **Tokens**: `--btn-h`, `--btn-h-sm`, `--btn-pad-x`, `--btn-pad-x-sm`, `--btn-gap`, `--btn-radius`, `--btn-fw`,
@@ -607,8 +651,8 @@ The one button of the app.
 Small status or category label.
 
 - **API**: `Chip({ text, tone = 'neutral', icon, onClick })`. With `onClick` it renders a button.
-- **Tones**: `neutral` (recessed + muted), `good`, `bad`, `warn` (soft fill + strong text), `accent`.
-- **Tokens**: `--chip-h` (20px), `--chip-pad-x` (8px), `--chip-radius` (pill), `--chip-fs` (`--fs-label`).
+- **Tones**: `neutral` (recessed + muted), `good`, `bad`, `warn` (soft fill, text in step 12 of the tone), `accent`.
+- **Tokens**: `--chip-h` (`--size-chip`), `--chip-pad-x` (`--space-2`), `--chip-radius` (pill), `--chip-fs` (`--fs-label`).
 - **Use**: "Paid", "Overdue, paid?", "Not checked this month", category names. **Don't**: use a tone for decoration
   (Meaning-Only Colour Rule); put long text in a chip.
 - **Today**: `chip(text, tone)`, `.chip.good|bad|warn|acc`.
@@ -628,7 +672,7 @@ Displays money. Every amount on screen goes through it.
 - **API**: `ProgressBar({ value, max = 100, tone = 'accent', label })` → `role="progressbar"` with
   `aria-valuenow/min/max` and an accessible `label`.
 - **Tones**: `accent`, `good`, `warn`, `bad`.
-- **Tokens**: `--progress-h` (`--size-progress`), `--progress-track` (`--color-bg-sunken`), `--progress-radius` (pill).
+- **Tokens**: `--progress-h` (`--size-dot`), `--progress-track` (`--color-sunken`), `--progress-radius` (pill).
 - **Variant** `ProgressRow({ name, right, value })`: name and figure above the bar (goal and budget lists).
 - **Today**: `bar(pct)`, `prow(...)`.
 
@@ -642,7 +686,7 @@ Displays money. Every amount on screen goes through it.
 
 - **API**: `Switch({ label, checked, onChange, description, disabled })` → `<label>` + `<input type="checkbox"
   role="switch">`.
-- **Look**: `--size-switch-w` × `--size-switch-h` pill; off = strong border colour, on = accent; knob slides in
+- **Look**: `--size-switch` pill; off = strong border colour, on = accent; knob slides in
   `--dur-fast`.
 - **Use**: settings that apply at once ("In plan"). **Don't**: use for an action ("Delete"), or inside a form that
   has a Save button when a checkbox is clearer.
@@ -669,7 +713,7 @@ One choice among 2–5 short options.
 `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput`.
 
 - **API**: `TextInput({ value, onInput, placeholder, invalid, disabled, autocomplete, inputmode, prefix, suffix, attrs })`.
-- **Look**: surface fill, strong border, `--radius-control`, height `--size-control`, padding 8px 10px; hover border
+- **Look**: surface fill, strong border, `--radius-md`, height `--size-control`, padding `0 var(--space-3)` [10px]; hover border
   faint; focus ring; `aria-invalid="true"` → bad border.
 - **Phone**: 16px text, height ≥ 44px.
 - **Use** inside `Field` for a label and hint. **Don't** use placeholder as the label.
@@ -724,8 +768,8 @@ The container for one answer.
   ```
 - **Variants**: `tone: 'off'` (switched off: recessed fill, muted text, greyed charts); `padding: 'none'` (tables and
   charts to the edge).
-- **Tokens**: `--card-bg`, `--card-border`, `--card-radius` (`--radius-container`), `--card-shadow`
-  (`--shadow-whisper`), `--card-pad` (`--space-card`), `--card-head-gap` (`--space-card-head`).
+- **Tokens**: `--card-bg` (`--color-surface`), `--card-border` (`--border`), `--card-radius` (`--radius-lg`),
+  `--card-shadow` (`--shadow-rest`), `--card-pad` (`--space-card`), `--card-head-gap` (`--space-3`).
 - **Behaviour**: sets `container: rw-card / inline-size`, so its contents reflow by the card's width. Long pages skip
   layout of cards below the fold (`content-visibility: auto`).
 - **Today**: `card(title, sub, right, ...body)`, `.card`, `.card-h`.
@@ -734,9 +778,9 @@ The container for one answer.
 
 Instrument readout at the top of a page.
 
-- **API**: `KpiTile({ label, value, tone, sub, onClick })`; `KpiRow(...tiles)` lays them out (auto-fit, min 150px,
-  `--space-stack-md` gap).
-- **Look**: card styling, `--space-tile-*` padding, caption label, Figure value (coloured only with meaning), caption
+- **API**: `KpiTile({ label, value, tone, sub, onClick })`; tiles go in a `Page` region with `layout: 'tiles'` or a
+  `Grid({ columns: 'auto' })`.
+- **Look**: card styling, `--space-card` padding, caption label, Figure value (coloured only with meaning), caption
   sub-line.
 - **Today**: `tile(l, v, cls, s)`, `.kpis`, `.kpi`.
 
@@ -752,7 +796,7 @@ One money line per row.
   ```
 - **States**: `onOpen` → a real button stretched over the row, recessed hover; `paid` → title and amount muted, tick
   slate; `muted` → switched off.
-- **Tokens**: `--row-pad-y` (`--space-row-y`), `--row-pad-x`, `--row-gap` (10px → `--space-2-5`), `--row-divider`.
+- **Tokens**: `--row-pad-y` (`--space-row`), `--row-pad-x` (`--space-2`), `--row-gap` (`--space-2` [10px]), `--row-divider` (`--border`).
 - **Phone**: taller rows (density), delete and menu always visible.
 - **Today**: `row({ title, desc, right, onclick, cls, left, chips, extra, del, menu })`, `.row`, `.rows`.
 
@@ -782,7 +826,7 @@ Inline message in a card or form.
 
 - **API**: `Tabs({ items: [{ id, label, href }], value, level = 'page' | 'section', label })`. Page-level tabs are
   links with their own address (`#/settings/calendar`); section tabs switch content in place (`role="tablist"`).
-- **Look**: muted text, current tab in text colour with a `--accent-edge` underline; a row that overflows scrolls and
+- **Look**: muted text, current tab in text colour with an `--edge` accent underline; a row that overflows scrolls and
   fades at the edge.
 - **Today**: `tabRow`, `.subnav`, `.sectabs`.
 
@@ -832,7 +876,7 @@ Inline message in a card or form.
   ```
 - **Behaviour**: `role="dialog"`, `aria-modal`, named by its title; focus moves in and is trapped; Escape and Back
   close (`overlayHistory.js`); focus returns to the opener.
-- **Look**: surface, `--radius-overlay`, `--shadow-float`, `--size-dialog` / `--size-dialog-wide`, footer with
+- **Look**: surface, `--radius-xl`, `--shadow-float`, `--size-dialog` / `--size-dialog-wide`, footer with
   hairline above.
 - **Phone**: full height, footer sticky above the safe area, buttons full width when two or fewer.
 - **Today**: `modal`, `confirmModal`, `.modal-h|b|f|e`.
@@ -844,14 +888,13 @@ Bottom sheet for phones.
 - **API**: `Sheet({ title, subtitle, body, actions, snap = ['half', 'full'], onClose })`.
 - **Behaviour**: grab handle, drag to resize or close (`core/gesture.js`), scrim, Back closes, keyboard accessible
   (the handle is a button).
-- **Look**: surface, top corners `--radius-overlay`, `--shadow-float`, `--z-sheet`, `--dur-slow` with
-  `--ease-standard`.
+- **Look**: surface, top corners `--radius-xl`, `--shadow-float`, `--z-overlay`, `--dur-slow` with `--ease`.
 - **Today**: `sheet.js`, `.sheet*` in `calendar.css`.
 
 ### 8.31 Toast
 
 - **API**: `Toast({ text, tone = 'good' | 'accent' | 'bad', action: { label, onClick }, duration })`.
-- **Look**: surface, `--accent-edge` left border in the tone colour, `--shadow-float`, rises in over `--dur-base`.
+- **Look**: surface, `--edge` left border in the tone colour, `--shadow-float`, rises in over `--dur-base`.
 - **Behaviour**: `role="status"` (errors `role="alert"`); stays while hovered or focused; one at a time.
 - **Phone**: bottom, full width, above the home bar.
 - **Today**: `toast`.
@@ -863,6 +906,9 @@ Bottom sheet for phones.
 - **Today**: `sortable`, `grip`, `moveIn`.
 
 ### 8.33 PageHeader
+
+The heading part of `Page` (section 7.1), exported for the rare screen that is not a page (the lock screen, the
+welcome page).
 
 - **API**: `PageHeader({ title, subtitle, actions, tabs })`.
 - **Look**: headline title, muted subtitle, actions right; tabs under the title.
@@ -897,10 +943,10 @@ Built only from tokens and the components above. They take computed results; the
 
 | Component | Input | Notes |
 |---|---|---|
-| `MonthEquation` | `monthPosition()` result | `now + coming in − to pay − budgets left = close`. Terms are recessed tiles (`--radius-control`), the total is accent-soft with an accent label. Container query at 760px. A changed figure pulses once (`--dur-pulse`). The only way to show where a month stands. |
-| `Calendar` | `planCalendar()` / `agendaCalendar()` | Modes `full · compact · mini`; day states by token (`--color-bg-bad-tint`, `--color-border-warn` …); keyboard grid; day details in `Sheet` on phones. |
-| Charts (`CashChart`, `NetBars`, `Sparkline`, `FanChart`) | series arrays | SVG at the element's width; colours from `--color-series-*` read once per render; always with a `Legend`; text labels in SVG units. |
-| `DesignGrid` | `GridCard[]` | Cards arranged in Design mode; selected card `--shadow-ring-accent`. |
+| `MonthEquation` | `monthPosition()` result | `now + coming in − to pay − budgets left = close`. Terms are recessed tiles (`--radius-md`), the total is accent-soft with an accent label. Container query at 760px. A changed figure pulses once (`--dur-pulse`). The only way to show where a month stands. |
+| `Calendar` | `planCalendar()` / `agendaCalendar()` | Modes `full · compact · mini`; day states from palette steps (below zero `--bad-2` fill and `--bad-6` edge, under the cushion `--warn-2` / `--warn-6`); keyboard grid; day details in `Sheet` on phones. |
+| Charts (`CashChart`, `NetBars`, `Sparkline`, `FanChart`) | series arrays | SVG at the element's width; colours from `--chart-*` read once per render; always with a `Legend`; text labels in SVG units. |
+| `DesignGrid` | `GridCard[]` | Cards arranged in Design mode; selected card has a 2px accent ring. |
 | `PinPad` | — | Lock screen keypad; 44px+ keys; `--z-lock`. |
 | QR screens, sync card, simulation panels | their state | Compose `Card`, `Note`, `Button`, `ProgressBar`, `Spinner`. |
 
@@ -929,7 +975,8 @@ Built only from tokens and the components above. They take computed results; the
   `ConfirmDialog` that names the thing.
 
 **Page composition**
-- `PageHeader` › optional `KpiRow` › `Grid` of `Card`s. Or `designPage` for pages the person can arrange.
+- Every view returns one `Page` with a `layout` (section 7). Use a template (`ListPage`, `DashboardPage`,
+  `SettingsPage`, `FullPage`) when the page has that shape.
 
 **Text**
 - Every string in `$t()`. Buttons are verbs. Sentences, not labels, for explanations. No uppercase except the Label
@@ -939,9 +986,13 @@ Built only from tokens and the components above. They take computed results; the
 
 ## 11. Accessibility
 
-- **Contrast**: every text token pairs at ≥ 4.5:1 with every surface in both themes (listed in 4.2); disabled text
-  is the only exception.
-- **Focus**: `:focus-visible` shows `--focus-ring` with `--focus-offset` on every interactive element. Never removed.
+- **Contrast**: checked by a test on the generated palette, both themes. Required pairs: text and muted text on
+  canvas, surface, recessed and sunken (≥ 4.5:1); `--color-accent-text`, `--color-good`, `--color-bad`, `--color-warn`
+  on surface (≥ 4.5:1); step 12 on step 3 for chips and notes (≥ 4.5:1); `--accent-contrast` on `--accent-9`
+  (≥ 4.5:1); focus ring and chart colours on surface (≥ 3:1). With the default palette the closest pairs are amber
+  text on the surface (4.61) and the dark focus ring (3.38). Disabled text is exempt.
+- **Text size**: everything in `rem`, so the person's own text size scales the whole interface.
+- **Focus**: `:focus-visible` shows `--focus-ring` (2px accent, 2px offset) on every interactive element. Never removed.
 - **Targets**: ≥ 44px under `pointer: coarse`.
 - **Keyboard**: every component documents its keys (menus and segmented: arrows; dialogs: Tab trapped, Escape;
   calendar: arrows, Page Up/Down, Home/End; sortable: arrows with announcements).
@@ -960,7 +1011,7 @@ Built only from tokens and the components above. They take computed results; the
 ### 12.1 Import
 
 ```js
-import { Button, Card, Stack, Cluster, Grid, Row, Amount, Chip, EmptyState, PageHeader } from '../ds/index.js';
+import { Page, Button, Card, Stack, Row, Amount, Chip, EmptyState } from '../ds/index.js';
 ```
 
 ### 12.2 A page
@@ -971,16 +1022,20 @@ V.goals = () => {
   const goals = Store.plan.goals;
   const add = Button({ label: $t('Add goal'), icon: 'plus', variant: 'primary', onClick: () => goalModal() });
   const list = goals.length
-    ? Stack({ gap: 'sm' }, ...goals.map(goal => goalRow(goal)))
+    ? Stack({ gap: 2 }, ...goals.map(goal => goalRow(goal)))
     : EmptyState({
         title: $t('No goals yet'),
         text: $t('A goal sets money aside every month until you reach it.'),
         action: { label: $t('Add goal'), icon: 'plus', onClick: () => goalModal() },
       });
-  return [
-    PageHeader({ title: $t('Goals'), subtitle: $t('What you are saving for.'), actions: add }),
-    Grid({ columns: 'lead' }, Card({ title: $t('Your goals') }, list), Card({ title: $t('This month') }, summary())),
-  ];
+  return Page({
+    title: $t('Goals'),
+    subtitle: $t('What you are saving for.'),
+    actions: add,
+    layout: 'lead',
+    main: [Card({ title: $t('Your goals') }, list)],
+    side: [Card({ title: $t('This month') }, summary())],
+  });
 };
 ```
 
@@ -996,13 +1051,16 @@ V.goals = () => {
 
 | I want to… | Change |
 |---|---|
-| Change the accent everywhere | `--color-bg-accent`, `--color-text-accent`, `--color-focus` in `tokens/semantic.css` and `dark.css` (or the `--blue-*` primitives). |
-| Make the whole app denser / roomier | Semantic space in `tokens/semantic.css` / `density.css`. |
-| Round everything more | `--radius-*` primitives, or the four semantic radius aliases. |
+| Change the accent (or any colour) everywhere | One word in `design/palette.json`, then `npm run palette`. |
+| Fine-tune one shade | `overrides` in `design/palette.json`. |
+| Use a different step for a role (say lighter borders) | That line in `tokens/semantic.css`. |
+| Make the whole app denser / roomier | The five layout spacings in `tokens/semantic.css` / `density.css`. |
+| Round everything more | `--radius-*` in `tokens/scale.css`. |
+| Change how every page is laid out | `ui/ds/Page.js` and `styles/ds/page.css`. |
 | Change every card | `--card-*` tokens in `ds/card.css`; structure in `ui/ds/Card.js`. |
 | Change every primary button | `--btn-primary-*` tokens in `ds/button.css`. |
 | Change phone-only spacing | `tokens/density.css`. |
-| Add a dark-only tweak | `tokens/dark.css` (semantic tokens only). |
+| Add a dark-only tweak | `overrides.dark` in `design/palette.json`. |
 
 ---
 
@@ -1010,11 +1068,12 @@ V.goals = () => {
 
 ### 13.1 Add a token
 
-1. Ask whether an existing token already means this. Prefer reuse.
-2. Add a primitive only for a genuinely new raw value; add a semantic token for a new **meaning**, with a light and a
-   dark value and its contrast ratio.
-3. Document it in section 4 of this file.
-4. The guard-rail test fails on undefined tokens, so a typo can't ship.
+1. Ask whether an existing token already means this. The sets are small on purpose: prefer reuse.
+2. A new colour **meaning** becomes a semantic token pointing at a palette step (never a hex), and gets a contrast
+   pair in the palette test if it is text. A new raw colour goes into `design/palette.json`, never into CSS.
+3. A new spacing or size uses the `rem` scale; a new step needs a reason that the existing ones can't serve.
+4. Document it in section 4 of this file.
+5. The guard-rail test fails on undefined tokens, so a typo can't ship.
 
 ### 13.2 Add a variant
 
@@ -1047,12 +1106,15 @@ delete it. Never leave two components doing one job.
 
 | Check | Where | Fails when |
 |---|---|---|
-| No literal colours | `tests/unit/designTokens.test.js` | A hex, `rgb()`, `hsl()` outside `src/styles/tokens/`. |
-| No literal scale values | same | A px/rem value in padding, margin, gap, radius, font-size, font-weight, z-index, shadow or transition outside `tokens/` (allow-list: 1px borders, SVG geometry). |
-| Only named breakpoints | same | A `@media` width that isn't `sm`, `md`, `lg`, `xl`. |
+| Palette is current | `tests/unit/palette.test.js` | `palette.css` differs from what `design/palette.json` generates. |
+| Palette is readable | same | A required contrast pair (section 11) fails in either theme. |
+| No literal colours | `tests/unit/designTokens.test.js` | A hex, `rgb()`, `hsl()` outside `src/styles/tokens/palette.css`. |
+| No literal scale values | same | A number in padding, margin, gap, radius, font-size, font-weight, z-index, shadow or transition outside `tokens/` (allow-list: 1px and 2px hairlines, SVG geometry). |
+| rem, not px | same | A `px` size or spacing outside hairlines, shadows and `tokens/`. |
+| Only named breakpoints | same | A `@media` width that isn't `sm`, `md`, `lg`, `xl` (in `em`). |
 | Tokens exist | same | `var(--x)` names a token that isn't defined. |
-| No hand-built UI in pages | same | `style:` or `h('button'` in `src/ui/views/` or `src/ui/modals/`. |
-| Spec and code agree | same | `DESIGN.md` front-matter colours differ from `tokens/`. |
+| No hand-built UI in pages | same | `style:`, `h('button'` or a page's own grid in `src/ui/views/` or `src/ui/modals/`. |
+| Spec and code agree | same | `DESIGN.md` front-matter colours differ from the generated palette. |
 | Looks unchanged | `tests/regression/visual.ui.cjs` | A screenshot differs (pages and dialogs × light/dark × desktop 1280×800 / phone 390×844). |
 | Accessible | `tests/regression/a11y.ui.cjs` | Contrast, names, focus or targets regress. |
 | Fast | `npm run perf` | A redraw passes 50 ms at 4x CPU slowdown. |
@@ -1068,33 +1130,32 @@ The catalogue page `#/ds` exists only in `npm run dev` (removed from the build l
 
 | Old | New |
 |---|---|
-| `--bg` | `--color-bg-canvas` |
-| `--surface` | `--color-bg-surface` |
-| `--surface-2` | `--color-bg-recessed` |
-| `--surface-3` | `--color-bg-sunken` |
+| `--bg` | `--color-canvas` |
+| `--surface` | `--color-surface` |
+| `--surface-2` | `--color-recessed` |
+| `--surface-3` | `--color-sunken` |
 | `--text` | `--color-text` |
-| `--muted` | `--color-text-muted` |
-| `--faint` | `--color-text-faint` |
+| `--muted`, `--faint` | `--color-text-muted` (merged) |
 | `--disabled` | `--color-text-disabled` |
-| `--line` | `--color-border` |
-| `--line-2` | `--color-border-strong` |
-| `--accent` | `--color-bg-accent` (fills) · `--color-text-accent` (text) · `--color-focus` (ring) |
-| `--accent-ink` | `--color-text-on-accent` |
-| `--accent-soft` | `--color-bg-accent-soft` |
-| `--good` / `--bad` / `--warn` | `--color-text-good` / `-bad` / `-warn` |
-| `--good-soft` / `--bad-soft` / `--warn-soft` | `--color-bg-good-soft` / `-bad-soft` / `-warn-soft` |
-| `--bad-tint` / `--warn-tint` | `--color-bg-bad-tint` / `--color-bg-warn-tint` |
-| `--bad-edge` / `--warn-edge` | `--color-border-bad` / `--color-border-warn` |
-| `--s-cash` … `--s-wish` | `--color-series-cash` … `--color-series-wish` |
-| `--knob` | `--color-knob` |
+| `--line` / `--line-2` | `--color-border` / `--color-border-strong` |
+| `--accent` | `--color-accent` (fills, focus) · `--color-accent-text` (text) |
+| `--accent-ink` | `--accent-contrast` (palette) |
+| `--accent-soft` | `--color-accent-soft` |
+| `--good` / `--bad` / `--warn` | `--color-good` / `--color-bad` / `--color-warn` |
+| `--good-soft` / `--bad-soft` / `--warn-soft` | `--color-good-soft` / `--color-bad-soft` / `--color-warn-soft` |
+| `--bad-tint` / `--warn-tint` | `--bad-2` / `--warn-2` (palette steps, calendar only) |
+| `--bad-edge` / `--warn-edge` | `--bad-6` / `--warn-6` (palette steps, calendar only) |
+| `--s-cash`, `--s-save`, `--s-debt`, `--s-trip`, `--s-wish` | `--chart-cash`, `--chart-save`, `--chart-debt`, `--chart-trip`, `--chart-wish` |
+| `--knob` | removed: white in light, `--gray-12` in dark, inside the Switch |
 | `--scrim` | `--color-scrim` |
-| `--shadow` / `--shadow-lg` | `--shadow-whisper` / `--shadow-float` |
-| `--r` / `--r-sm` | `--radius-lg` (`--radius-container`) / `--radius-md` (`--radius-control`) |
+| `--shadow` / `--shadow-lg` | `--shadow-rest` / `--shadow-float` |
+| `--r` / `--r-sm` | `--radius-lg` / `--radius-md` |
 | `--topbar-h` / `--minibar-h` | `--size-topbar` / `--size-minibar` |
-| `--fs-*` | unchanged |
+| `--fs-*` | unchanged names; caption, small, figure-sm and headline-sm rounded to whole pixels |
+| literal px spacing | `--space-*` (rem) |
 
-`DESIGN.md` names map the same way (`runway-cobalt` → `--color-bg-accent`, `slate-muted` → `--color-text-muted`,
-`hairline` → `--color-border` …).
+`DESIGN.md` colour names map the same way (`runway-cobalt` → `--color-accent`, `slate-muted` and `slate-faint` →
+`--color-text-muted`, `hairline` → `--color-border` …); its front matter is updated from the palette.
 
 ### Components
 
@@ -1110,7 +1171,9 @@ The catalogue page `#/ds` exists only in `npm run dev` (removed from the build l
 | `card(t, sub, right, ...b)` | `Card({ title, subtitle, actions }, ...body)` |
 | `row({ title, desc, right, onclick, … })` | `Row({ title, detail, amount, onOpen, … })` |
 | `empty(t, text, label, fn)` | `EmptyState({ title, text, action })` |
-| `page(t, sub, acts, ...b)` / `tabbedPage` | `PageHeader({ title, subtitle, actions, tabs })` + body |
+| `page(t, sub, acts, ...b)` / `tabbedPage` / `designPage` | `Page({ title, subtitle, actions, tabs, layout, … })` |
+| `.cols`, `.cols.lead`, `.settings-cols`, `.audit-grid`, `.ov-side` | `Page({ layout: 'columns' })` / `Page({ layout: 'lead' })` |
+| `.rgrid`, `.lang-grid`, `.kpis` | `Grid({ columns: 'auto' })` / `Page({ layout: 'tiles' })` |
 | `moreMenu(items)` / `ctxMenu` | `Menu({ trigger, items })` |
 | `popover(...)` | `Popover({ anchor, content })` |
 | `modal(...)` / `confirmModal(...)` | `Dialog({ … })` / `ConfirmDialog({ … })` |
@@ -1120,6 +1183,6 @@ The catalogue page `#/ds` exists only in `npm run dev` (removed from the build l
 | `dataTable(...)` | `DataTable({ … })` |
 | `moneyInp(...)` / `monthField(...)` | `MoneyInput({ … })` / `MonthPicker({ … })` |
 | `sortable` / `grip` | `SortableList({ … })` |
-| inline `style: 'margin-top:8px'` | `Stack({ gap: 'sm' })` |
-| `.acts` | `Cluster({ gap: 'md' })` |
+| inline `style: 'margin-top:8px'` | `Stack({ gap: 2 })` |
+| `.acts` | `Cluster({ gap: 2 })` |
 | `.sp` | `Spacer()` |

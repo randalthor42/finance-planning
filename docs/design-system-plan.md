@@ -1,6 +1,6 @@
 # Design system plan
 
-Status: **proposal, step 1 of the componentisation**. Nothing in this document is built yet. The system itself (tokens, components, usage) is specified in `DESIGN_SYSTEM.md`; this file is how the code gets there.
+Status: **proposal, step 1 of the componentisation**. Nothing in this document is built yet. The system itself (tokens, components, usage) is specified in `DESIGN_SYSTEM.md`, and where the two differ (token names and values, the palette, the spacing scale, the `Page` component), `DESIGN_SYSTEM.md` wins; this file is how the code gets there.
 
 Goal: every visual decision in Runway (colour, space, size, radius, type, shadow, layer, motion, breakpoint) is a
 token, and every piece of UI on screen is one of *our* components, built from those tokens. Changing a token or a
