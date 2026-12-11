@@ -1,0 +1,139 @@
+/**
+ * @file Guard rails of the design system (DESIGN_SYSTEM.md §14, docs/design-system-plan.md). Counts what is not yet
+ * tokenised or componentised: literal colours and scale values in the CSS, media query widths, undefined tokens, inline
+ * styles and hand-built buttons in views and dialogs. Each rule starts in report mode (prints its count, never fails)
+ * and is switched to strict, by adding its name to STRICT, in the migration phase that clears it. Run with: npm test
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/** Rules that fail the test when their count is above zero. Grows phase by phase (see the plan). */
+const STRICT = new Set([]);
+
+const SRC = path.resolve(import.meta.dirname, '../../src');
+const STYLES = path.join(SRC, 'styles');
+/** Files and folders that are allowed to hold raw values: the token files. */
+const TOKEN_FILES = [path.join(STYLES, 'tokens.css'), path.join(STYLES, 'tokens')];
+
+const walk = (dir, test) =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap(entry =>
+      entry.isDirectory()
+        ? walk(path.join(dir, entry.name), test)
+        : test(entry.name)
+          ? [path.join(dir, entry.name)]
+          : [],
+    );
+const isTokenFile = file => TOKEN_FILES.some(allowed => file === allowed || file.startsWith(allowed + path.sep));
+const withoutComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const cssFiles = walk(STYLES, name => name.endsWith('.css'));
+const uiFiles = walk(path.join(SRC, 'ui'), name => /\.jsx?$/.test(name));
+const pageFiles = uiFiles.filter(file => /[\\/](views|modals)[\\/]/.test(file));
+
+/** Every declaration outside the token files: { file, prop, value }. */
+function declarations() {
+  const found = [];
+  for (const file of cssFiles.filter(f => !isTokenFile(f))) {
+    const css = withoutComments(fs.readFileSync(file, 'utf8'));
+    for (const match of css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+      found.push({ file: path.relative(SRC, file), prop: match[1], value: match[2].trim() });
+    }
+  }
+  return found;
+}
+
+/** A value with a literal number that is not zero (and not inside var() or a calc of tokens only). */
+const hasLiteralNumber = (value, units) => {
+  const stripped = value.replace(/var\([^)]*\)/g, '');
+  return new RegExp(`(^|[^\\w.-])(?!0(?:${units})?\\b)\\d*\\.?\\d+(${units})\\b`).test(stripped);
+};
+
+/** The rules: name → list of offences (strings). */
+function rules() {
+  const decls = declarations();
+  const pick = (props, units) =>
+    decls
+      .filter(d => props.test(d.prop) && hasLiteralNumber(d.value, units))
+      .map(d => `${d.file}: ${d.prop}: ${d.value}`);
+  const colour = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|lab|lch)\(/i;
+  const out = {};
+  out['literal colours'] = decls
+    .filter(d => !d.prop.startsWith('--') && colour.test(d.value.replace(/var\([^)]*\)/g, '')))
+    .map(d => `${d.file}: ${d.prop}: ${d.value}`);
+  out['literal spacing'] = pick(/^(padding|margin|gap|row-gap|column-gap)(-|$)/, 'px|rem|em');
+  out['literal radius'] = pick(/^border(-[a-z]+)*-radius$/, 'px|rem|em|%');
+  out['literal font sizes'] = pick(/^font-size$/, 'px|rem|em');
+  out['literal font weights'] = decls
+    .filter(d => d.prop === 'font-weight' && /^\d+$/.test(d.value))
+    .map(d => `${d.file}: font-weight: ${d.value}`);
+  out['literal z-index'] = decls
+    .filter(d => d.prop === 'z-index' && /^-?\d+$/.test(d.value) && d.value !== '0')
+    .map(d => `${d.file}: z-index: ${d.value}`);
+  out['literal durations'] = decls
+    .filter(d => /^(transition|animation)(-duration|-delay)?$/.test(d.prop))
+    .filter(d => /(^|[^\w.-])\d*\.?\d+m?s\b/.test(d.value.replace(/var\([^)]*\)/g, '')))
+    .map(d => `${d.file}: ${d.prop}: ${d.value}`);
+  out['literal shadows'] = decls
+    .filter(d => d.prop === 'box-shadow' && !/^(none|var\([^)]*\))$/.test(d.value))
+    .map(d => `${d.file}: box-shadow: ${d.value}`);
+
+  // media queries: only the four named breakpoints of DESIGN_SYSTEM.md §4.10, in em
+  const allowedWidths = new Set(['32.5em', '56.25em', '56.26em', '75em', '90em']);
+  out['unnamed breakpoints'] = [];
+  for (const file of cssFiles) {
+    const css = withoutComments(fs.readFileSync(file, 'utf8'));
+    for (const match of css.matchAll(/@media[^{]*?\((?:min|max)-width:\s*([\d.]+[a-z]+)\)/g)) {
+      if (!allowedWidths.has(match[1])) {
+        out['unnamed breakpoints'].push(`${path.relative(SRC, file)}: ${match[1]}`);
+      }
+    }
+  }
+
+  // tokens used but defined nowhere (CSS or a style set from JavaScript)
+  const defined = new Set();
+  for (const file of [...cssFiles, ...uiFiles]) {
+    for (const match of fs.readFileSync(file, 'utf8').matchAll(/(--[a-z0-9-]+)\s*:|['"`](--[a-z0-9-]+)['"`]/gi)) {
+      defined.add(match[1] || match[2]);
+    }
+  }
+  out['undefined tokens'] = [];
+  for (const file of cssFiles) {
+    const css = withoutComments(fs.readFileSync(file, 'utf8'));
+    for (const match of css.matchAll(/var\(\s*(--[a-z0-9-]+)\s*(,)?/gi)) {
+      if (!defined.has(match[1]) && !match[2]) {
+        out['undefined tokens'].push(`${path.relative(SRC, file)}: ${match[1]}`);
+      }
+    }
+  }
+
+  // pages and dialogs build their UI from components, not by hand
+  out['inline styles in pages'] = [];
+  out['raw buttons in pages'] = [];
+  for (const file of pageFiles) {
+    const code = fs.readFileSync(file, 'utf8');
+    const name = path.relative(SRC, file);
+    for (const match of code.matchAll(/style:\s*['"`]([^'"`]*)/g)) {
+      out['inline styles in pages'].push(`${name}: ${match[1]}`);
+    }
+    for (const match of code.matchAll(/h\(\s*'button'|<button\b/g)) {
+      out['raw buttons in pages'].push(`${name}: ${match[0]}`);
+    }
+  }
+  return out;
+}
+
+test('design system guard rails (report mode until a rule is strict)', () => {
+  const report = rules();
+  const lines = Object.entries(report).map(([rule, offences]) => {
+    const mode = STRICT.has(rule) ? 'strict' : 'report';
+    return `${String(offences.length).padStart(5)}  ${rule} (${mode})`;
+  });
+  console.log('Design system guard rails:\n' + lines.join('\n'));
+  for (const rule of STRICT) {
+    assert.ok(rule in report, `STRICT names a rule that does not exist: ${rule}`);
+    assert.deepEqual(report[rule], [], `${rule} must be zero now that it is strict`);
+  }
+});

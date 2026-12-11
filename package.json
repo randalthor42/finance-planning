@@ -26,7 +26,8 @@
     "perf": "vite build --mode test --outDir dist-test && node scripts/perf.cjs real 4",
     "perf:calendar": "vite build --mode test --outDir dist-test && node scripts/perf-calendar.cjs heavy 4",
     "perf:file": "vite build --mode test --outDir dist-test && node scripts/perf-file.cjs 4",
-    "lighthouse": "vite build && node scripts/lighthouse.mjs after 3"
+    "lighthouse": "vite build && node scripts/lighthouse.mjs after 3",
+    "test:visual": "vite build --mode test --outDir dist-test && node tests/regression/visual.ui.cjs"
   },
   "devDependencies": {
     "@aparajita/capacitor-biometric-auth": "10.0.0",

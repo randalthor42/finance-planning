@@ -31,6 +31,7 @@ The build writes two pages: `runway-money-planner.html`, the file to hand out, w
 | `npm run test:regression` | Larger engine regression suite. Needs the private fixtures (see Tests). |
 | `npm run test:ui` | Every browser suite (Playwright; first run `npx playwright install chromium`). |
 | `npm run test:drive`, `test:qr`, `test:file`, `test:storage`, `test:pwa`, `test:overview` | One browser suite each: Drive sync against a fake Google, QR transfer between two pages, the data file, storage and migrations, the installable app, the Overview. |
+| `npm run test:visual` | Screenshots of every page and the main overlays (light/dark, desktop/phone) compared with a baseline taken with `-- --update` on the starting commit (`docs/testing.md`). |
 | `npm run perf` | Performance probe on the test build: real plan, CPU slowed 4x; fails when a budget is exceeded (needs Playwright's Chromium). |
 | `npm run perf:calendar`, `perf:file` | The same for the calendar, and for writing the data file. |
 | `npm run lighthouse` | Lighthouse on the built page (downloads `lighthouse` through npx on first use; needs Playwright's Chromium). |

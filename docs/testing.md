@@ -15,7 +15,26 @@ npm run test:qr          # QR transfers and the import preview                te
 npm run test:pwa         # installable app, service worker, offline, CSP      tests/regression/pwa.ui.cjs
 npm run test:storage     # migration, backup, record index, device id        tests/regression/storage.ui.cjs
 npm run test:overview    # the Overview's first drawing with a heavy plan     tests/regression/overview.ui.cjs
+npm run test:visual      # screenshots of every page, compared with a baseline tests/regression/visual.ui.cjs
 ```
+
+### Visual regression (`npm run test:visual`)
+
+Takes every page, tab and the main overlays in light and dark, on a desktop (1280×800) and a phone (390×844, touch),
+with the sample plan and a fixed clock, and compares them pixel by pixel with a baseline. Screenshots depend on the
+machine's fonts, so the baseline is taken on your machine from the commit you start from, and is never committed
+(`tests/regression/visual-baseline/`, `visual-diff/` are in `.gitignore`):
+
+```
+git switch master && npm run test:visual -- --update      # baseline from the starting point
+git switch my-branch && npm run test:visual               # what changed: list, and red diff images in visual-diff/
+npm run test:visual -- --only=overview,dialog-goal --modes=light-phone   # a few screens while working
+```
+
+A screen counts as changed when any pixel differs by more than 8 of 255 in a channel (`VISUAL_THRESHOLD`; `VISUAL_RATIO` allows a share of pixels); a 1px change of a radius is caught.
+It is the safety net of the design system migration (`docs/design-system-plan.md`): a step that should not change the
+look must show 0 changed screens.
+
 
 The browser tests build the test bundle first (`vite build --mode test --outDir dist-test`). In that build
 `src/debug.js` puts every module's exports on `window` (`Store`, `Actions`, `Drive`, `IO`, `loadQr`…), so a test can

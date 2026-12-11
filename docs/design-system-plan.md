@@ -52,7 +52,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 
 | Phase | What | Visible change? | Status | Branch / PR |
 |---|---|---|---|---|
-| 0 | Safety net: failing test, screenshots, guard-rail test (report mode), perf baseline | No | ⬜ | |
+| 0 | Safety net: failing test, screenshots, guard-rail test (report mode), perf baseline | No | 🔵 (all but the test selector decision) | `feature/design-system` |
 | 1 | Tooling: JSX build, palette generator | No | ⬜ | |
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ⬜ | |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
@@ -92,8 +92,8 @@ every phase.
 | `btn()` / `ibtn()` calls | 161 | 0 (all `<Button>`) | 161 |
 | Page-specific grids | 8 (`cols`, `cols lead`, `settings-cols`, `audit-grid`, `rgrid`, `lang-grid`, `ov-side`, design grid) | 0 | 8 |
 | UI code | `views/` 8,709 lines in 24 files; 22 modals; 23 components | Views a third to a half shorter | |
-| Unit tests | 527, **1 failing on master** (Phase 0) | All passing | 526/527 |
-| Browser suites | 14 in `tests/regression/` | All passing | |
+| Unit tests | 527, **1 failing on master** (Phase 0) | All passing | 527/527 (526 + guard rails) |
+| Browser suites | 14 in `tests/regression/` | All passing | 15 (+ `visual.ui.cjs`: 170 screens) |
 | CSS selectors used by tests and scripts | 119 distinct (`.cal-d` 53, `.row` 36, `.cal-e` 27, `.card` 22, `.mpop` 20, `.kpi` 17 …) | Roles, labels or `data-test` | 119 |
 
 Largest UI files, where most of the work is:
@@ -136,26 +136,30 @@ Largest UI files, where most of the work is:
 
 Goal: be able to prove that a change looks the same, before changing anything.
 
-- [ ] **Fix the failing unit test on master.** `tests/unit/activity.test.js`, "switching plans, clearing the log and
+- [x] **Fix the failing unit test on master.** `tests/unit/activity.test.js`, "switching plans, clearing the log and
       erasing everything are written down too", fails on every run on Node 22.23: work that continues after the test
-      ends reaches `localStorage` ("ReferenceError: localStorage is not defined"). Branch `fix/activity-test-async`.
-- [ ] **Visual regression suite** `tests/regression/visual.ui.cjs` (`npm run test:visual`). Load the sample plan with a
-      fixed clock the way `scripts/screenshots.mjs` and `a11y.ui.cjs` already do (no real data):
-  - [ ] Pages: every menu page and tab (Overview, Month planner, Day by day, My calendar, Accounts, Income and bills,
-        Subscriptions, Transactions, Trips, Wishlist, Goals, Loans, Forecast and its tabs, Simulation, Review, Audit,
-        Tools and its tabs, Settings and its tabs, Welcome, lock screen).
-  - [ ] Overlays: one of each kind (form dialog, confirm, trip, balances, import preview, QR, PIN, search, add menu,
-        a row menu, the calendar day sheet on a phone, a toast).
-  - [ ] Matrix: light/dark × desktop 1280×800 / phone 390×844 with touch.
-  - [ ] Baseline images in `tests/regression/visual-baseline/` (made-up data only), and an `--update` flag to accept
-        new ones.
-  - [ ] Pixel comparison with a small tolerance; the report lists changed screens with a diff image.
-- [ ] **Guard-rail test** `tests/unit/designTokens.test.js` in **report mode** (prints counts, does not fail yet):
-      literal colours, literal spacing/radius/weights/z-index/durations, media query widths, inline styles and raw
-      buttons in views and modals, undefined tokens. Paste its first output under Notes.
-- [ ] **Perf baseline**: `npm run perf` (needs the private `tests/fixtures/real.json`) or
-      `node scripts/perf.cjs heavy 4` with data from `scripts/heavy-data.mjs`; plus `npm run perf:calendar`. Write the
-      numbers under Notes.
+      ends reaches `localStorage` ("ReferenceError: localStorage is not defined"). Done: the cause was a real bug in
+      `clearCopies()` (`services/storage.js`), which read `localStorage` outside its `try`, so erasing data also threw
+      where a browser blocks storage. Now guarded; all unit tests pass.
+- [x] **Visual regression suite** `tests/regression/visual.ui.cjs` (`npm run test:visual`, how to use it in
+      `docs/testing.md`). Sample plan, fixed clock, animations stopped, no new dependency (PNGs compared on a canvas in
+      Chromium):
+  - [x] Pages: Welcome, Overview, Month planner (list, Day by day, calendar), My calendar, Accounts, Income and bills,
+        Subscriptions, Transactions, Trips, Wishlist, Goals, Loans, Review, Audit, every Forecast, Tools and Settings
+        tab (read from the app, so new tabs are covered).
+  - [x] Overlays: form dialog (goal), trip dialog, balances, confirm, a row's dialog (keyboard), row menu, add menu,
+        search (Ctrl K), toast, the calendar day sheet (phone only).
+  - [ ] Still missing: lock screen, PIN, QR and import preview dialogs, Simulation (each needs setup; add them when
+        their phase comes, at the latest before Phase 8).
+  - [x] Matrix: light/dark × desktop 1280×800 / phone 390×844 with touch: **170 screens, about 80 seconds**.
+  - [x] Baseline taken per machine with `--update` from the starting commit, **not committed** (see decision log).
+  - [x] Strict comparison: any pixel off by more than 8/255 counts. Verified: two runs of the same code give 170/170
+        identical, and a 1px radius change is caught.
+- [x] **Guard-rail test** `tests/unit/designTokens.test.js` in **report mode** (prints counts with `npm test`, fails
+      only for rules listed in its `STRICT` set, empty for now). First output under Notes.
+- [x] **Perf baseline**: `node scripts/perf.cjs heavy 4 <heavy.json> dist-test/index.html` with
+      `node scripts/heavy-data.mjs > heavy.json` (the private `real.json` is not needed), and `perf-calendar.cjs heavy 4`.
+      Numbers under Notes. Compare later runs on the same machine only.
 - [ ] **Agree the test selector approach** ([Test selectors](#test-selectors)).
 
 Exit: screenshots and the guard-rail report each run with one command; all tests green.
@@ -526,6 +530,9 @@ Proposed approach (to confirm in Phase 0):
 | 2026-12-11 | Component classes prefixed `rw-`; variants as `data-*`; states as ARIA attributes. | §3 |
 | 2026-12-11 | Readability rules: named cards, at most 3 nesting levels, defaults, a fixed file order, no logic in markup. | §7.5 |
 | 2026-12-11 | Branch names `feature/`, `fix/`, `docs/`, `chore/`; no co-author lines in commits. | This plan, §2 |
+| 2026-12-11 | Work happens on `feature/design-system`. | This plan, §0 |
+| 2026-12-11 | Visual baselines are not committed: screenshots depend on each machine's fonts, and 170 PNGs are about 18 MB. Each machine takes its baseline from the starting commit with `--update`. | `docs/testing.md` |
+| 2026-12-11 | Visual comparison is strict (any pixel off by more than 8/255), because identical code gives identical pixels. | `tests/regression/visual.ui.cjs` |
 
 ---
 
@@ -553,3 +560,18 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
     `tests/unit/migrations.test.js`.
   - `npm run perf` reads the private `tests/fixtures/real.json`; without it, use the heavy sample from
     `scripts/heavy-data.mjs`.
+- **2026-12-11**: Phase 0 work on `feature/design-system`.
+  - Guard-rail report, first run (declarations outside the token file): literal colours 4, literal spacing 377,
+    literal radius 51, literal font sizes 2, literal font weights 65, literal z-index 19, literal durations 18, literal
+    shadows 26, unnamed breakpoints 16, undefined tokens 0, inline styles in pages 72, raw buttons in pages 33. (These
+    count declarations, so they differ from the distinct-value counts in the baseline table.)
+  - Perf baseline, heavy plan (2,400 transactions, 120 months), CPU slowed 4x, this container: startup 536 ms;
+    `project()` 48.7 ms; renders overview 31.5, months 36.0, months:days 30.7, forecast 20.2, review 10.4, audit 29.0,
+    accounts 10.0, recurring 15.9, subs 6.2, **items 56.8–62.9**, trips 34.3, wishes 41.8, goals 10.3, loans 11.0
+    (ms); a tick (commit and render) 133 ms. `perf.cjs` exits 0.
+  - Calendar baseline (`perf-calendar.cjs heavy 4`, 5,000 transactions): overview 41.5, months:list 28.7,
+    **months:days 73.4 (over the 50 ms budget, already before any change)**, months:calendar 33.1, agenda 20.1 ms;
+    calendar build full 8.4 ms. Existing debt, not caused by this work; keep the numbers from getting worse.
+  - Running the browser scripts here needs `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`;
+    `perf.cjs` does not read `CHROMIUM` (it calls `chromium.launch()` bare), so it was run with a preload that sets the
+    browser path. Worth making `perf.cjs` read `CHROMIUM` like the other scripts.
