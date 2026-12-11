@@ -1,463 +1,555 @@
-# Design system plan
+# Design system migration plan
 
-Status: **proposal, step 1 of the componentisation**. Nothing in this document is built yet. The system itself (tokens, components, usage) is specified in `DESIGN_SYSTEM.md`, and where the two differ (token names and values, the palette, the spacing scale, the `Page` component), `DESIGN_SYSTEM.md` wins; this file is how the code gets there.
+The working plan for moving Runway onto the design system described in [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md).
+**This is a living document**: tick the boxes, fill in the status table, add notes and decisions as the work lands.
+When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESIGN_SYSTEM.md` wins; this file says
+*how and in what order* we get there.
 
-Goal: every visual decision in Runway (colour, space, size, radius, type, shadow, layer, motion, breakpoint) is a
-token, and every piece of UI on screen is one of *our* components, built from those tokens. Changing a token or a
-component changes it everywhere, on desktop and on phones, in light and dark. The money logic (`logic/`, `models/`,
-`state/`, `services/`) is not touched: this is work inside `src/ui/` and `src/styles/` only.
+| Document | Role |
+|---|---|
+| `DESIGN_SYSTEM.md` | The specification: tokens, palette, components, layout, JSX, rules. |
+| **`docs/design-system-plan.md`** (this file) | The plan: phases, checklists, status, decisions, notes. |
+| `DESIGN.md` | The brand: what Runway should feel like. |
+| `AGENTS.md` | Project rules every step must keep (offline, no runtime dependency, `$t()`, `textContent`, layers). |
 
-How this relates to the other documents:
+## How to use this document
 
-- `DESIGN.md` stays the **brand spec**: what Runway looks like and why (Pocket Flight Deck, one accent, meaning-only
-  colours). This plan is the **engineering spec**: how that look is encoded so it can't drift.
-- `AGENTS.md` constraints still hold: no runtime dependency, one offline file under the CSP, all text through `$t()`
-  and `textContent`, imports point down, the render budget (under 50 ms at 4x CPU slowdown).
-
----
-
-## 1. Where we stand (audit, December 2026)
-
-Measured on `master` (`4324c08`). Numbers are from greps over `src/styles` and `src/ui`.
-
-### What is already good
-
-- **Colours are tokenised.** `tokens.css` has a light and a dark value for every colour (64 hex values, all in
-  `tokens.css`; only 3 literal `#fff`/`#000` and a few `rgba()` elsewhere, in `features.css`, `sync.css`,
-  `calendar.css`, `sim.css`).
-- **Type sizes are tokenised.** Nine `--fs-*` steps; only 5 literal font sizes remain, most of them deliberate
-  (16 px on touch fields, `em` sizes).
-- **Some components exist as functions**: `btn`/`ibtn`, `card`, `page`/`tabbedPage`/`designPage`, `chip`, `tile`,
-  `bar`, `row`, `segc`, `moreMenu`, `empty`, `amt`, `formModal` (14 field types), `modal`/`confirmModal`, `toast`,
-  `popover`/`ctxMenu`, `sheet`, `tabRow`, `dataTable`, `listToolbar`, `moneyInp`, `monthField`, `monthEquation`,
-  `calendar`, `charts`, `designGrid`, `sortable`.
-- **Accessibility groundwork**: WCAG AA contrast documented per token, a 44 px touch rule under `pointer: coarse`,
-  reduced-motion fallbacks (9 blocks), focus ring.
-
-### What stops "change it once, applied everywhere"
-
-| Area | Finding | Effect |
-|---|---|---|
-| Spacing | **No spacing tokens at all.** 40+ distinct px values for padding, margin and gap: 8px ×113, 6px ×99, 10px ×80, 4px ×72, 12px ×52, 18px ×37, 3px ×31, 16px ×29, 14px ×28, plus 5, 7, 9, 11, 13, 15, 22, 26 px… | Density can't be changed globally; phone and desktop spacing are edited rule by rule. |
-| Radius | Only `--r` (12) and `--r-sm` (8). Beside them: 6px ×13, 8px ×10, 99px ×7, 999px ×4, 4px ×6, 3px, 2px, 10px, 14px, 16px literals. | Two names for "pill", two ways to write 8px. |
-| Font weight | 9 different weights (400, 450, 500, 550, 600, 650, 680, 700, 750), all literal. | The type ramp is half tokenised: size yes, weight/line-height/tracking no. |
-| Layers | 14 different `z-index` values (1 … 3000), none named. | Every new overlay guesses a number. |
-| Breakpoints | 13 different media queries: 520, 600, 640, 860, 900, 901, 1200, 1440 px, plus 3 container queries (420, 599, 760). | Phone/desktop behaviour differs per component for no product reason. |
-| Motion | ~9 different durations/easings (0.12s, 0.15s, 0.18s, 0.2s, 0.22s, 0.24s, 1.2s; `ease`, `ease-out`, two `cubic-bezier`). | No shared feel; reduced-motion handled 9 times. |
-| Inline styles | **74 `style: '…'` strings** in JS (mostly `margin-top:6px/8px/12px/14px`, `grid-column:1/-1`, `border:0;padding:0`). | Layout lives in views, invisible to the stylesheet. |
-| Bypassed components | **42 raw `h('button', …)`** next to 161 `btn()` calls; class strings assembled by hand (`'btn ghost icon'`, `'btn icon ghost sm'`, `'btn sm ghost sheet-more'` …). | Variants are string conventions, not an API; typos fail silently. |
-| Stylesheet structure | 5,053 lines in 19 files; `features.css` (1,079 lines) is ordered by *when* (v2, v4, v5, v0.9 S10), not by component, and "loaded last on purpose: some rules refine the ones above". `main.css` says "the order matters". | A component's look is spread over several files; overrides win by position. |
-| Naming | 334 distinct class names used in JS, ~300 root selectors in CSS, generic ones still present (`.empty`, `.row`, `.l`, `.v`, `.s`, `.acts`). AGENTS.md already notes collisions. | Hard to find "the" style of a thing; leakage between components. |
-| Two vocabularies | `DESIGN.md` says `runway-cobalt`, `slate-muted`; CSS says `--accent`, `--muted`. Nothing checks they match. | The spec and the code can drift. |
+- **Before starting a task**: set its phase to 🔵 in the status table and put the branch name next to it.
+- **While working**: tick boxes as they are done (`- [x]` in lists, ⬜ → ✅ in tables), not at the end. Write anything surprising under
+  [Notes](#notes) with the date.
+- **When a choice is made** that changes the plan or the spec: add a row to the [decision log](#decision-log), and
+  update `DESIGN_SYSTEM.md` in the same branch if the spec changed.
+- **When a phase ends**: update the "Now" column of the [baseline](#1-baseline) and set the phase to ✅.
+- Status marks: ⬜ not started · 🔵 in progress · ✅ done · ⏸ paused · ❌ dropped.
 
 ---
 
-## 2. Principles
+## Contents
 
-1. **Three tiers of tokens.** *Primitive* (raw scale: `--blue-600`, `--space-4`) → *semantic* (meaning:
-   `--color-accent`, `--space-card`) → *component* (`--btn-pad-x`, `--card-radius`). Components read only semantic
-   or component tokens, never primitives. Changing a semantic token re-skins the app; changing a component token
-   re-skins one component everywhere.
-2. **One component, one file, one API.** Each component is a JS factory in `src/ui/ds/` plus one CSS file in
-   `src/styles/ds/`. Views compose components; they don't write class strings or `style` attributes.
-3. **Variants are data, not class soup.** `Button({ variant: 'primary', size: 'sm' })` renders
-   `<button class="rw-btn" data-variant="primary" data-size="sm">`. Unknown variants fail loudly in dev.
-4. **Phone and desktop from the same component.** Responsive behaviour is in tokens (density, touch target) and
-   container queries inside the component, not in the view.
-5. **Zero runtime cost.** Plain CSS custom properties and plain functions. No CSS-in-JS, no runtime theme objects,
-   no new dependency. The render budget is unchanged.
-6. **Logic stays untouched.** Components take values and callbacks; they never import `Store`, `Actions` or `logic/`.
-   (Domain components such as the month equation take a computed `monthPosition()` result, as today.)
-7. **Migrate without a visual break.** Every phase is screenshot-compared; the old names stay as aliases until the last
-   phase.
+- [0. Status](#0-status)
+- [1. Baseline](#1-baseline)
+- [2. Ground rules for every step](#2-ground-rules-for-every-step)
+- [Phase 0: Safety net](#phase-0-safety-net)
+- [Phase 1: Tooling (JSX and palette)](#phase-1-tooling-jsx-and-palette)
+- [Phase 2: Tokens](#phase-2-tokens)
+- [Phase 3: Foundations and layout](#phase-3-foundations-and-layout)
+- [Phase 4: Primitives](#phase-4-primitives)
+- [Phase 5: Composites](#phase-5-composites)
+- [Phase 6: App shell](#phase-6-app-shell)
+- [Phase 7: Views and modals](#phase-7-views-and-modals)
+- [Phase 8: Domain components](#phase-8-domain-components)
+- [Phase 9: Clean-up and strict mode](#phase-9-clean-up-and-strict-mode)
+- [Templates: done checklists](#templates-done-checklists)
+- [Test selectors](#test-selectors)
+- [Risks](#risks)
+- [Decision log](#decision-log)
+- [Open questions](#open-questions)
+- [Notes](#notes)
 
 ---
 
-## 3. Token architecture
+## 0. Status
 
-### 3.1 Files
+| Phase | What | Visible change? | Status | Branch / PR |
+|---|---|---|---|---|
+| 0 | Safety net: failing test, screenshots, guard-rail test (report mode), perf baseline | No | ⬜ | |
+| 1 | Tooling: JSX build, palette generator | No | ⬜ | |
+| 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ⬜ | |
+| 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
+| 4 | Primitives: `Button` … `Field` | No | ⬜ | |
+| 5 | Composites: `Card` … `Toast` | Small (phone dialogs) | ⬜ | |
+| 6 | App shell | No | ⬜ | |
+| 7 | Views and modals to JSX and components | Small | ⬜ | |
+| 8 | Domain components: equation, design grid, charts, calendar, lock, QR, sync, simulation | No | ⬜ | |
+| 9 | Clean-up: remove old names, strict guard rails, docs | No | ⬜ | |
 
-```
-src/styles/
-  tokens/
-    primitives.css   raw scales: colour ramps, space, size, radius, type, shadow, duration, z
-    semantic.css     meaning, light theme (:root)
-    dark.css         meaning, dark theme ([data-theme='dark'])
-    density.css      phone/touch overrides of semantic tokens (pointer: coarse, max-width: 900px)
-    legacy.css       old names (--accent, --r, --muted …) → new names; deleted in phase 6
-  base/              reset, typography roles, focus, utilities (stack, cluster, visually-hidden)
-  ds/                one file per component (button.css, card.css, chip.css …)
-  domain/            calendar, month planner, charts, simulation, agenda, lock, sync, pwa
-  shell/             sidebar, top bar, menu, page head
-  main.css           @layer order + imports
-```
+Phases 0–2 run in order. From Phase 3 on, a component can start as soon as what it uses exists, and a view in Phase 7
+can start once the components it needs are done.
 
-### 3.2 Cascade layers instead of file order
+---
 
-```css
-@layer tokens, base, ds, domain, shell, page, a11y;
-```
+## 1. Baseline
 
-`@layer` (supported by every browser and Android WebView we target) makes "later files refine earlier ones"
-explicit: a page-specific rule can never beat a component by accident of import order, and `a11y` overrides
-(forced colours, reduced motion, touch targets) always win. This replaces the ordering comments in `main.css` and
-`features.css`.
+Measured on 2026-12-11 on `master` at `4324c08` (later commits are documentation only). Update "Now" at the end of
+every phase.
 
-### 3.3 Naming
-
-- Tokens: `--{category}-{role}[-{variant}][-{state}]`, e.g. `--color-text-muted`, `--color-bg-accent-soft`,
-  `--space-card`, `--radius-control`, `--shadow-float`, `--z-modal`, `--dur-fast`.
-- Component tokens: `--{component}-{property}`, e.g. `--btn-height`, `--card-pad`, `--chip-radius`.
-- Component classes: prefix `rw-` (`.rw-btn`, `.rw-card`, `.rw-chip`) so they can never collide with page classes
-  or with old classes during the migration. Parts use `__` (`.rw-card__head`), variants use `data-*` attributes.
-
-### 3.4 The token set
-
-Values below are the **proposed** ones; where they differ from today the rounding is noted and is checked by
-screenshot in phase 1.
-
-**Colour — primitives** (the existing hex values, named by hue and step, so the dark theme stops being a second
-list of unrelated hexes): `--blue-{50…900}`, `--slate-{0…950}`, `--green-*`, `--red-*`, `--amber-*`, and the five
-series hues. Built from today's 64 values; no colour changes in phase 1.
-
-**Colour — semantic** (maps to today's names):
-
-| New token | Today | Use |
-|---|---|---|
-| `--color-bg-canvas` | `--bg` | page background |
-| `--color-bg-surface` | `--surface` | cards, dialogs, inputs |
-| `--color-bg-recessed` | `--surface-2` | hover, equation terms, tracks |
-| `--color-bg-sunken` | `--surface-3` | deepest fill, empty progress |
-| `--color-text` / `-muted` / `-faint` / `-disabled` | `--text` / `--muted` / `--faint` / `--disabled` | text roles |
-| `--color-border` / `-strong` | `--line` / `--line-2` | hairlines / field outlines |
-| `--color-accent` / `-on` / `-soft` | `--accent` / `--accent-ink` / `--accent-soft` | action, "you are here" |
-| `--color-good`, `--color-bad`, `--color-warn` + `-soft`, `-tint`, `-edge` | same | money status only |
-| `--color-series-{cash,save,debt,trip,wish}` | `--s-*` | charts and calendar only |
-| `--color-scrim`, `--color-knob` | same | overlays, switch |
-| `--color-focus` *(new)* | `--accent` | focus ring, so it can differ from the accent if ever needed |
-
-**Space** (4 px base with 2 px half-steps, because the UI genuinely uses 2, 6 and 10):
-
-```
---space-0: 0      --space-0-5: 2px   --space-1: 4px    --space-1-5: 6px
---space-2: 8px    --space-2-5: 10px  --space-3: 12px   --space-4: 16px
---space-5: 20px   --space-6: 24px    --space-7: 28px   --space-8: 32px
---space-10: 40px  --space-12: 48px
-```
-
-Odd values today (3, 5, 7, 9, 11, 13, 14, 15, 18, 22, 26 px) are rounded to the nearest step, except where a
-semantic token deliberately keeps them during phase 1 (`--space-card: 18px` → proposed 16 px on desktop, 12 px on
-phones, decided with screenshots).
-
-**Semantic space** (what views and components actually use):
-
-| Token | Desktop | Phone (≤ 900 px) | Use |
+| Measure | Baseline | Target | Now |
 |---|---|---|---|
-| `--space-page-x` / `-y` | 28 / 26 | 12 / 16 | main area padding |
-| `--space-section` | 16 | 12 | between cards |
-| `--space-card` | 18 | 14 | inside a card |
-| `--space-card-head` | 12 | 10 | under a card head |
-| `--space-row-y` / `-x` | 9 / 6 | 11 / 6 | money rows (taller on touch) |
-| `--space-stack-sm` / `-md` / `-lg` | 6 / 12 / 16 | same | vertical rhythm inside a card |
-| `--space-inline-sm` / `-md` | 6 / 8 | same | between buttons, icon and label |
-| `--space-field` | 12 | 12 | between form fields |
+| CSS source | 5,053 lines in 19 files, ~929 rule blocks | Smaller; no file ordered by date | 5,053 lines |
+| CSS minified (bundled `main.css`) | 68.5 KB | ≤ 68.5 KB | 68.5 KB |
+| `dist/index.html` | 572 KB (195 KB gzip) | ≤ baseline | 572 KB |
+| `dist/runway-money-planner.html` | 809 KB | ≤ baseline | 809 KB |
+| Colour tokens per theme | 31 (64 hex values in `tokens.css`) | 19 interface colours + generated palette | 31 |
+| Literal colours outside tokens | 3 (`#fff` in `features.css`; `#fff`, `#000` in `sync.css`); `color-mix()` on tokens in `calendar.css` and `sim.css` | 0 | 3 |
+| Distinct spacing values (padding, margin, gap) | 26 (top: 8px ×95, 6px ×79, 10px ×71, 4px ×57, 12px ×43, 2px ×41) | 11 steps | 26 |
+| Radius values | 2 tokens + literals (6px ×13, 8px ×10, 99px ×7, 999px ×4, 4px ×6, 3px, 2px, 10px, 14px, 16px) | 6 tokens | |
+| Font weights | 9 (400–750), all literal | 4 tokens | 9 |
+| `z-index` values | 14 (1 … 3000) | 8 tokens | 14 |
+| Media query widths | 8 (520, 600, 640, 860, 900, 901, 1200, 1440) + 3 container queries | 4 named, in `em` | 8 |
+| Durations and easings | ~9 | 4 durations + 1 easing | ~9 |
+| Inline styles in JS | 83 (74 fixed `style: '…'`, 9 computed `` style: `…` ``) | 0 fixed | 83 |
+| Raw `h('button'` | 42 (13 in views and modals, 26 in components, 3 in `lock.js`) | 0 outside `ds/` | 42 |
+| `btn()` / `ibtn()` calls | 161 | 0 (all `<Button>`) | 161 |
+| Page-specific grids | 8 (`cols`, `cols lead`, `settings-cols`, `audit-grid`, `rgrid`, `lang-grid`, `ov-side`, design grid) | 0 | 8 |
+| UI code | `views/` 8,709 lines in 24 files; 22 modals; 23 components | Views a third to a half shorter | |
+| Unit tests | 527, **1 failing on master** (Phase 0) | All passing | 526/527 |
+| Browser suites | 14 in `tests/regression/` | All passing | |
+| CSS selectors used by tests and scripts | 119 distinct (`.cal-d` 53, `.row` 36, `.cal-e` 27, `.card` 22, `.mpop` 20, `.kpi` 17 …) | Roles, labels or `data-test` | 119 |
 
-**Size**
+Largest UI files, where most of the work is:
 
-```
---size-icon-sm: 14px  --size-icon: 18px  --size-icon-lg: 24px
---size-control-sm: 30px  --size-control: 36px  --size-control-lg: 44px
---size-hit: 44px                      (minimum touch target, used under pointer: coarse)
---size-sidebar: 236px  --size-topbar: 57px  --size-minibar: 46px
---size-dialog: 540px  --size-dialog-wide: 720px
---size-content-max: clamp(1180px, 88vw, 1480px)
---stroke-icon: 1.8   --stroke-border: 1px   --stroke-focus: 2px
-```
-
-**Radius**
-
-```
---radius-xs: 4px   --radius-sm: 6px   --radius-md: 8px   --radius-lg: 12px   --radius-xl: 14px   --radius-pill: 999px
---radius-control: var(--radius-md)     buttons, inputs, menu items, notes
---radius-inner:   var(--radius-sm)     segments, rows on hover, filter options
---radius-container: var(--radius-lg)   cards, tiles
---radius-dialog:  var(--radius-xl)     dialogs; sheets use it on the top corners only
-```
-
-(`99px` and `999px` both become `--radius-pill`; `10px` toast → `--radius-lg`, checked by screenshot.)
-
-**Typography** — complete the ramp so a role is one token set, not a size alone:
-
-```
---font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif
---fs-*        (keep the nine existing steps)
---fw-regular: 400  --fw-medium: 550  --fw-semibold: 600  --fw-strong: 650  --fw-figure: 680  --fw-bold: 700
---lh-tight: 1.2   --lh-snug: 1.25   --lh-body: 1.5
---ls-tight: -0.02em  --ls-title: -0.005em  --ls-label: 0.06em
-```
-
-The 450, 500 and 750 weights fold into their neighbours (screenshot check). Base styles expose the roles from
-`DESIGN.md` as classes so views never set type by hand: `.rw-t-headline`, `.rw-t-figure`, `.rw-t-figure-sm`,
-`.rw-t-title`, `.rw-t-body`, `.rw-t-small`, `.rw-t-caption`, `.rw-t-label`. Figures always include `tabular-nums`.
-
-**Elevation**: `--shadow-none`, `--shadow-whisper` (today `--shadow`), `--shadow-float` (today `--shadow-lg`),
-`--shadow-ring` (the inset 1–2 px rings used 10× in the calendar and segmented control).
-
-**Layers** (replace the 14 numbers):
-
-```
---z-base: 0  --z-raised: 1  --z-sticky: 10  --z-topbar: 30  --z-drawer: 50  --z-sheet: 60
---z-popover: 80  --z-modal: 90  --z-toast: 1000  --z-lock: 2000  --z-debug: 3000
-```
-
-**Motion**
-
-```
---dur-instant: 0.12s  --dur-fast: 0.15s  --dur-base: 0.2s  --dur-slow: 0.24s  --dur-pulse: 1.2s
---ease-standard: cubic-bezier(0.2, 0, 0, 1)  --ease-out: ease-out
-```
-
-Under `prefers-reduced-motion: reduce`, `tokens/density.css` sets every `--dur-*` to `0.01ms` once; the nine
-per-file reduced-motion blocks go away.
-
-**Breakpoints.** CSS can't read custom properties inside `@media`, so breakpoints are a documented fixed set, checked
-by a test (section 7):
-
-| Name | Query | Meaning |
+| File | Lines | Notes |
 |---|---|---|
-| `sm` | `max-width: 520px` | small phone: paired fields stack |
-| `md` | `max-width: 900px` / `min-width: 901px` | phone/tablet ↔ desktop shell |
-| `lg` | `min-width: 1200px` | wide desktop extras |
-| `xl` | `min-width: 1440px` | very wide (Audit ledger beside its checks) |
-
-600, 640 and 860 px fold into `sm`/`md`. Component-level reflow (equation, cards in Design mode, Overview side column)
-uses **container queries** with named containers, so a component behaves the same in a narrow card on desktop as on
-a phone.
-
----
-
-## 4. Desktop and mobile
-
-Runway is used with a mouse on a laptop and with a thumb on a phone (also as an Android APK). The design system
-handles the difference in four places only, so components and views don't:
-
-1. **Density tokens.** `tokens/density.css` overrides semantic space and size tokens under `(max-width: 900px)`
-   (layout) and `(pointer: coarse)` (touch): `--size-control` → 44 px, `--space-row-y` up, `--fs-input` → 16 px
-   (iOS zoom). A component written against tokens is touch-ready for free. A manual `data-density="compact"` on
-   `<html>` is reserved for a later setting.
-2. **Container queries in components.** Components react to the space they get, not the screen.
-3. **Overlay strategy per form factor**, owned by one component each:
-   | Need | Desktop | Phone |
-   |---|---|---|
-   | Edit a record | `Dialog` (centred) | `Dialog` full-height with sticky footer (open question: or `Sheet`) |
-   | Day / item details | `Popover` or side panel | `Sheet` (bottom, swipe to close) |
-   | Row / card actions | `Menu` (popover) | `Menu` as an action sheet |
-   | Navigation | `Sidebar` | `TopBar` + `Drawer` |
-   The view calls `Overlay.edit(…)` / `Overlay.menu(…)`; the component picks the form. `overlayHistory.js` (Back
-   closes the overlay) stays the single place for history.
-4. **Input affordances.** Hover-only reveals (the row trash icon) are a component option that is automatically visible
-   under `(hover: none)`; no long-press-only actions (already a rule in `DESIGN.md`). Safe areas
-   (`env(safe-area-inset-*)`) are applied by the shell components only.
-
-Gestures (`core/gesture.js`, `ui/components/gestures.js`) stay as they are; the `Sheet` and `Calendar` components
-consume them.
+| `components/calendar.js` | 1,403 | plus `calendar.css` 880 lines; 7 raw buttons; riskiest piece |
+| `views/overview.js` | 983 | 13 cards, 7 rows, 5 inline styles, arrangeable (Design mode) |
+| `views/months.js` | 972 | 16 buttons, 13 chips, 1 raw button |
+| `views/simulation.js` | 760 | loaded on demand (`lazySimulation` in `vite.config.js`) |
+| `components/designGrid.js` | 747 | Design mode; 3 raw buttons, 3 inline styles |
+| `components/charts.js` | 598 | SVG; series colours |
+| `modals/qrTransfer.js` | 597 | in the on-demand QR bundle; 3 inline styles |
+| `ui/lock.js` | 505 | lock screen; 3 raw buttons |
+| `components/calendarData.js` | 492 | data only, builds no DOM: little or no change |
+| `modals/trip.js` | 456 | its own form (not `formModal`); 3 inline styles |
 
 ---
 
-## 5. Component catalogue
+## 2. Ground rules for every step
 
-Every element on screen should end up as one of these. "Today" is what it replaces. API sketches are options
-objects; every component also accepts `class` (an escape hatch, linted to be rare) and `attrs` (aria, data).
+- **Branches**: `feature/ds-<topic>` for new pieces, `fix/ds-<topic>` for fixes, `docs/ds-<topic>` for documents,
+  `chore/ds-<topic>` for tooling. Never `claude/…`. One step per branch; small pull requests.
+- **Commits**: no co-author lines.
+- **No logic changes.** Only `src/ui/`, `src/styles/`, `build/`, `design/`, `scripts/`, tests and docs change. A diff
+  touching `core/`, `models/`, `logic/`, `services/` or `state/` needs a reason in the PR description.
+- **Every step**:
+  - [ ] `npm run check` passes (lint, unit tests, build).
+  - [ ] Screenshot comparison reviewed: no change, or only the agreed change.
+  - [ ] The browser suites for the touched area pass (`npm run test:ui`, or the single suite).
+  - [ ] `npm run perf` within budget when a view, the calendar or `h()` changed.
+  - [ ] This plan updated (boxes, status, notes); `DESIGN_SYSTEM.md` updated if the spec changed.
+- **Old and new side by side.** Old helpers (`btn`, `card`, `row` …) become thin wrappers around the new components
+  until Phase 9, so every page keeps working while it waits for its turn.
+- **Two themes, two sizes** on every visual change: light and dark, desktop (1280×800) and phone (390×844, touch).
 
-### 5.1 Foundations
+---
 
-| Component | Today | Notes |
+## Phase 0: Safety net
+
+Goal: be able to prove that a change looks the same, before changing anything.
+
+- [ ] **Fix the failing unit test on master.** `tests/unit/activity.test.js`, "switching plans, clearing the log and
+      erasing everything are written down too", fails on every run on Node 22.23: work that continues after the test
+      ends reaches `localStorage` ("ReferenceError: localStorage is not defined"). Branch `fix/activity-test-async`.
+- [ ] **Visual regression suite** `tests/regression/visual.ui.cjs` (`npm run test:visual`). Load the sample plan with a
+      fixed clock the way `scripts/screenshots.mjs` and `a11y.ui.cjs` already do (no real data):
+  - [ ] Pages: every menu page and tab (Overview, Month planner, Day by day, My calendar, Accounts, Income and bills,
+        Subscriptions, Transactions, Trips, Wishlist, Goals, Loans, Forecast and its tabs, Simulation, Review, Audit,
+        Tools and its tabs, Settings and its tabs, Welcome, lock screen).
+  - [ ] Overlays: one of each kind (form dialog, confirm, trip, balances, import preview, QR, PIN, search, add menu,
+        a row menu, the calendar day sheet on a phone, a toast).
+  - [ ] Matrix: light/dark × desktop 1280×800 / phone 390×844 with touch.
+  - [ ] Baseline images in `tests/regression/visual-baseline/` (made-up data only), and an `--update` flag to accept
+        new ones.
+  - [ ] Pixel comparison with a small tolerance; the report lists changed screens with a diff image.
+- [ ] **Guard-rail test** `tests/unit/designTokens.test.js` in **report mode** (prints counts, does not fail yet):
+      literal colours, literal spacing/radius/weights/z-index/durations, media query widths, inline styles and raw
+      buttons in views and modals, undefined tokens. Paste its first output under Notes.
+- [ ] **Perf baseline**: `npm run perf` (needs the private `tests/fixtures/real.json`) or
+      `node scripts/perf.cjs heavy 4` with data from `scripts/heavy-data.mjs`; plus `npm run perf:calendar`. Write the
+      numbers under Notes.
+- [ ] **Agree the test selector approach** ([Test selectors](#test-selectors)).
+
+Exit: screenshots and the guard-rail report each run with one command; all tests green.
+
+---
+
+## Phase 1: Tooling (JSX and palette)
+
+Goal: the two build pieces the system needs, with no visible change.
+
+### 1a. JSX
+
+- [ ] `src/ui/dom.js`: `h()` accepts a function as `tag` and calls it with `{ ...props, children }`; add `Fragment`.
+      Unit test for both.
+- [ ] `vite.config.js`: `esbuild: { jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment' }`. Check the built file
+      contains only the transformed calls.
+- [ ] `vite.config.js` `collectTexts()`: read `.jsx` as well as `.js`, or translator texts go missing. Compare
+      `dist/i18n-texts.json` before and after.
+- [ ] `tests/unit/migrations.test.js` ("only services/storage.js touches the browser storage"): walk `.jsx` files too.
+- [ ] `eslint.config.js`: include `src/**/*.jsx` with `parserOptions.ecmaFeatures.jsx`; decide how nesting depth is
+      checked (open question) without adding a plugin unless agreed.
+- [ ] `npm run format` and `npm run lint` globs cover `.jsx`.
+- [ ] Prove it on one small file with no visible change (`components/info.js`, 39 lines, or `views/subs.js`,
+      143 lines).
+- [ ] `AGENTS.md`: a JSX note (where `.jsx` is used, `h` as factory, the safety rules unchanged).
+
+### 1b. Palette generator
+
+- [ ] `build/radixColors.js`: Radix Colors 3.0.0 scales (light and dark, steps 1–12, black alpha), copied unchanged,
+      with the MIT licence and source at the top. Dev-time only.
+- [ ] `design/palette.json` as in `DESIGN_SYSTEM.md` §4.1 (Slate, Indigo, Jade, Tomato, Amber; charts Blue, Teal,
+      Orange, Violet, Plum; `overrides`).
+- [ ] `build/palette.js` and `npm run palette`: writes `src/styles/tokens/palette.css` (`--gray-*`, `--accent-*`,
+      `--good-*`, `--bad-*`, `--warn-*`, `--accent-contrast`, `--warn-contrast`, `--chart-*`, black alpha; light in
+      `:root`, dark in `:root[data-theme='dark']`) with a "generated, do not edit" header.
+- [ ] `tests/unit/palette.test.js`: the generated file is current, and the contrast pairs of `DESIGN_SYSTEM.md` §11
+      pass in both themes (closest expected: amber text on surface 4.61, dark focus ring 3.38).
+- [ ] `palette.css` is **not imported yet**; step 2c switches to it.
+
+Exit: a `.jsx` file builds and renders; `npm run palette` regenerates an identical file; all tests green.
+
+---
+
+## Phase 2: Tokens
+
+Goal: every value in the CSS comes from a token. Four steps, so each visible change is on its own.
+
+### 2a. New token files with today's values (no visible change)
+
+- [ ] `src/styles/tokens/scale.css` (space, size, radius, type, weights, line heights, tracking, borders, shadows,
+      z, motion), `semantic.css` (19 colours, layout spacing) and `density.css` (phone, touch, reduced motion), **with
+      today's values** (for example `--color-accent: #2457d6` for now).
+- [ ] `src/styles/tokens/legacy.css`: old names point at new ones (`--accent: var(--color-accent)`,
+      `--r: var(--radius-lg)`, `--s-cash: var(--chart-cash)` …), so no rule has to change yet.
+- [ ] `main.css`: `@layer tokens, base, ds, domain, shell, pages, a11y;` with today's files placed in layers
+      (tokens → `tokens`, `a11y.css` → `a11y`, the rest → `pages` for now). Zero screenshot difference.
+- [ ] Old `tokens.css` emptied into the new files.
+
+### 2b. Literal sweep (no visible change)
+
+A script in `scripts/` does the mechanical part (a value that equals a token becomes that token); anything without
+an exact token is listed for 2d. One commit per file or small group.
+
+| File | Lines | Done |
 |---|---|---|
-| `Icon({ name, size })` | `icon()` in `icons.js` (41 icons) | Size from `--size-icon*`, stroke from `--stroke-icon`. |
-| Typography roles | scattered `h1`, `h2`, `.small`, `.muted`, `.mono` | `Text({ role, tone, as })` for the few cases a class isn't enough. |
-| Layout primitives `Stack`, `Cluster`, `Grid`, `Spacer` | the 74 inline `style:` strings, `.acts`, `.cols` | `Stack({ gap: 'md' })` maps to `--space-stack-md`; removes every `margin-top` hack. |
-| `VisuallyHidden` | the visually-hidden rule copied twice in `months.css` | One shared utility. |
+| `base.css` | 91 | ⬜ |
+| `layout.css` | 299 | ⬜ |
+| `components.css` | 627 | ⬜ |
+| `forms.css` | 192 | ⬜ |
+| `pickers.css` | 78 | ⬜ |
+| `overlays.css` | 123 | ⬜ |
+| `months.css` | 399 | ⬜ |
+| `charts.css` | 190 | ⬜ |
+| `calendar.css` | 880 | ⬜ |
+| `agenda.css` | 150 | ⬜ |
+| `sim.css` | 155 | ⬜ |
+| `features.css` | 1,079 | ⬜ |
+| `design.css` | 242 | ⬜ |
+| `pwa.css` | 65 | ⬜ |
+| `sync.css` | 90 | ⬜ |
+| `lock.css` | 92 | ⬜ |
+| `a11y.css` | 186 | ⬜ |
 
-### 5.2 Primitives
+- [ ] `z-index` → `--z-*`; durations → `--dur-*`; the nine reduced-motion blocks → one in `density.css`.
+- [ ] Media queries → the four named `em` breakpoints (600 and 640 → `sm` or a container query; 860 → `md`;
+      901 → `md` minimum).
+- [ ] Guard-rail rules "literal colours" and "undefined tokens" switched to **strict**.
 
-| Component | Variants / options | Today |
-|---|---|---|
-| `Button` | `variant: default · primary · ghost · danger`; `size: md · sm`; `icon`, `iconOnly` (requires `label` for aria), `disabled`, `pressed` | `btn`, `ibtn`, 42 raw `h('button')` |
-| `Chip` / `Badge` | `tone: neutral · good · bad · warn · accent`; `interactive` | `chip`, `'chip acc qpick'`, `listchip`, `balchip` |
-| `Amount` | `value`, `signed`, `tone: auto · plain`, `size` | `amt`, `.amt` spans, `.mono` |
-| `ProgressBar` | `value`, `tone`, `label` | `bar` |
-| `StatusDot` | `tone` | save state dot |
-| `Switch` | `checked`, `label`, `onChange` | `toggle` field, in-plan switches |
-| `Checkbox` / `Tick` | `checked`, `label`, `muted` | paid ticks in rows |
-| `Segmented` | `options`, `value`, `size` | `segc`, `seg` field |
-| `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput` | `invalid`, `hint`, `prefix/suffix` | `fieldEl` branches in `form.js` |
-| `MoneyInput` | currency from plan format | `moneyInp` |
-| `Select` | `options`, `size: md · sm · pill` | `select` field, toolbar pill selects |
-| `MonthPicker` | | `monthField` / `pickers.js` |
-| `Link` | http(s) only (AGENTS rule 5) | `linkify` |
-| `Spinner` / `Skeleton` | | ad-hoc "loading" texts (simulation, QR) |
+### 2c. Palette switch (visible change, own PR)
 
-### 5.3 Composites
+- [ ] Import `palette.css`; point `semantic.css` at palette steps (`--color-accent: var(--accent-9)` …) as in
+      `DESIGN_SYSTEM.md` §4.2.
+- [ ] `--muted` and `--faint` → `--color-text-muted`; calendar tints and edges → `--bad-2/6`, `--warn-2/6`; `--knob`
+      → white / `--gray-12`; series → `--chart-*`.
+- [ ] Chips and notes: text in step 12 on soft fills.
+- [ ] Review every screenshot in both themes; run `a11y.ui.cjs`; update the `DESIGN.md` front matter colours from
+      the palette.
+- [ ] Decision log: palette accepted as is, or with overrides.
 
-| Component | Options | Today |
-|---|---|---|
-| `Field` | `label`, `hint`, `error`, `required`, control | label/hint markup inside `fieldEl` |
-| `Form` / `FormSection` | `fields`, `columns: 1 · 2` (stacks at `sm`) | `formModal`, `.form`, `.form-sec` |
-| `Card` | `title`, `subtitle`, `actions`, `tone: default · off`, `padding: md · none` | `card()`, `.card`, `.card-h` |
-| `KpiTile` | `label`, `value`, `tone`, `sub` | `tile()` |
-| `Row` / `MoneyRow` | `icon`, `title`, `detail`, `amount`, `paid`, `onOpen`, `actions`, `chips` | `row`, `prow`, ledger rows |
-| `List` / `ListGroup` | `header`, `count`, `rows` | group headers with uppercase labels |
-| `EmptyState` | `title`, `text`, `action` | `empty()` |
-| `Note` / `Callout` | `tone: info · warn · bad` | `.note warn`, `monthNotes` |
-| `Tabs` | `items`, `value`, `level: page · section` | `tabRow` |
-| `Toolbar` (search, filters, sort) | as today | `listToolbar` |
-| `DataTable` | as today | `dataTable` |
-| `Legend` | `series` | `.legend` |
-| `Menu` | `items` (with sections and dividers) | `ctxMenu`, `moreMenu`, `addMenu` |
-| `Popover` | `anchor`, `placement` | `popover` |
-| `Dialog` | `title`, `size: md · wide`, `footer`, `onClose`; `ConfirmDialog` | `modal`, `confirmModal` |
-| `Sheet` | `snap points`, `onClose` | `sheet.js` |
-| `Toast` | `tone`, `action` (Undo) | `toast` |
-| `SortableList` | | `sortable`, `grip` |
-| `PageHeader` | `title`, `subtitle`, `actions`, `tabs` | `page`, `tabbedPage` |
+### 2d. Roundings and units (visible change, own PR)
 
-### 5.4 Shell
+- [ ] Spacing onto the 11-step `rem` scale. Place by place, 6px → 4 or 8 and 10px → 8 or 12; list under Notes
+      anything that looked wrong and how it was settled.
+- [ ] Radius (6 → 4, 10 → 12, 14 → 16, 99px → pill), weights (450/500 → 550, 600/680 → 650, 750 → 700), font sizes to
+      whole pixels in `rem`.
+- [ ] Sizes in `rem` (controls, icons, sidebar, dialogs); hairlines, focus ring and shadows stay `px`.
+- [ ] Guard-rail rules "literal scale values", "rem not px" and "named breakpoints" switched to **strict**.
 
-`AppShell`, `Sidebar`, `TopBar`, `NavItem`, `Drawer`, `SaveState`, `SearchBox`, `AddButton`. Built from the
-primitives above; they own safe areas and the 900 px switch.
-
-### 5.5 Domain components (stay in `src/ui/components/`, rebuilt on the system)
-
-These carry Runway's meaning, so they are not generic, but they must use only tokens and primitives:
-`MonthEquation` (signature), `Calendar` (full, compact, mini) and `calendarData`, charts (`cashChart`, `netBars`,
-`sparkline`, `fanChart`, which read `--color-series-*` through `getComputedStyle` once per render, not hex), `DesignGrid`,
-`PinPad` (lock), QR transfer screens, sync status card, simulation panels.
-
-### 5.6 States every component documents
-
-`default · hover · focus-visible · active/pressed · selected · disabled · loading · invalid · paid/muted`, in light and
-dark, at desktop and phone density. Disabled is by colour, never opacity (`DESIGN.md`).
+Exit: no literal values outside `tokens/`; palette generated; screenshots reviewed and accepted.
 
 ---
 
-## 6. JavaScript conventions for components
+## Phase 3: Foundations and layout
 
-```js
-// src/ui/ds/button.js
-/**
- * @file Button: the one button of the app. Variants and sizes are attributes; styling is src/styles/ds/button.css.
- */
-export function Button({ label, onClick, variant = 'default', size = 'md', icon, iconOnly = false, disabled = false, attrs }) { … }
-```
+- [ ] `src/styles/base/`: `reset.css`, `type.css` (text roles `.rw-t-*`, `.rw-num`), `focus.css`, `utilities.css`
+      (`.rw-visually-hidden`, replacing the two copies in `months.css`; `.rw-truncate`).
+- [ ] `src/ui/ds/index.js` and `assertVariant` (a development-only check, dropped from the normal build).
+- [ ] `Icon` (wraps `icons.js`, 41 icons).
+- [ ] `Text`, only for cases a role class can't cover.
+- [ ] `Page` (heading, width, padding, rhythm, safe areas, `content-visibility`).
+- [ ] `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, using container queries.
+- [ ] `page()`, `tabbedPage()` and `designPage()` in `components/layout.js` delegate to `Page`.
+- [ ] Catalogue page `#/ds`, development builds only (dropped from the normal build like `src/debug.js`): tokens
+      (swatches, scales), every component in every state, theme and density switches.
 
-- Factories are PascalCase, take one options object, return an element built with `h()` (so `textContent` only,
-  AGENTS rule 5). Labels arrive already translated (`$t` at the call site, as today).
-- No component keeps references to old DOM nodes or adds a global listener without removing it (AGENTS performance
-  rules); `Popover`, `Sheet`, `Dialog` own their cleanup.
-- A dev-only `assertVariant(name, value, allowed)` throws on an unknown variant; the production build strips it like
-  `debug.js`.
-- Old helpers become thin wrappers during the migration: `btn(label, fn, 'primary sm', ic)` → parses the class string
-  into `Button({ … })`. Call sites move over view by view; the wrappers are deleted in phase 6.
-- `src/ui/ds/index.js` re-exports everything, so a view imports from one place.
+Exit: the catalogue shows foundations and layout; existing pages render through `Page` with no screenshot change.
 
 ---
 
-## 7. Guard rails (keep it tokenised)
+## Phase 4: Primitives
 
-Following the existing pattern ("a unit test checks this" for storage access), add `tests/unit/designTokens.test.js`,
-plain Node, no new dependency:
+Each uses the [component checklist](#component-done). The old helper becomes a wrapper in the same branch.
 
-1. No hex, `rgb()`, `rgba()` or `hsl()` outside `src/styles/tokens/`.
-2. No literal `px` in `padding`, `margin`, `gap`, `border-radius`, `font-size`, `font-weight`, `z-index`,
-   `box-shadow`, `transition` outside `tokens/` (an allow-list for 1 px borders and SVG geometry).
-3. Only the four named breakpoints appear in `@media`.
-4. No `style:` property and no `h('button'` in `src/ui/views/` and `src/ui/modals/`.
-5. Every token used is defined (catches typos such as `var(--space-card-pad)`).
-6. `DESIGN.md` front-matter colours equal the values in `tokens/` (the two vocabularies can't drift again).
-
-The test starts in **report mode** (prints counts, passes) and switches to **strict** per rule as each phase finishes,
-so `npm run check` stays green throughout.
-
-Visual safety net: a Playwright script `tests/regression/visual.ui.cjs` (Chromium is already used) takes screenshots
-of every page and every dialog in light/dark × desktop (1280×800) / phone (390×844, `pointer: coarse`) with a fixed
-made-up plan (no real data, per the fixtures rule) and compares them to a baseline with a pixel tolerance.
-
-Catalogue: a dev-only page `#/ds` (registered only when `import.meta.env.DEV`, removed from the build like
-`debug.js`) showing every token and every component in every state, with theme and density toggles. It is the
-living documentation and the place to check a change before it hits the app.
+| Component | Replaces | Notes | Done |
+|---|---|---|---|
+| `Button`, `IconButton` | `btn`, `ibtn`, `.btn*` | the 161 calls keep working through the wrappers | ⬜ |
+| `Chip` | `chip`, `.chip*` | `acc` → `accent` | ⬜ |
+| `Amount` | `amt`, `.amt` | formatting stays in `core/format.js` | ⬜ |
+| `ProgressBar`, `ProgressRow` | `bar`, `prow` | the width is an allowed runtime style | ⬜ |
+| `StatusDot` | save and sync dots | | ⬜ |
+| `Switch` | `.switch`, `toggle` field | includes "In plan" on trips and wishes | ⬜ |
+| `Checkbox`, `Tick` | ticks in rows | | ⬜ |
+| `Segmented` | `segc`, `seg` field | | ⬜ |
+| `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput` | `.inp`, `fieldEl` branches in `form.js` | 16px text on touch | ⬜ |
+| `MoneyInput` | `moneyInp` | | ⬜ |
+| `Select` | `select` field, toolbar pills | | ⬜ |
+| `MonthPicker` | `monthField`, `pickers.js` (4 raw buttons) | | ⬜ |
+| `Field` | `.fld`, `.fld-l`, `.fld-h` | | ⬜ |
+| `Spinner`, `Skeleton` | loading texts | | ⬜ |
 
 ---
 
-## 8. Migration plan
+## Phase 5: Composites
 
-Each phase is one or more commits on its own branch, `npm run check` green, visual diff reviewed.
-
-| Phase | Work | Exit criteria |
-|---|---|---|
-| **0. Baseline** | Visual regression script and baseline; `designTokens.test.js` in report mode; record the counts of section 1. | Baseline screenshots committed (made-up data only). |
-| **1. Tokens** | Create `tokens/` (primitives, semantic, dark, density) with **today's values**; `legacy.css` aliases old names to new; introduce `@layer`. | Zero visual diff. |
-| **2. Literal sweep** | Replace literals with tokens file by file (a script in `scripts/` does the mechanical part: `8px` in `padding` → `var(--space-2)` …). Apply the proposed roundings in a separate, reviewed commit. Fold breakpoints, z-index, durations, weights. | Rules 1–3 and 5 of section 7 strict. Diffs only where a rounding was agreed. |
-| **3. Foundations and primitives** | `src/ui/ds/` with Icon, Stack/Cluster/Grid, Button, Chip, Amount, ProgressBar, Switch, Segmented, inputs, Field. Old helpers delegate to them. Catalogue page up. | Every primitive in the catalogue in all states; zero visual diff in the app. |
-| **4. Composites** | Card, KpiTile, Row/List, EmptyState, Note, Tabs, Menu, Popover, Dialog, Sheet, Toast, Form, PageHeader, Toolbar, DataTable on the system; overlay strategy of section 4. | Same. |
-| **5. Views and domain** | Move views and modals over (one PR per menu group: Money, Plans and goals, Settings, Tools/Forecast/Simulation), removing inline styles and raw buttons. Rebuild domain components on primitives. Dissolve `features.css` into `ds/`, `domain/`, `shell/` and per-page files. | Rule 4 strict; `features.css` gone. `npm run perf` within budget. |
-| **6. Clean up** | Delete `legacy.css`, the old helper wrappers and old classes; update `DESIGN.md` (token names), `AGENTS.md` ("Where is…?", recipes: "Add a component", "Add a token") and `src/types.js` if option types are added. | All guard rails strict; no `legacy` names left. |
-
-Order inside phase 5: start with the pages most used on phones (Overview, Month planner, Calendar), because they
-prove the density tokens.
-
----
-
-## 9. Performance
-
-- Custom properties cost nothing measurable at this size; components are plain functions, as today.
-- CSS size should **shrink** (duplicated rules in `features.css`, nine reduced-motion blocks, per-view one-offs).
-  Track the built file size in phase 0 and report it per phase.
-- `npm run perf`, `perf:calendar` run at the end of phases 3, 4 and 5; budget under 50 ms at 4x slowdown stays.
-- Charts read series colours once per render through `getComputedStyle`, not per point.
+| Component | Replaces | Notes | Done |
+|---|---|---|---|
+| `Card` | `card`, `.card`, `.card-h` | container query host | ⬜ |
+| `KpiTile` | `tile`, `.kpi` | | ⬜ |
+| `Row`, `List`, `ListGroup` | `row`, `.row`, `.rows` | `.row` is used 36 times by tests | ⬜ |
+| `EmptyState` | `empty`, `.empty` | | ⬜ |
+| `Note` | `.note*`, `monthNotes.js` | 3 inline styles in `monthNotes.js` | ⬜ |
+| `Tabs` | `tabRow` | | ⬜ |
+| `Toolbar` | `listToolbar`, `.lbar*` | | ⬜ |
+| `DataTable` | `dataTable` | | ⬜ |
+| `Legend` | `.legend` | | ⬜ |
+| `Menu`, `Popover` | `ctxMenu`, `moreMenu`, `popover`, `addMenu.js` | action sheet on phones | ⬜ |
+| `Dialog`, `ConfirmDialog` | `modal`, `confirmModal` | full height on phones (visible change) | ⬜ |
+| `Form`, `FormSection`, rebuilt `formModal` | `form.js` (14 field types) | moves 12 modals at once (Phase 7) | ⬜ |
+| `Sheet` | `sheet.js`, `.sheet*` in `calendar.css` | | ⬜ |
+| `Toast` | `toast` | already uses the native `popover` | ⬜ |
+| `SortableList` | `sortable`, `grip` | | ⬜ |
+| `PageHeader` | heading part of `page()` | for the lock and welcome screens | ⬜ |
 
 ---
 
-## 10. Risks
+## Phase 6: App shell
+
+- [ ] `AppShell`, `Sidebar`, `TopBar`, `Drawer`, `NavItem`, `NavGroup`, `SaveState`, `SearchBox`, `AddButton`,
+      `Minibar`. Today in `app.js` (492 lines), `menu.js`, `addMenu.js`, `features.css` (`.side`, `.nav*`) and
+      `layout.css`.
+- [ ] Safe areas only in the shell, `Dialog` and `Sheet`.
+- [ ] `overlayHistory.js` stays the single owner of Back; every overlay component registers there.
+
+---
+
+## Phase 7: Views and modals
+
+Each view uses the [view checklist](#view-done). Waves go from simple (to prove the pattern) to heavy. "Styles" is
+inline styles to remove; "Btn" is raw `h('button')`.
+
+### Wave 1: prove the pattern
+
+| View | Lines | Styles | Btn | Notes | Done |
+|---|---|---|---|---|---|
+| `subs.js` | 143 | 1 | 0 | list page | ⬜ |
+| `goals.js` | 195 | 0 | 0 | tiles and cards → `Grid` and `Split` | ⬜ |
+| `recurring.js` | 272 | 1 | 0 | list page, arrangeable | ⬜ |
+| `items.js` | 268 | 0 | 2 | Transactions list | ⬜ |
+
+### Wave 2: most used on phones
+
+| View | Lines | Styles | Btn | Notes | Done |
+|---|---|---|---|---|---|
+| `overview.js` | 983 | 5 | 0 | arrangeable; `ov-side` → `Split`; `overview.ui.cjs` | ⬜ |
+| `months.js` | 972 | 0 | 1 | month equation, minibar, many chips | ⬜ |
+| `accounts.js` | 380 | 4 | 0 | arrangeable | ⬜ |
+
+### Wave 3: plans, goals, reports
+
+| View | Lines | Styles | Btn | Notes | Done |
+|---|---|---|---|---|---|
+| `trips.js` | 439 | 2 | 0 | arrangeable; cards and list views | ⬜ |
+| `wishes.js` | 409 | 3 | 0 | arrangeable | ⬜ |
+| `loans.js` | 324 | 5 | 0 | arrangeable | ⬜ |
+| `review.js` | 346 | 4 | 0 | | ⬜ |
+| `audit.js` | 214 | 1 | 0 | `audit-grid` → `Split` (side first below `xl`) | ⬜ |
+| `forecast.js` | 426 | 6 | 0 | tabs; wide tables | ⬜ |
+| `tools.js` | 361 | 5 | 0 | tabs | ⬜ |
+
+### Wave 4: settings and first run
+
+| View | Lines | Styles | Btn | Notes | Done |
+|---|---|---|---|---|---|
+| `settings.js` | 408 | 5 | 2 | `settings-cols` → `Columns` | ⬜ |
+| `calendarSettings.js` | 312 | 0 | 0 | | ⬜ |
+| `language.js` | 307 | 2 | 0 | `lang-grid` → `Grid` | ⬜ |
+| `security.js` | 402 | 0 | 0 | | ⬜ |
+| `storageSettings.js` | 202 | 4 | 0 | | ⬜ |
+| `syncSettings.js` | 322 | 5 | 0 | | ⬜ |
+| `welcome.js` | 77 | 5 | 0 | `PageHeader`, display type | ⬜ |
+
+### Wave 5: heavy screens (after the Phase 8 pieces they need)
+
+| View | Lines | Styles | Btn | Notes | Done |
+|---|---|---|---|---|---|
+| `agenda.js` | 156 | 0 | 0 | full page around `Calendar` | ⬜ |
+| `simulation.js` | 760 | 2 | 0 | still loaded on demand: check `lazySimulation` still splits it | ⬜ |
+
+### Modals
+
+Modals built on `formModal` move when `formModal` is rebuilt in Phase 5. Check each after the switch:
+
+- [ ] `account.js`, `change.js`, `entry.js`, `goal.js`, `item.js`, `loan.js`, `recurring.js`, `wish.js`
+- [ ] `simOverride.js`, `backup.js`, `settings.js` (new plan in three steps), `appointment.js`
+
+Custom modals, one by one:
+
+| Modal | Lines | Styles | Btn | Done |
+|---|---|---|---|---|
+| `trip.js` | 456 | 3 | 1 | ⬜ |
+| `balances.js` | 292 | 4 | 1 | ⬜ |
+| `qrTransfer.js` | 597 | 3 | 1 | ⬜ (stays in the on-demand QR bundle) |
+| `importPreview.js` | 145 | 1 | 1 | ⬜ |
+| `agendaSettings.js` | 225 | 0 | 2 | ⬜ |
+| `applyDrafts.js` | 210 | 0 | 0 | ⬜ |
+| `scenario.js` | 203 | 0 | 0 | ⬜ |
+| `search.js` | 199 | 0 | 0 | ⬜ |
+| `pin.js`, `pinPicker.js` | 93, 165 | 1, 0 | 1, 0 | ⬜ |
+
+---
+
+## Phase 8: Domain components
+
+| Component | Today | Lines | Notes | Done |
+|---|---|---|---|---|
+| `MonthEquation` | `monthEquation.js` | 70 | container query at 47.5rem; pulse on change | ⬜ |
+| `DesignGrid` | `designGrid.js`, `design.css` | 747 + 242 | 6 arrangeable pages (accounts, loans, overview, recurring, trips, wishes); drag positions are runtime styles | ⬜ |
+| Charts | `charts.js`, `charts.css` | 598 + 190 | colours from `--chart-*` read once per render; `Legend` | ⬜ |
+| `Calendar` | `calendar.js`, `calendarData.js`, `agendaData.js`, `calendar.css`, `agenda.css` | 1,403 + 880 | last; 7 raw buttons; suites `calendar.ui.cjs`, `calendar.touch.ui.cjs`, `agenda.ui.cjs`; `perf:calendar` | ⬜ |
+| Lock screen, `PinPad` | `ui/lock.js`, `lock.css` | 505 + 92 | 3 raw buttons; `lock.ui.cjs` | ⬜ |
+| QR screens | `modals/qrTransfer.js`, `ui/qr/` | 597 | on-demand bundle; `qr.ui.cjs` | ⬜ |
+| Sync status card | `views/syncSettings.js`, `sync.css` | 322 + 90 | `drive.ui.cjs` | ⬜ |
+| Simulation panels | `views/simulation.js`, `sim.css` | 760 + 155 | `simulation.ui.cjs` | ⬜ |
+| Install prompt | `ui/pwa.js`, `pwa.css` | 70 + 65 | `pwa.ui.cjs` | ⬜ |
+
+---
+
+## Phase 9: Clean-up and strict mode
+
+- [ ] Delete `tokens/legacy.css` and every old token name.
+- [ ] Delete the wrapper helpers (`btn`, `ibtn`, `card`, `row`, `chip`, `tile`, `bar`, `prow`, `segc`, `empty`, `page`,
+      `tabbedPage`, `designPage`, `moreMenu`, `ctxMenu` …) once nothing calls them.
+- [ ] Delete old classes and files; `features.css` gone; `src/styles/` matches `DESIGN_SYSTEM.md` §2.2.
+- [ ] Guard-rail test fully **strict**, including "no hand-built UI in pages" and the nesting rule.
+- [ ] Test selectors moved off old classes ([Test selectors](#test-selectors)).
+- [ ] `DESIGN.md`: token names, and front matter from the palette. `AGENTS.md`: the "Where is…?" table and the recipes
+      ("Add a new page", "Add a new editing window", "Add a table" …) rewritten for components and JSX. `src/types.js`
+      for any new prop types.
+- [ ] Baseline "Now" column filled in; perf and `npm run lighthouse` compared with Phase 0.
+- [ ] `DESIGN_SYSTEM.md`: the "Status" note at the top updated, because the system is now the code.
+
+---
+
+## Templates: done checklists
+
+### Component done
+
+Copy into the PR description for each component.
+
+- [ ] `src/ui/ds/Name.jsx`: `@file` comment, JSDoc for props, one props object with `children`, `assertVariant`.
+- [ ] `src/styles/ds/name.css` in `@layer ds`: `.rw-name`, `data-*` variants, component tokens at the top, tokens
+      only.
+- [ ] States: hover, focus-visible, active, disabled, plus domain states; light and dark; desktop and phone; touch
+      size ≥ 44px.
+- [ ] Keyboard and screen reader behaviour checked; names on icon-only controls.
+- [ ] Exported from `ds/index.js`; shown in the catalogue.
+- [ ] Old helper delegates to it; screenshots unchanged.
+- [ ] `DESIGN_SYSTEM.md` §8 entry matches what was built.
+- [ ] Its row ticked in this plan.
+
+### View done
+
+- [ ] File renamed to `.jsx`; returns one `<Page>`; children in reading order.
+- [ ] No inline styles (except runtime geometry), no raw buttons, no page grid classes, no spacing classes.
+- [ ] Cards are named components; nesting ≤ 3 levels; no logic in markup.
+- [ ] Every text still in `$t()`; `dist/i18n-texts.json` unchanged except texts that were deliberately reworded.
+- [ ] Page-only CSS (if any) in `src/styles/pages/<page>.css`, tokens only; the old rules for this page deleted.
+- [ ] Screenshots in light/dark, desktop/phone; the page's browser suites pass.
+- [ ] Line count before → after written under Notes.
+
+---
+
+## Test selectors
+
+Browser suites and scripts use 119 distinct CSS selectors. The most used are `.cal-d` (53), `.row` (36), `.cal-e`
+(27), `.card` (22), `.mpop` (20), `.kpi` (17), `#main` (13), `.cal-panel` (12), `.toast` (11). Renaming classes to
+`rw-*` would break them.
+
+Proposed approach (to confirm in Phase 0):
+
+1. During the migration, a component also carries the old class where a test uses it (`class="rw-card card"`), noted
+   in a comment in the component, so suites keep passing without edits.
+2. When a suite's area has been migrated, its selectors move to what a person perceives: roles and accessible names,
+   labels and text. Where that isn't possible (calendar days), a stable `data-test` attribute.
+3. Phase 9 removes the old classes once no test uses them.
+
+---
+
+## Risks
 
 | Risk | Mitigation |
 |---|---|
-| Visual regressions from rounding odd values | Rounding is its own commit, checked with screenshots, reverted per value if it hurts. |
-| Big-bang churn | Aliases and wrapper helpers let old and new code run side by side; one view at a time. |
-| Calendar (1,400 lines of JS, 880 of CSS) is the riskiest piece | Migrated last within phase 5, behind its existing suites (`calendar.ui.cjs`, `calendar.touch.ui.cjs`). |
-| `@layer` changes specificity results | Introduced in phase 1 with zero-diff exit criterion. |
-| Contrast drift | Rule 6 plus the existing `a11y.ui.cjs` suite; new semantic colours documented with their ratios as today. |
-| Accidental logic edits | Changes are limited to `src/ui/` and `src/styles/`; a reviewer checks the diff touches nothing else. |
+| Visual regressions | Screenshot matrix on every step; visible changes only in their own PRs (2c, 2d, phone dialogs). |
+| Browser tests break when classes are renamed | Old classes kept alongside until each suite moves ([Test selectors](#test-selectors)). |
+| `@layer` changes which rule wins | Introduced in 2a with a zero-difference exit. |
+| Contrast regressions with the new palette | Palette test (both themes) and `a11y.ui.cjs`. |
+| JSX tooling misses texts or storage checks | Text collector and storage test read `.jsx` (Phase 1a); compare `i18n-texts.json`. |
+| Performance (more function calls, container queries) | `npm run perf` and `perf:calendar` after Phases 3, 5, 7 and 8. |
+| On-demand bundles grow (simulation, QR) | Check the `lazySimulation` and `build/qr.js` output sizes after their screens move. |
+| The calendar is large and touch-sensitive | Last, behind its three suites and `perf:calendar`. |
+| The migration stalls halfway | Wrappers keep everything working; each wave can ship on its own. |
+| Logic touched by accident | Ground rule: UI, styles, build, tests and docs only; reviewers check the file list. |
 
 ---
 
-## 11. Decisions needed before phase 1
+## Decision log
 
-1. **Prefix**: `rw-` for component classes (recommended), or no prefix?
-2. **Roundings**: accept the 4 px scale (button padding 7×13 → 8×12, card padding 18 → 16, toast radius 10 → 12,
-   weights 450/500/750 folded)? Recommended yes, each checked by screenshot.
-3. **Phone editing**: keep centred dialogs on phones, make them full-height, or move edits into bottom sheets?
-   Recommended: full-height dialog first (least change), sheet later if wanted.
-4. **Source of truth**: CSS tokens as the source with a test against `DESIGN.md` (recommended, no build step), or a
-   `tokens.json` that generates both?
-5. **Density setting**: expose "compact / comfortable" to the person later, or keep density automatic?
-
----
-
-## 12. Why our own, and not an existing library
-
-We looked at ready-made systems first. Each one clashes with a constraint in `AGENTS.md`, or costs more than it saves:
-
-| Option | What it is | Why not |
+| Date | Decision | Specified in |
 |---|---|---|
-| Bootstrap | CSS framework + JS widgets | ~25 KB of CSS we would mostly override to match `DESIGN.md`; its look is the generic "admin panel" that `DESIGN.md` rejects; its JS needs Popper; nothing for our calendar, month equation or bottom sheet. |
-| Tailwind | Utility classes generated at build time | Allowed as a dev tool, but it puts styling into class strings in the views (the opposite of "change a component once"), and it would need rewriting all ~900 class uses for no visual gain. |
-| Shoelace / Web Awesome, Material Web, Fluent | Web-component libraries | Runtime JavaScript dependencies (breaks constraint 1), larger file, shadow DOM makes our tokens and the CSP harder, and they bring their own brand. |
-| Pico, Water.css | Classless CSS | Too small: styles plain HTML, has no components for a finance app. |
-| Open Props | A file of CSS variables only | Closest fit, but we only need the idea: we can write our own scale in the same style, with no extra file to vendor. |
+| 2026-12-11 | Build our own design system; no Bootstrap, Tailwind or component library (runtime dependency, offline single file, generic look). Borrow ideas only. | `DESIGN_SYSTEM.md` §1 |
+| 2026-12-11 | Palette from Radix Colors 3.0.0 (Slate, Indigo, Jade, Tomato, Amber; charts Blue, Teal, Orange, Violet, Plum at step 10), defined in one file, `design/palette.json`, and generated into `palette.css`. | §4.1 |
+| 2026-12-11 | 19 interface colours; `--muted` and `--faint` merged; calendar tints come from palette steps. | §4.2 |
+| 2026-12-11 | Spacing in `rem`, numbered like Bootstrap: `--space-0` … `--space-9` (0, 4, 8, 12, 16, 24, 32, 48, 64, 80 px) plus `--space-half` (2px). | §4.3 |
+| 2026-12-11 | Sizes, radius and type in `rem`; hairlines, focus ring and shadows in `px`; breakpoints in `em`. | §4 |
+| 2026-12-11 | No utility or spacing classes (`mt-3`, `gap-5`); spacing comes from components, layout `gap` and `Page` rhythm. `gap-*`, `mt-*`, `mb-*` may be added later if needed. | §7.4 |
+| 2026-12-11 | Thin `Page` plus the layout primitives `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer` (a Polaris-style frame, Every Layout-style primitives); no slots, no templates. | §7 |
+| 2026-12-11 | Views and components in JSX, compiled by esbuild to our `h()`; no React, no runtime cost. | §2.7 |
+| 2026-12-11 | Component classes prefixed `rw-`; variants as `data-*`; states as ARIA attributes. | §3 |
+| 2026-12-11 | Readability rules: named cards, at most 3 nesting levels, defaults, a fixed file order, no logic in markup. | §7.5 |
+| 2026-12-11 | Branch names `feature/`, `fix/`, `docs/`, `chore/`; no co-author lines in commits. | This plan, §2 |
 
-**Most of the work is the same either way.** The cost is moving 5,000 lines of CSS and ~900 class uses onto one
-system. With a library we would do that *and* restyle the library to look like Runway.
+---
 
-**What we borrow instead:** Bootstrap's idea of a full component list with a documentation page (our `#/ds`
-catalogue), Tailwind's 4 px spacing scale, Open Props' token naming, and the browser's own `<dialog>` and `popover`
-features where they can replace custom code.
+## Open questions
+
+- [ ] Test selector approach: confirm the three steps in [Test selectors](#test-selectors).
+- [ ] Phone editing: full-height dialog (the spec's default) or bottom sheet?
+- [ ] Light canvas: Radix Slate 2 (`#f9f9fb`) is lighter than today's `#f5f6f8`. Keep it, or override `gray-2`?
+- [ ] A density setting for the person (compact / comfortable), or automatic only?
+- [ ] JSX nesting check: a custom ESLint rule in `build/`, or a check in the guard-rail test?
+
+---
+
+## Notes
+
+Dated notes as the work goes: measurements, surprises, anything that looked wrong and how it was settled.
+
+- **2026-12-11**: audit for this plan.
+  - `npm run build` passes (`index.html` 572 KB, `runway-money-planner.html` 809 KB). `npm run lint` passes.
+    `npm test`: 526 of 527 pass; the activity test above fails on master (Node 22.23).
+  - `scripts/screenshots.mjs` and `a11y.ui.cjs` already drive the sample plan with a fixed clock, so the visual suite
+    can reuse that setup.
+  - Unit tests don't import views, so moving views to `.jsx` doesn't affect them. Two places scan only `.js` files
+    and must learn `.jsx`: `collectTexts` in `vite.config.js`, and the storage test in
+    `tests/unit/migrations.test.js`.
+  - `npm run perf` reads the private `tests/fixtures/real.json`; without it, use the heavy sample from
+    `scripts/heavy-data.mjs`.
