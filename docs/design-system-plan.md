@@ -40,7 +40,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 - [Phase 8: Domain components](#phase-8-domain-components)
 - [Phase 9: Clean-up and strict mode](#phase-9-clean-up-and-strict-mode)
 - [Templates: done checklists](#templates-done-checklists)
-- [Test selectors](#test-selectors)
+- [Testing the migration](#testing-the-migration)
 - [Risks](#risks)
 - [Decision log](#decision-log)
 - [Open questions](#open-questions)
@@ -52,7 +52,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 
 | Phase | What | Visible change? | Status | Branch / PR |
 |---|---|---|---|---|
-| 0 | Safety net: failing test, screenshots, guard-rail test (report mode), perf baseline | No | 🔵 (all but the test selector decision) | `feature/design-system` |
+| 0 | Safety net: failing test, screenshots, guard-rail test, perf baseline, test approach | No | ✅ | `feature/design-system` |
 | 1 | Tooling: JSX build, palette generator | No | ⬜ | |
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ⬜ | |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
@@ -160,7 +160,8 @@ Goal: be able to prove that a change looks the same, before changing anything.
 - [x] **Perf baseline**: `node scripts/perf.cjs heavy 4 <heavy.json> dist-test/index.html` with
       `node scripts/heavy-data.mjs > heavy.json` (the private `real.json` is not needed), and `perf-calendar.cjs heavy 4`.
       Numbers under Notes. Compare later runs on the same machine only.
-- [ ] **Agree the test selector approach** ([Test selectors](#test-selectors)).
+- [x] **Agree the test approach**: tests are updated together with the code they cover, and every component gets its own design system tests ([Testing the migration](#testing-the-migration)).
+- [x] **Dead CSS removed**: `.nowgrid` and `.nav .sep` were styled but never written by any code. The guard rails' "unused CSS classes" and "undefined tokens" rules are **strict** from now on (both at 0).
 
 Exit: screenshots and the guard-rail report each run with one command; all tests green.
 
@@ -282,6 +283,7 @@ Exit: no literal values outside `tokens/`; palette generated; screenshots review
 - [ ] `Page` (heading, width, padding, rhythm, safe areas, `content-visibility`).
 - [ ] `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, using container queries.
 - [ ] `page()`, `tabbedPage()` and `designPage()` in `components/layout.js` delegate to `Page`.
+- [ ] `tests/regression/ds.ui.cjs` and `npm run test:ds` set up with the first components; added to `npm run test:ui`.
 - [ ] Catalogue page `#/ds`, development builds only (dropped from the normal build like `src/debug.js`): tokens
       (swatches, scales), every component in every state, theme and density switches.
 
@@ -444,7 +446,7 @@ Custom modals, one by one:
       `tabbedPage`, `designPage`, `moreMenu`, `ctxMenu` …) once nothing calls them.
 - [ ] Delete old classes and files; `features.css` gone; `src/styles/` matches `DESIGN_SYSTEM.md` §2.2.
 - [ ] Guard-rail test fully **strict**, including "no hand-built UI in pages" and the nesting rule.
-- [ ] Test selectors moved off old classes ([Test selectors](#test-selectors)).
+- [ ] Every guard rail strict, including "no old class in tests" and "every component is tested and used".
 - [ ] `DESIGN.md`: token names, and front matter from the palette. `AGENTS.md`: the "Where is…?" table and the recipes
       ("Add a new page", "Add a new editing window", "Add a table" …) rewritten for components and JSX. `src/types.js`
       for any new prop types.
@@ -466,7 +468,9 @@ Copy into the PR description for each component.
       size ≥ 44px.
 - [ ] Keyboard and screen reader behaviour checked; names on icon-only controls.
 - [ ] Exported from `ds/index.js`; shown in the catalogue.
-- [ ] Old helper delegates to it; screenshots unchanged.
+- [ ] Its block in `tests/regression/ds.ui.cjs` (variants, tokens, touch size, accessibility, keyboard, no errors).
+- [ ] Tests that used its old classes rewritten in the same branch (roles, labels, text, or a deliberate `data-test`).
+- [ ] Old helper delegates to it; old CSS for it deleted; screenshots unchanged; `npm test` guard rails green.
 - [ ] `DESIGN_SYSTEM.md` §8 entry matches what was built.
 - [ ] Its row ticked in this plan.
 
@@ -477,24 +481,80 @@ Copy into the PR description for each component.
 - [ ] Cards are named components; nesting ≤ 3 levels; no logic in markup.
 - [ ] Every text still in `$t()`; `dist/i18n-texts.json` unchanged except texts that were deliberately reworded.
 - [ ] Page-only CSS (if any) in `src/styles/pages/<page>.css`, tokens only; the old rules for this page deleted.
-- [ ] Screenshots in light/dark, desktop/phone; the page's browser suites pass.
+- [ ] The page's browser suites updated to the new markup in the same branch and passing; no selector of a removed
+      class left.
+- [ ] Screenshots in light/dark, desktop/phone.
 - [ ] Line count before → after written under Notes.
 
 ---
 
-## Test selectors
+## Testing the migration
 
-Browser suites and scripts use 119 distinct CSS selectors. The most used are `.cal-d` (53), `.row` (36), `.cal-e`
-(27), `.card` (22), `.mpop` (20), `.kpi` (17), `#main` (13), `.cal-panel` (12), `.toast` (11). Renaming classes to
-`rw-*` would break them.
+Decided 2026-12-11: **no leftover classes for old tests.** A step that changes a component or a page updates the tests
+that cover it in the same branch, and every design system component gets tests of its own. Tests run against the real
+code (the built app and the real components), never against copies or mocks of them, and the guard rails keep dead
+code out.
 
-Proposed approach (to confirm in Phase 0):
+### 1. Existing suites move with the code
 
-1. During the migration, a component also carries the old class where a test uses it (`class="rw-card card"`), noted
-   in a comment in the component, so suites keep passing without edits.
-2. When a suite's area has been migrated, its selectors move to what a person perceives: roles and accessible names,
-   labels and text. Where that isn't possible (calendar days), a stable `data-test` attribute.
-3. Phase 9 removes the old classes once no test uses them.
+Browser suites and scripts use 119 distinct CSS selectors today. The most used are `.cal-d` (53), `.row` (36),
+`.cal-e` (27), `.card` (22), `.mpop` (20), `.kpi` (17), `#main` (13), `.cal-panel` (12), `.toast` (11).
+
+- When a component or page changes, every selector of its old classes in `tests/regression/` and `scripts/` is
+  rewritten in the same branch. Find them with `grep -rn "\.card\b" tests/regression scripts`.
+- New selectors target what a person perceives: roles and accessible names (`getByRole('button', { name: 'Save' })`),
+  labels and text. Only where that is impossible (a calendar day, a chart point) a stable `data-test` attribute,
+  which the component sets on purpose.
+- A test is never weakened to pass: an assertion that no longer fits is replaced by one that checks the same
+  behaviour.
+- Per suite, the classes it still uses are tracked here, so it is clear what moves next:
+
+| Suite | Old classes used (most frequent) | Moved |
+|---|---|---|
+| `calendar.ui.cjs`, `calendar.touch.ui.cjs`, `agenda.ui.cjs` | `.cal-d`, `.cal-e`, `.cal-panel`, `.cal-span`, `.cal-agenda`, `.sheet*`, `.dpop-g` | ⬜ |
+| `a11y.ui.cjs` | `.row`, `.row-go`, `.check`, `.strip`, `.navi`, `.skip` | ⬜ |
+| `ui.test.cjs`, `smoke.cjs` | `.card`, `.row`, `.kpi`, `.chip`, `.fld`, `.toast`, `.mpop` | ⬜ |
+| `overview.ui.cjs` | `.card`, `.kpi`, `.dg-wait` | ⬜ |
+| `simulation.ui.cjs` | `.sim-row`, `.card` | ⬜ |
+| `lock.ui.cjs` | `.lock-msg` | ⬜ |
+| `qr.ui.cjs` | `.qr-code-input` | ⬜ |
+| `drive.ui.cjs`, `filesync.ui.cjs`, `storage.ui.cjs`, `pwa.ui.cjs` | `.side-foot`, `.note`, `.form-err`, `.switch` | ⬜ |
+| `scripts/perf*.cjs`, `scripts/screenshots.mjs` | `#main`, `.card`, `.row` | ⬜ |
+
+### 2. Design system tests (new)
+
+`tests/regression/ds.ui.cjs` (`npm run test:ds`) drives the **real components** in the test build, where `src/debug.js`
+exposes the `ds` modules, on the catalogue page `#/ds` and on the pages that use them. For every component:
+
+| Check | How |
+|---|---|
+| Renders every variant and size it declares | `data-variant`, `data-size` match the props; an unknown variant throws in the test build |
+| Uses the tokens, not literals | computed style equals the resolved token (e.g. a primary `Button`'s background equals `--color-accent`), in light and dark |
+| Change once, applied everywhere | set a component token on `:root` in the page (e.g. `--btn-radius`) and every instance on several pages follows |
+| Touch size | under a touch context, every interactive part is at least 44×44 px |
+| Accessible | name on icon-only controls, roles and ARIA states (`aria-pressed`, `aria-current`, `aria-invalid`), focus ring visible on `:focus-visible` |
+| Keyboard | the keys the component documents (arrows in `Segmented` and `Menu`, Escape in `Dialog`, Tab trapped in `Dialog` …) |
+| Disabled by colour | disabled text uses `--color-text-disabled`, opacity stays 1 |
+| Layout primitives | `Split` stacks below its width, `Grid` reflows, `Stack`/`Inline` gaps equal `--space-*` |
+| No errors | no console error or page error while rendering and using it |
+| Safety | text props render as text (a `<b>` in a label stays visible text, never markup) |
+
+Pure helpers that need no browser (variant checks, class building, `h()` with components and `Fragment`) get unit
+tests in `tests/unit/`.
+
+### 3. Coverage and dead code
+
+The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
+
+- [x] **Unused CSS classes** (strict): a class in the CSS that no code writes fails `npm test`.
+- [x] **Undefined tokens** (strict): a `var(--x)` with no definition fails `npm test`.
+- [ ] **Every component is tested**: each export of `src/ui/ds/index.js` has a block in `ds.ui.cjs` (checked by name).
+- [ ] **Every component is used**: each export of `src/ui/ds/` is used outside `ds/` and the catalogue, or listed as
+      waiting for its first page in this plan (no component built "just in case").
+- [ ] **No orphaned wrappers**: once nothing calls an old helper (`btn`, `card` …), the guard rails fail until it is
+      deleted.
+- [ ] **No old class in tests**: a selector in `tests/regression/` or `scripts/` naming a class that the CSS no longer
+      defines fails `npm test`.
 
 ---
 
@@ -503,7 +563,7 @@ Proposed approach (to confirm in Phase 0):
 | Risk | Mitigation |
 |---|---|
 | Visual regressions | Screenshot matrix on every step; visible changes only in their own PRs (2c, 2d, phone dialogs). |
-| Browser tests break when classes are renamed | Old classes kept alongside until each suite moves ([Test selectors](#test-selectors)). |
+| Browser tests break when classes are renamed | Tests are rewritten in the same branch as the code; a guard rail flags selectors of classes that no longer exist ([Testing the migration](#testing-the-migration)). |
 | `@layer` changes which rule wins | Introduced in 2a with a zero-difference exit. |
 | Contrast regressions with the new palette | Palette test (both themes) and `a11y.ui.cjs`. |
 | JSX tooling misses texts or storage checks | Text collector and storage test read `.jsx` (Phase 1a); compare `i18n-texts.json`. |
@@ -533,12 +593,15 @@ Proposed approach (to confirm in Phase 0):
 | 2026-12-11 | Work happens on `feature/design-system`. | This plan, §0 |
 | 2026-12-11 | Visual baselines are not committed: screenshots depend on each machine's fonts, and 170 PNGs are about 18 MB. Each machine takes its baseline from the starting commit with `--update`. | `docs/testing.md` |
 | 2026-12-11 | Visual comparison is strict (any pixel off by more than 8/255), because identical code gives identical pixels. | `tests/regression/visual.ui.cjs` |
+| 2026-12-11 | Tests are updated together with the code they cover (no old classes kept for tests). New tests target roles, labels and text, or a deliberate `data-test`. | [Testing the migration](#testing-the-migration) |
+| 2026-12-11 | Every design system component gets its own tests (`tests/regression/ds.ui.cjs`) against the real code: variants, token use, change-once-applies-everywhere, touch size, accessibility, keyboard, no errors. | [Testing the migration](#testing-the-migration) |
+| 2026-12-11 | No dead code: unused CSS classes and undefined tokens fail `npm test` from now on; unused components, orphaned wrappers and old classes in tests will too. | `tests/unit/designTokens.test.js` |
 
 ---
 
 ## Open questions
 
-- [ ] Test selector approach: confirm the three steps in [Test selectors](#test-selectors).
+- [x] Test approach: decided, tests move with the code and components get their own tests.
 - [ ] Phone editing: full-height dialog (the spec's default) or bottom sheet?
 - [ ] Light canvas: Radix Slate 2 (`#f9f9fb`) is lighter than today's `#f5f6f8`. Keep it, or override `gray-2`?
 - [ ] A density setting for the person (compact / comfortable), or automatic only?
@@ -575,3 +638,7 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
   - Running the browser scripts here needs `CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`;
     `perf.cjs` does not read `CHROMIUM` (it calls `chromium.launch()` bare), so it was run with a preload that sets the
     browser path. Worth making `perf.cjs` read `CHROMIUM` like the other scripts.
+  - Dead CSS: the new "unused CSS classes" rule found `.nowgrid` (`features.css`) and `.nav .sep` (`layout.css`),
+    styled but written by no code. Deleted; screenshots 170/170 unchanged. `AGENTS.md` used `.nowgrid` as an example
+    of a specific class name; now `.lbar-search`.
+  - Phase 0 done.

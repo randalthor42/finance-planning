@@ -194,20 +194,6 @@
   padding-bottom: 6px;
   padding-left: 14px;
 }
-.nowgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  align-items: stretch;
-  margin: 10px 0 12px;
-}
-.nowgrid .tile .v {
-  font-size: var(--fs-headline-sm);
-}
-.nowgrid .tile .s {
-  font-size: var(--fs-caption);
-  color: var(--muted);
-}
 .prow {
   padding: 7px 0;
 }

@@ -68,11 +68,6 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
-.nav .sep {
-  height: 1px;
-  background: var(--line);
-  margin: 8px 6px;
-}
 .side-foot {
   display: flex;
   align-items: center;

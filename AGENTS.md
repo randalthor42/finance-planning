@@ -274,7 +274,7 @@ Add a method to `Actions` (`src/state/actions.js`) that calls `Store.commit(plan
   `rem` spacing `--space-0` … `--space-9`, `rw-` components with a thin `Page` and layout primitives, views in JSX
   compiled to `h()`. Until a part lands in the code, the current files above stay the reference; new work follows the
   design system where its pieces exist. When JSX lands, the `$t()` collector in `vite.config.js` must read `.jsx` too.
-- Class names are specific (`.tipbtn`, `.nowgrid`). Generic names such as `.info`, `.now` or `.empty` have caused collisions before.
+- Class names are specific (`.tipbtn`, `.lbar-search`). Generic names such as `.info`, `.now` or `.empty` have caused collisions before.
 
 ## Naming conventions you will meet
 

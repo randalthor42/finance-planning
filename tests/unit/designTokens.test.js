@@ -1,7 +1,7 @@
 /**
  * @file Guard rails of the design system (DESIGN_SYSTEM.md §14, docs/design-system-plan.md). Counts what is not yet
  * tokenised or componentised: literal colours and scale values in the CSS, media query widths, undefined tokens, inline
- * styles and hand-built buttons in views and dialogs. Each rule starts in report mode (prints its count, never fails)
+ * styles and hand-built buttons in views and dialogs, and CSS classes that no code writes (dead styles). Each rule starts in report mode (prints its count, never fails)
  * and is switched to strict, by adding its name to STRICT, in the migration phase that clears it. Run with: npm test
  */
 import test from 'node:test';
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** Rules that fail the test when their count is above zero. Grows phase by phase (see the plan). */
-const STRICT = new Set([]);
+const STRICT = new Set(['undefined tokens', 'unused CSS classes']);
 
 const SRC = path.resolve(import.meta.dirname, '../../src');
 const STYLES = path.join(SRC, 'styles');
@@ -122,7 +122,30 @@ function rules() {
       out['raw buttons in pages'].push(`${name}: ${match[0]}`);
     }
   }
+  out['unused CSS classes'] = unusedClasses();
   return out;
+}
+
+/**
+ * Class names in the CSS that no code writes: dead styles. A class built from a prefix and a value
+ * (`'cal-c-' + tone`) counts as used when the code writes the prefix followed by the end of a string.
+ */
+function unusedClasses() {
+  const selectors = cssFiles
+    .map(file => withoutComments(fs.readFileSync(file, 'utf8')).replace(/\{[^{}]*\}/g, '{}'))
+    .join('\n');
+  const classes = new Set([...selectors.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map(match => match[1]));
+  const code = [...walk(SRC, name => /\.(jsx?|html)$/.test(name)), path.join(SRC, '..', 'index.html')]
+    .map(file => fs.readFileSync(file, 'utf8'))
+    .join('\n');
+  const escape = text => text.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+  const written = name => new RegExp(`(^|['"\`\\s.])${escape(name)}(['"\`\\s.:]|$)`, 'm').test(code);
+  const prefixWritten = name =>
+    [...name.matchAll(/-/g)].some(dash => {
+      const prefix = name.slice(0, dash.index + 1);
+      return new RegExp(`(^|['"\`\\s])${escape(prefix)}(['"\`]|\\$\\{)`, 'm').test(code);
+    });
+  return [...classes].filter(name => !written(name) && !prefixWritten(name)).map(name => '.' + name);
 }
 
 test('design system guard rails (report mode until a rule is strict)', () => {
