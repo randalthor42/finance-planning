@@ -1,6 +1,6 @@
 # Design system plan
 
-Status: **proposal, step 1 of the componentisation**. Nothing in this document is built yet.
+Status: **proposal, step 1 of the componentisation**. Nothing in this document is built yet. The system itself (tokens, components, usage) is specified in `DESIGN_SYSTEM.md`; this file is how the code gets there.
 
 Goal: every visual decision in Runway (colour, space, size, radius, type, shadow, layer, motion, breakpoint) is a
 token, and every piece of UI on screen is one of *our* components, built from those tokens. Changing a token or a
@@ -166,7 +166,7 @@ phones, decided with screenshots).
 
 ```
 --size-icon-sm: 14px  --size-icon: 18px  --size-icon-lg: 24px
---size-control-sm: 28px  --size-control: 34px  --size-control-lg: 40px
+--size-control-sm: 30px  --size-control: 36px  --size-control-lg: 44px
 --size-hit: 44px                      (minimum touch target, used under pointer: coarse)
 --size-sidebar: 236px  --size-topbar: 57px  --size-minibar: 46px
 --size-dialog: 540px  --size-dialog-wide: 720px
