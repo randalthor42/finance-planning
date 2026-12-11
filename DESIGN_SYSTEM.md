@@ -97,9 +97,9 @@ build/
   palette.js               writes src/styles/tokens/palette.css from design/palette.json
 
 src/ui/
-  ds/                      one factory per component: Page.js, Button.js, Card.js … and index.js
+  ds/                      one component per file: Page.jsx, Stack.jsx, Button.jsx, Card.jsx … and index.js
   components/              domain components (monthEquation, calendar, charts, designGrid …)
-  views/, modals/          pages and editing windows: compose ds/ and components/
+  views/, modals/          pages and editing windows (.jsx): compose ds/ and components/
 ```
 
 ### 2.3 Cascade layers
@@ -117,12 +117,73 @@ src/ui/
 
 | Part | Where | Contains |
 |---|---|---|
-| Factory | `src/ui/ds/Button.js` | Builds the element with `h()`, sets ARIA, wires events, validates variants. |
-| Styles | `src/styles/ds/button.css` | Reads component tokens, defines variants through `[data-*]` selectors, states. |
+| Component | `src/ui/ds/Button.jsx` | Builds the element, sets ARIA, wires events, validates variants. |
+| Styles | `src/styles/ds/button.css` | Reads tokens, defines variants through `[data-*]` selectors, states. |
 
-The factory decides **structure and behaviour**; the CSS decides **look**. Neither knows about money.
+The component decides **structure and behaviour**; the CSS decides **look**. Neither knows about money.
 
-### 2.5 How a value flows
+### 2.5 How a component uses tokens
+
+Only through its CSS. The JavaScript never holds a colour or a size: it writes which variant or step it wants as an
+attribute, and the component's CSS turns that into tokens.
+
+```jsx
+// src/ui/ds/Button.jsx: structure and behaviour
+export function Button({ label, onClick, variant = 'default', size = 'md', icon }) {
+  assertVariant('Button', variant, VARIANTS);
+  return (
+    <button type="button" class="rw-btn" data-variant={variant} data-size={size} onclick={onClick}>
+      {icon ? <Icon name={icon} /> : null}
+      {label}
+    </button>
+  );
+}
+```
+
+```css
+/* src/styles/ds/button.css: the look, from tokens */
+@layer ds {
+  .rw-btn {
+    --btn-h: var(--size-control);
+    --btn-pad-x: var(--space-3);
+    --btn-bg: var(--color-surface);
+    --btn-fg: var(--color-text);
+    height: var(--btn-h);
+    padding: 0 var(--btn-pad-x);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border: var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+  .rw-btn[data-variant='primary'] {
+    --btn-bg: var(--color-accent);
+    --btn-fg: var(--accent-contrast);
+  }
+  .rw-btn[data-size='sm'] {
+    --btn-h: var(--size-control-sm);
+    --btn-pad-x: var(--space-2);
+  }
+}
+```
+
+Layout primitives work the same way: `<Stack gap={2}>` renders `<div class="rw-stack" data-gap="2">`, and
+`stack.css` maps each `data-gap` to `--space-2`.
+
+The two exceptions are values that only exist at run time: geometry computed by code (a card being dragged, a
+progress bar's width) is set with `element.style`, and charts read their colours once per render with
+`getComputedStyle`, so they still follow the palette.
+
+How small the common jobs are:
+
+| Job | Work |
+|---|---|
+| Put a button on a page | One line: `<Button label={$t('Add trip')} icon="plus" variant="primary" onClick={addTrip} />`. Phone size, focus, dark mode and disabled come with it. |
+| Add a variant everywhere (say `success`) | One word in the component's `VARIANTS`, one CSS rule setting its tokens, one line in this file. |
+| Change every button | One component token: `.rw-btn { --btn-radius: var(--radius-lg); }`. |
+| Change a colour everywhere | One word in `design/palette.json`. |
+
+### 2.6 How a value flows
+
 
 ```
 palette.json "accent": "indigo" ─► --accent-9 (palette) ─► --color-accent (semantic) ─► --btn-primary-bg (component) ─► .rw-btn[data-variant=primary]
@@ -130,6 +191,34 @@ palette.json "accent": "indigo" ─► --accent-9 (palette) ─► --color-accen
 
 Change `"accent"` in `palette.json` → every accent shade changes, light and dark. Change `--color-accent` → everything
 that means "action / you are here" uses another step. Change `--btn-primary-bg` → only primary buttons change.
+
+### 2.7 Writing UI: JSX
+
+Views, modals and components are written in **JSX**, in `.jsx` files. JSX is only a way of writing: esbuild (already
+part of Vite) turns every tag into a call to our own `h()` when the app is built, so the shipped file contains the
+same plain DOM calls as hand-written code. There is no React, no virtual DOM, no new dependency and no runtime cost.
+
+```jsx
+<Card title={trip.name}><Amount value={trip.cost} /></Card>
+```
+
+is built into:
+
+```js
+h(Card, { title: trip.name }, h(Amount, { value: trip.cost }));
+```
+
+| Rule | Detail |
+|---|---|
+| Factory | `h` from `src/ui/dom.js`. A tag name creates an element; a function is called as a component with `{ ...props, children }`. |
+| Components | PascalCase functions taking one props object (with `children`), returning an element. |
+| Text | Children that are strings become text nodes (the same as `textContent`). Never `innerHTML`; `$t()` as always. |
+| Attributes | DOM names, as `h()` takes them today: `class`, `onclick`, `aria-label`, `data-*`. |
+| Where | `.jsx` for UI (`src/ui/`); everything else (`core`, `models`, `logic`, `services`, `state`) stays `.js`. Views move to `.jsx` one at a time. |
+| Tooling | `vite.config.js`: `esbuild: { jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment' }`; ESLint parses JSX; the `$t()` collector in `vite.config.js` also reads `.jsx` files (otherwise texts would be missed by translators). |
+
+The API tables in section 8 list each component's props; in a view they are written as JSX attributes
+(`Button({ label, variant })` in a table means `<Button label={…} variant={…} />`).
 
 ---
 
@@ -144,7 +233,7 @@ that means "action / you are here" uses another step. Change `--btn-primary-bg` 
 | Component class | `.rw-{component}` | `.rw-btn`, `.rw-card`, `.rw-dialog` |
 | Part of a component | `.rw-{component}__{part}` | `.rw-card__head`, `.rw-row__amount` |
 | Variant / state | `data-{name}="{value}"`, ARIA | `data-variant="primary"`, `data-size="sm"`, `aria-pressed`, `aria-current` |
-| JS factory | PascalCase | `Button()`, `Card()`, `MoneyRow()` |
+| Component | PascalCase, in a `.jsx` file | `<Button />`, `<Card />`, `<Row />` |
 
 Rules:
 
@@ -292,21 +381,22 @@ and the calendar; quieter means a quieter colour, never opacity.
 
 ### 4.3 Space
 
-One scale, in `rem`. The name is the number of 4px steps (`--space-3` = 3 × 4px = 12px).
+One scale, in `rem`, numbered in order of size as in Bootstrap (`--space-0` … `--space-9`). The values are ours:
+Bootstrap has no 12px step, which Runway uses a lot. `--space-half` is for hairline gaps only.
 
 | Token | rem | px | Typical use |
 |---|---|---|---|
 | `--space-0` | 0 | 0 | |
-| `--space-0-5` | 0.125rem | 2 | Segmented track, tiny optical gaps |
+| `--space-half` | 0.125rem | 2 | Segmented track, tiny optical gaps |
 | `--space-1` | 0.25rem | 4 | Label to control, chip contents |
 | `--space-2` | 0.5rem | 8 | Icon to label, between buttons, row padding |
 | `--space-3` | 0.75rem | 12 | Default gap inside a card, between fields |
 | `--space-4` | 1rem | 16 | Card padding, between cards |
-| `--space-6` | 1.5rem | 24 | Page padding, between page sections |
-| `--space-8` | 2rem | 32 | Page padding on wide screens, empty states |
-| `--space-12` | 3rem | 48 | Large empty states, welcome page |
-| `--space-16` | 4rem | 64 | Lock screen, welcome page |
-| `--space-20` | 5rem | 80 | Bottom room above the phone home bar for floating buttons |
+| `--space-5` | 1.5rem | 24 | Page padding, between page sections |
+| `--space-6` | 2rem | 32 | Page padding on wide screens, empty states |
+| `--space-7` | 3rem | 48 | Large empty states, welcome page |
+| `--space-8` | 4rem | 64 | Lock screen, welcome page |
+| `--space-9` | 5rem | 80 | Bottom room above the phone home bar for floating buttons |
 
 That replaces 26 different values (1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 18, 22, 26 px …). The two most used odd
 values move as follows: **6px → 4 or 8**, **10px → 8 or 12**, chosen per place with before/after screenshots.
@@ -315,8 +405,8 @@ values move as follows: **6px → 4 or 8**, **10px → 8 or 12**, chosen per pla
 
 | Token | Desktop | Phone ≤ 56.25em (900px) | Use |
 |---|---|---|---|
-| `--space-page-x` | `--space-8` (32) [28] | `--space-3` (12) | Main area, left and right. |
-| `--space-page-y` | `--space-6` (24) [26] | `--space-4` (16) | Main area, top and bottom. |
+| `--space-page-x` | `--space-6` (32) [28] | `--space-3` (12) | Main area, left and right. |
+| `--space-page-y` | `--space-5` (24) [26] | `--space-4` (16) | Main area, top and bottom. |
 | `--space-section` | `--space-4` (16) | `--space-3` (12) | Between cards and page sections. |
 | `--space-card` | `--space-4` (16) [18] | `--space-3` (12) | Inside cards, tiles, dialogs. |
 | `--space-row` | `--space-2` (8) [9] | `--space-3` (12) on touch | Vertical padding of list rows. |
@@ -523,65 +613,111 @@ component registers there; views never handle Back themselves.
 
 ## 7. Page and layout
 
-Layout belongs to the system, so views never write a grid, a margin or an inline style.
+Modelled on how established systems lay out pages: a **thin page frame** (as Shopify Polaris's `Page`) and a **few
+layout primitives that adapt to their own width** (as Every Layout's Stack, Cluster, Sidebar, Switcher and Grid). The
+same primitives are used at page level and inside cards; there is no separate page-layout language, no page
+templates, and no per-page grid.
 
 ### 7.1 Page
 
-Every view returns one `Page`. It owns the heading, the content width, the page padding, the gap between sections
-and the arrangement of the body, on desktop and on phone.
+`Page` is the frame of one screen and nothing more. Its children are the screen, in reading order.
 
-```js
-Page({
-  title: $t('Trips'),
-  subtitle: $t('What each trip costs and which months pay for it.'),
-  actions: Button({ label: $t('Add trip'), icon: 'plus', variant: 'primary', onClick: tripModal }),
-  tabs,                       // optional: Tabs({ level: 'page', … })
-  layout: 'lead',             // single · lead · columns · tiles · designable
-  before: Toolbar({ … }),     // optional: full width, between the heading and the body
-  main: [ …cards ],           // lead: the wide column
-  side: [ …cards ],           // lead: the narrow column
-});
+```jsx
+<Page title={$t('Overview')} subtitle={$t('Where your money stands.')} actions={<AddButton />} tabs={…}>
+  …children
+</Page>
 ```
 
-| `layout` | Desktop | Phone | Pages |
+| Prop | Does |
+|---|---|
+| `title`, `subtitle` | The heading (Headline role, muted subtitle). |
+| `actions` | Buttons at the top right; on phones they wrap under the title. |
+| `tabs` | Page-level `Tabs` under the title; on phones they come before the actions. |
+
+What `Page` owns, so no view repeats it: the content width (`--size-content`), page padding (`--space-page-x/y`),
+safe areas on phones, the gap between its children (`--space-section`), and skipping layout of content below the fold
+(`content-visibility: auto`). What it does **not** own: how children are arranged. That is the primitives' job.
+
+Every view returns exactly one `Page`.
+
+### 7.2 Layout primitives
+
+Six components arrange everything, on a page or inside a card. Gaps are spacing steps (`gap={3}` → `--space-3`).
+
+| Primitive | Arranges | Props | Phone / narrow |
 |---|---|---|---|
-| `single` | One column, full content width. | One column. | Month planner, Calendar, Forecast tables. |
-| `lead` | `main` (1.7fr) beside `side` (1fr); from `lg`, a fixed side width. | `side` moves under `main` (or above it with `sideFirst`). | Overview, Trips, Audit. |
-| `columns` | Two columns that each fill from the top (no holes next to a tall card). | One column. | Settings, Language, Goals, Loans. |
-| `tiles` | Auto-fit grid, `min` per tile (default 9.375rem / 150px). | Two per row. | KPI rows, account cards. |
-| `designable` | The 12-column Design-mode grid (`DesignGrid`), the person arranges cards. | One column in the saved order. | Overview and other arrangeable pages. |
+| `Stack` | Under each other. | `gap` (default 3), `align` | Same. |
+| `Inline` | Side by side, wrapping (buttons, chips, filters). | `gap` (default 2), `justify: start · center · end · between`, `align`, `wrap` | Wraps. |
+| `Split` | A wide part beside a narrow one. Exactly two children. | `side: 'end' · 'start'` (default end), `sideWidth` (default 20rem), `gap` | Stacks when it has less than about 40rem, wherever it is. `sideFirst` puts the narrow part on top when stacked. |
+| `Columns` | Two or three columns that each fill from the top, so a short card never leaves a hole next to a tall one. | `count` (default 2), `gap` | One column below about 40rem. |
+| `Grid` | Equal tiles that fit the width. | `min` (default 9.375rem / 150px), `gap` | Fewer per row, automatically. |
+| `Spacer` | Pushes what follows to the end of an `Inline`. | | |
 
-What `Page` does for you:
+The width-based behaviour uses container queries and intrinsic sizing (`flex-basis`, `minmax`), not screen
+breakpoints, so `Split` behaves the same as a page layout on a phone and inside a narrow card on a desktop.
 
-- **Heading**: `title` (Headline), `subtitle` (muted), `actions` on the right; `tabs` under the title. On a phone:
-  smaller title, tabs before actions, actions wrap.
-- **Width and padding**: `--size-content`, `--space-page-x/y`, safe areas on phones.
-- **Rhythm**: `--space-section` between the heading, `before`, and every card.
-- **Containers**: each region is a container, so cards inside reflow by their own width.
-- **Performance**: cards below the fold skip layout until scrolled to (`content-visibility: auto`).
-- **Design mode**: `layout: 'designable'` takes `key` and `cards` (GridCard objects) and adds the Design-mode switch
-  to the actions.
+Arrangeable pages use `DesignGrid` as the child of `Page` instead of a `Split` or `Columns`; it brings the
+Design-mode switch with it.
 
-### 7.2 Page templates
+### 7.3 A full page
 
-Most pages are one of four shapes. A template is a `Page` with its slots fixed, so similar pages look and behave the
-same.
+```jsx
+// src/ui/views/overview.jsx
+V.overview = () => (
+  <Page title={$t('Overview')} actions={<AddButton />}>
+    <KpiTiles />
+    <Split>
+      <Stack>
+        <CurrentMonthCard />
+        <NextToPayCard />
+        <CashChartCard />
+      </Stack>
+      <Stack>
+        <GoalsCard />
+        <InsightsCard />
+      </Stack>
+    </Split>
+  </Page>
+);
+```
 
-| Template | Slots | Example |
+Common shapes, built from the same pieces:
+
+| Shape | Children of `Page` | Pages |
 |---|---|---|
-| `ListPage` | heading, `Toolbar`, `List` or `DataTable`, totals card | Income and bills, Subscriptions, Transactions |
-| `DashboardPage` | heading, `tiles`, then `lead` cards | Overview, Forecast, Review |
-| `SettingsPage` | heading with page `Tabs`, `columns` of cards | Settings, Tools |
-| `FullPage` | heading, one full-bleed component | Calendar, My calendar, Simulation |
+| List | `<Toolbar />`, then a `<Card>` with the list or `DataTable` | Income and bills, Subscriptions, Transactions |
+| Dashboard | `<Grid>` of tiles, then a `<Split>` | Overview, Forecast, Review |
+| Settings | `<Columns>` of cards (tabs on `Page`) | Settings, Tools, Language |
+| Full | one component | Calendar, My calendar, Simulation |
+| Arrangeable | `<DesignGrid>` | Overview and other arrangeable pages |
 
-### 7.3 Inside a card
+Overlays are never children of `Page`: `Dialog`, `Sheet`, `Menu`, `Popover` and `Toast` open on top of it, from an
+event handler.
 
-| Primitive | Does | Replaces |
-|---|---|---|
-| `Stack({ gap: 1 · 2 · 3 · 4 })` | Vertical flow with one gap (`--space-*`). | `style: 'margin-top:8px'` and similar (74 places). |
-| `Cluster({ gap, justify: start · center · end · between, wrap })` | Horizontal group that wraps (buttons, chips, filters). | `.acts`. |
-| `Grid({ columns: 2 · 'auto', min })` | Small grids inside a card (fields, mini tiles). | `.rgrid`, `.lang-grid`, ad-hoc grids. |
-| `Spacer()` | Pushes the following items to the end of a `Cluster`. | `.sp`. |
+### 7.4 Spacing without spacing classes
+
+There are **no utility classes** such as `mt-3`, `p-2` or `gap-5`. Spacing comes from three places only:
+
+1. a component's own CSS (card padding, row height, button padding);
+2. the `gap` of a layout primitive (`<Stack gap={2}>`);
+3. `Page`'s rhythm between its children.
+
+Why: Runway builds its interface in JavaScript, where a component prop is as short as a class and is checked; a
+change in one place reaches every page; and a test can forbid spacing in page code, which keeps spacing from
+drifting. If the migration shows one-off cases that no primitive covers, `gap-*`, `mt-*` and `mb-*` can be added
+later, generated from the spacing tokens, in a few minutes. Starting without them is the reversible choice.
+
+### 7.5 Keeping pages readable
+
+1. **Name the pieces.** A view is a short list of named parts; each card is its own component (`<NextToPayCard />`)
+   defined in the same file or under `views/<page>/`.
+2. **At most three levels of nesting** in one component (for example `Page` › `Split` › `Stack`). Deeper becomes a
+   named component.
+3. **Defaults do the work.** Leave out props that use the default: `<Button label={…} onClick={…} />` is a normal
+   button, `<Stack>` has the standard gap.
+4. **Order of a view file**: imports, data (from `Store`), small components, the view last.
+5. **No logic in markup.** Sorting, filtering and money maths happen before the JSX (or in `logic/`); the markup only
+   arranges results. No nested ternaries.
 
 ---
 
@@ -589,7 +725,7 @@ same.
 
 Every component:
 
-- is a PascalCase factory in `src/ui/ds/`, takes **one options object**, returns an element built with `h()`;
+- is a PascalCase component in `src/ui/ds/*.jsx`, takes **one props object** (content as `children`), returns an element;
 - takes already-translated text (`$t()` at the call site) and sets it with `textContent`;
 - accepts `attrs` (extra ARIA or `data-*`) and, rarely, `class` (escape hatch, flagged by the lint test);
 - throws in development on an unknown variant (`assertVariant`, stripped from the production build).
@@ -704,7 +840,7 @@ One choice among 2–5 short options.
 
 - **API**: `Segmented({ options: [{ value, label, icon }], value, onChange, size = 'md', label })` → `role="radiogroup"`,
   arrow keys move.
-- **Look**: recessed track with `--space-0-5` padding [3px]; selected segment surface + whisper shadow.
+- **Look**: recessed track with `--space-half` padding [3px]; selected segment surface + whisper shadow.
 - **Phone**: wraps to two lines rather than scrolling. More than 5 options → `Select`.
 - **Today**: `segc(opts, current, fn)`, `seg` field, `.seg`.
 
@@ -749,7 +885,7 @@ Wraps any control with its label, hint and error.
 
 ### 8.16 Form and FormSection
 
-- **API**: `Form({ columns = 2, onSubmit }, ...fields)`; `FormSection({ title })` is the uppercase label with a hairline
+- **API**: `<Form columns={2} onSubmit>…fields</Form>`; `FormSection({ title })` is the uppercase label with a hairline
   above it that divides a long form.
 - `formModal({ title, fields, values, onSave, onDelete … })` stays the high-level helper: it now builds `Dialog` +
   `Form` + `Field`s from the same field descriptions (14 types: text, num, money, pass, area, date, time, month,
@@ -764,7 +900,7 @@ The container for one answer.
   `footer.rw-card__foot`.
 - **API**:
   ```js
-  Card({ title, subtitle, actions, footer, tone = 'default', padding = 'md', id }, ...body)
+  <Card title subtitle actions footer tone="default" padding="md" id>…children</Card>
   ```
 - **Variants**: `tone: 'off'` (switched off: recessed fill, muted text, greyed charts); `padding: 'none'` (tables and
   charts to the edge).
@@ -778,8 +914,7 @@ The container for one answer.
 
 Instrument readout at the top of a page.
 
-- **API**: `KpiTile({ label, value, tone, sub, onClick })`; tiles go in a `Page` region with `layout: 'tiles'` or a
-  `Grid({ columns: 'auto' })`.
+- **API**: `KpiTile({ label, value, tone, sub, onClick })`; tiles go in a `<Grid>`.
 - **Look**: card styling, `--space-card` padding, caption label, Figure value (coloured only with meaning), caption
   sub-line.
 - **Today**: `tile(l, v, cls, s)`, `.kpis`, `.kpi`.
@@ -802,7 +937,7 @@ One money line per row.
 
 ### 8.20 List and ListGroup
 
-- **API**: `List(...rows)`; `ListGroup({ title, count, rows })`: uppercase label header with a count that becomes a
+- **API**: `<List>…rows</List>`; `ListGroup({ title, count, rows })`: uppercase label header with a count that becomes a
   green "all paid" when every tickable line is ticked.
 
 ### 8.21 EmptyState
@@ -975,8 +1110,8 @@ Built only from tokens and the components above. They take computed results; the
   `ConfirmDialog` that names the thing.
 
 **Page composition**
-- Every view returns one `Page` with a `layout` (section 7). Use a template (`ListPage`, `DashboardPage`,
-  `SettingsPage`, `FullPage`) when the page has that shape.
+- Every view returns one `Page`; its children, arranged with `Stack`, `Inline`, `Split`, `Columns` and `Grid`, are the
+  screen in reading order (section 7).
 
 **Text**
 - Every string in `$t()`. Buttons are verbs. Sentences, not labels, for explanations. No uppercase except the Label
@@ -1011,38 +1146,46 @@ Built only from tokens and the components above. They take computed results; the
 ### 12.1 Import
 
 ```js
-import { Page, Button, Card, Stack, Row, Amount, Chip, EmptyState } from '../ds/index.js';
+import { Page, Split, Stack, Button, Card, Row, EmptyState } from '../ds/index.js';
 ```
 
 ### 12.2 A page
 
-```js
-// src/ui/views/goals.js
-V.goals = () => {
-  const goals = Store.plan.goals;
-  const add = Button({ label: $t('Add goal'), icon: 'plus', variant: 'primary', onClick: () => goalModal() });
-  const list = goals.length
-    ? Stack({ gap: 2 }, ...goals.map(goal => goalRow(goal)))
-    : EmptyState({
-        title: $t('No goals yet'),
-        text: $t('A goal sets money aside every month until you reach it.'),
-        action: { label: $t('Add goal'), icon: 'plus', onClick: () => goalModal() },
-      });
-  return Page({
-    title: $t('Goals'),
-    subtitle: $t('What you are saving for.'),
-    actions: add,
-    layout: 'lead',
-    main: [Card({ title: $t('Your goals') }, list)],
-    side: [Card({ title: $t('This month') }, summary())],
-  });
-};
+```jsx
+// src/ui/views/goals.jsx
+const AddGoalButton = () => (
+  <Button label={$t('Add goal')} icon="plus" variant="primary" onClick={() => goalModal()} />
+);
+
+const GoalsCard = ({ goals }) => (
+  <Card title={$t('Your goals')}>
+    {goals.length ? (
+      <Stack gap={2}>{goals.map(goal => <GoalRow goal={goal} />)}</Stack>
+    ) : (
+      <EmptyState
+        title={$t('No goals yet')}
+        text={$t('A goal sets money aside every month until you reach it.')}
+        action={{ label: $t('Add goal'), icon: 'plus', onClick: () => goalModal() }}
+      />
+    )}
+  </Card>
+);
+
+V.goals = () => (
+  <Page title={$t('Goals')} subtitle={$t('What you are saving for.')} actions={<AddGoalButton />}>
+    <Split>
+      <GoalsCard goals={Store.plan.goals} />
+      <MonthSummaryCard />
+    </Split>
+  </Page>
+);
 ```
 
 ### 12.3 Rules for views and modals
 
-- Do: compose components; read `Store.plan` / `Store.proj`; change data through `Actions`.
-- Don't: `h('button')`, `style: '…'`, `.style.x =` (except geometry computed at run time: drag positions, chart
+- Do: compose components in JSX; follow the readability rules (7.5); read `Store.plan` / `Store.proj`; change data
+  through `Actions`.
+- Don't: `<button>` or `<div>` for something a component does, spacing classes, `style=`, `.style.x =` (except geometry computed at run time: drag positions, chart
   sizes), class strings for look, literal colours or sizes, formatting money by hand.
 - Page-only styling goes in `src/styles/pages/<page>.css` in the `pages` layer, using tokens only, and is the last
   resort: if two pages need it, it's a component or a variant.
@@ -1056,8 +1199,8 @@ V.goals = () => {
 | Use a different step for a role (say lighter borders) | That line in `tokens/semantic.css`. |
 | Make the whole app denser / roomier | The five layout spacings in `tokens/semantic.css` / `density.css`. |
 | Round everything more | `--radius-*` in `tokens/scale.css`. |
-| Change how every page is laid out | `ui/ds/Page.js` and `styles/ds/page.css`. |
-| Change every card | `--card-*` tokens in `ds/card.css`; structure in `ui/ds/Card.js`. |
+| Change how every page is laid out | `ui/ds/Page.jsx` and `styles/ds/page.css`. |
+| Change every card | `--card-*` tokens in `ds/card.css`; structure in `ui/ds/Card.jsx`. |
 | Change every primary button | `--btn-primary-*` tokens in `ds/button.css`. |
 | Change phone-only spacing | `tokens/density.css`. |
 | Add a dark-only tweak | `overrides.dark` in `design/palette.json`. |
@@ -1086,7 +1229,7 @@ V.goals = () => {
 Checklist:
 
 - [ ] Used, or about to be used, in two or more places (otherwise it's page code).
-- [ ] `src/ui/ds/Name.js` with a `@file` comment, JSDoc for options, one options object, `h()` only.
+- [ ] `src/ui/ds/Name.jsx` with a `@file` comment, JSDoc for props, one props object (with `children`), JSX only.
 - [ ] `src/styles/ds/name.css` in `@layer ds`, `.rw-name` class, `data-*` variants, component tokens declared at the
       top of the file and set from semantic tokens.
 - [ ] States: hover, focus-visible, active, disabled, plus any domain state; light and dark; desktop and phone.
@@ -1113,7 +1256,9 @@ delete it. Never leave two components doing one job.
 | rem, not px | same | A `px` size or spacing outside hairlines, shadows and `tokens/`. |
 | Only named breakpoints | same | A `@media` width that isn't `sm`, `md`, `lg`, `xl` (in `em`). |
 | Tokens exist | same | `var(--x)` names a token that isn't defined. |
-| No hand-built UI in pages | same | `style:`, `h('button'` or a page's own grid in `src/ui/views/` or `src/ui/modals/`. |
+| No hand-built UI in pages | same | `style`, a raw `<button>`, a spacing class or a page's own grid in `src/ui/views/` or `src/ui/modals/`. |
+| Readable views | ESLint | Nesting deeper than three levels in one component; nested ternaries. |
+| Texts collected | `npm run build` | A `$t()` text in a `.jsx` file missing from the translator export. |
 | Spec and code agree | same | `DESIGN.md` front-matter colours differ from the generated palette. |
 | Looks unchanged | `tests/regression/visual.ui.cjs` | A screenshot differs (pages and dialogs × light/dark × desktop 1280×800 / phone 390×844). |
 | Accessible | `tests/regression/a11y.ui.cjs` | Contrast, names, focus or targets regress. |
@@ -1168,12 +1313,13 @@ The catalogue page `#/ds` exists only in `npm run dev` (removed from the build l
 | `bar(pct, cls)` / `prow(...)` | `ProgressBar({ value, tone })` / `ProgressRow({ … })` |
 | `segc(opts, cur, fn)` | `Segmented({ options, value, onChange })` |
 | `tile(l, v, cls, s)` | `KpiTile({ label, value, tone, sub })` |
-| `card(t, sub, right, ...b)` | `Card({ title, subtitle, actions }, ...body)` |
+| `card(t, sub, right, ...b)` | `<Card title subtitle actions>…</Card>` |
 | `row({ title, desc, right, onclick, … })` | `Row({ title, detail, amount, onOpen, … })` |
 | `empty(t, text, label, fn)` | `EmptyState({ title, text, action })` |
-| `page(t, sub, acts, ...b)` / `tabbedPage` / `designPage` | `Page({ title, subtitle, actions, tabs, layout, … })` |
-| `.cols`, `.cols.lead`, `.settings-cols`, `.audit-grid`, `.ov-side` | `Page({ layout: 'columns' })` / `Page({ layout: 'lead' })` |
-| `.rgrid`, `.lang-grid`, `.kpis` | `Grid({ columns: 'auto' })` / `Page({ layout: 'tiles' })` |
+| `page(t, sub, acts, ...b)` / `tabbedPage` / `designPage` | `<Page title subtitle actions tabs>…</Page>` (with `<DesignGrid>` for arrangeable pages) |
+| `.cols.lead`, `.audit-grid`, `.ov-side` | `<Split>` |
+| `.cols`, `.settings-cols` | `<Columns>` |
+| `.rgrid`, `.lang-grid`, `.kpis` | `<Grid>` |
 | `moreMenu(items)` / `ctxMenu` | `Menu({ trigger, items })` |
 | `popover(...)` | `Popover({ anchor, content })` |
 | `modal(...)` / `confirmModal(...)` | `Dialog({ … })` / `ConfirmDialog({ … })` |
@@ -1183,6 +1329,6 @@ The catalogue page `#/ds` exists only in `npm run dev` (removed from the build l
 | `dataTable(...)` | `DataTable({ … })` |
 | `moneyInp(...)` / `monthField(...)` | `MoneyInput({ … })` / `MonthPicker({ … })` |
 | `sortable` / `grip` | `SortableList({ … })` |
-| inline `style: 'margin-top:8px'` | `Stack({ gap: 2 })` |
-| `.acts` | `Cluster({ gap: 2 })` |
-| `.sp` | `Spacer()` |
+| inline `style: 'margin-top:8px'` | `<Stack gap={2}>` |
+| `.acts` | `<Inline>` |
+| `.sp` | `<Spacer />` |
