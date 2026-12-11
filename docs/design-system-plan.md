@@ -440,3 +440,24 @@ prove the density tokens.
 4. **Source of truth**: CSS tokens as the source with a test against `DESIGN.md` (recommended, no build step), or a
    `tokens.json` that generates both?
 5. **Density setting**: expose "compact / comfortable" to the person later, or keep density automatic?
+
+---
+
+## 12. Why our own, and not an existing library
+
+We looked at ready-made systems first. Each one clashes with a constraint in `AGENTS.md`, or costs more than it saves:
+
+| Option | What it is | Why not |
+|---|---|---|
+| Bootstrap | CSS framework + JS widgets | ~25 KB of CSS we would mostly override to match `DESIGN.md`; its look is the generic "admin panel" that `DESIGN.md` rejects; its JS needs Popper; nothing for our calendar, month equation or bottom sheet. |
+| Tailwind | Utility classes generated at build time | Allowed as a dev tool, but it puts styling into class strings in the views (the opposite of "change a component once"), and it would need rewriting all ~900 class uses for no visual gain. |
+| Shoelace / Web Awesome, Material Web, Fluent | Web-component libraries | Runtime JavaScript dependencies (breaks constraint 1), larger file, shadow DOM makes our tokens and the CSP harder, and they bring their own brand. |
+| Pico, Water.css | Classless CSS | Too small: styles plain HTML, has no components for a finance app. |
+| Open Props | A file of CSS variables only | Closest fit, but we only need the idea: we can write our own scale in the same style, with no extra file to vendor. |
+
+**Most of the work is the same either way.** The cost is moving 5,000 lines of CSS and ~900 class uses onto one
+system. With a library we would do that *and* restyle the library to look like Runway.
+
+**What we borrow instead:** Bootstrap's idea of a full component list with a documentation page (our `#/ds`
+catalogue), Tailwind's 4 px spacing scale, Open Props' token naming, and the browser's own `<dialog>` and `popover`
+features where they can replace custom code.
