@@ -277,7 +277,12 @@ export async function clearCopies() {
         keys.result.filter(key => String(key).startsWith('indexed:')).forEach(key => k.delete(key));
     });
   } catch (e) {}
-  for (const key of Object.keys(localStorage || {})) {
+  // reading localStorage itself throws where the browser blocks storage (and where there is none, as in Node)
+  let keys = [];
+  try {
+    keys = Object.keys(localStorage);
+  } catch (e) {}
+  for (const key of keys) {
     if (key.startsWith('runway.db.v1.backup')) {
       try {
         localStorage.removeItem(key);
