@@ -12,7 +12,7 @@ export default [
       ecmaVersion: 2022,
       sourceType: 'module',
       globals: { ...globals.browser, ...globals.node },
-      // UI files may be JSX, compiled to h() (vite.config.js)
+      /** UI files may be JSX, compiled to h() (vite.config.js) */
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     rules: {
@@ -28,8 +28,10 @@ export default [
     },
   },
   {
-    // in JSX files h and Fragment are used by every tag, which the compiler turns into h() calls (vite.config.js)
-    // readable views: at most three levels of nesting in one component (DESIGN_SYSTEM.md §7.5)
+    /**
+     * JSX files: h and Fragment are used by every tag, which the compiler turns into h() calls (vite.config.js), and
+     * views stay readable: at most three levels of nesting in one component (DESIGN_SYSTEM.md §7.5).
+     */
     files: ['src/**/*.jsx'],
     plugins: { runway },
     rules: {

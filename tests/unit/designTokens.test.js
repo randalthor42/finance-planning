@@ -19,23 +19,46 @@ const STYLES = path.join(SRC, 'styles');
 /** Files and folders that are allowed to hold raw values: the token files. */
 const TOKEN_FILES = [path.join(STYLES, 'tokens.css'), path.join(STYLES, 'tokens')];
 
-const walk = (dir, test) =>
-  fs
-    .readdirSync(dir, { withFileTypes: true })
-    .flatMap(entry =>
-      entry.isDirectory()
-        ? walk(path.join(dir, entry.name), test)
-        : test(entry.name)
-          ? [path.join(dir, entry.name)]
-          : [],
-    );
+/**
+ * Every file under a folder, at any depth, whose name passes a test.
+ * @param {string} dir
+ * @param {(name: string) => boolean} test
+ * @returns {string[]} Full paths.
+ */
+function walk(dir, test) {
+  const found = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      found.push(...walk(full, test));
+    } else if (test(entry.name)) {
+      found.push(full);
+    }
+  }
+  return found;
+}
+
+/**
+ * Whether a file may hold raw values (it is one of the token files).
+ * @param {string} file Full path.
+ * @returns {boolean}
+ */
 const isTokenFile = file => TOKEN_FILES.some(allowed => file === allowed || file.startsWith(allowed + path.sep));
+
+/**
+ * CSS without its comments, so a value named in a comment is not counted.
+ * @param {string} css
+ * @returns {string}
+ */
 const withoutComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const cssFiles = walk(STYLES, name => name.endsWith('.css'));
 const uiFiles = walk(path.join(SRC, 'ui'), name => /\.jsx?$/.test(name));
 const pageFiles = uiFiles.filter(file => /[\\/](views|modals)[\\/]/.test(file));
 
-/** Every declaration outside the token files: { file, prop, value }. */
+/**
+ * Every declaration outside the token files.
+ * @returns {{ file: string, prop: string, value: string }[]}
+ */
 function declarations() {
   const found = [];
   for (const file of cssFiles.filter(f => !isTokenFile(f))) {
@@ -47,13 +70,21 @@ function declarations() {
   return found;
 }
 
-/** A value with a literal number that is not zero (and not inside var() or a calc of tokens only). */
+/**
+ * Whether a value holds a literal number that is not zero (outside var()).
+ * @param {string} value A declaration's value.
+ * @param {string} units Allowed units, as a regular expression alternation (`'px|rem|em'`).
+ * @returns {boolean}
+ */
 const hasLiteralNumber = (value, units) => {
   const stripped = value.replace(/var\([^)]*\)/g, '');
   return new RegExp(`(^|[^\\w.-])(?!0(?:${units})?\\b)\\d*\\.?\\d+(${units})\\b`).test(stripped);
 };
 
-/** The rules: name → list of offences (strings). */
+/**
+ * Runs every guard rail.
+ * @returns {Record<string, string[]>} Rule name → its offences, one line each.
+ */
 function rules() {
   const decls = declarations();
   const pick = (props, units) =>
@@ -82,7 +113,7 @@ function rules() {
     .filter(d => d.prop === 'box-shadow' && !/^(none|var\([^)]*\))$/.test(d.value))
     .map(d => `${d.file}: box-shadow: ${d.value}`);
 
-  // media queries: only the four named breakpoints of DESIGN_SYSTEM.md §4.10, in em
+  /** media queries: only the four named breakpoints of DESIGN_SYSTEM.md §4.10, in em */
   const allowedWidths = new Set(['32.5em', '56.25em', '56.26em', '75em', '90em']);
   out['unnamed breakpoints'] = [];
   for (const file of cssFiles) {
@@ -94,7 +125,7 @@ function rules() {
     }
   }
 
-  // tokens used but defined nowhere (CSS or a style set from JavaScript)
+  /** tokens used but defined nowhere (CSS or a style set from JavaScript) */
   const defined = new Set();
   for (const file of [...cssFiles, ...uiFiles]) {
     for (const match of fs.readFileSync(file, 'utf8').matchAll(/(--[a-z0-9-]+)\s*:|['"`](--[a-z0-9-]+)['"`]/gi)) {
@@ -111,7 +142,7 @@ function rules() {
     }
   }
 
-  // pages and dialogs build their UI from components, not by hand
+  /** pages and dialogs build their UI from components, not by hand */
   out['inline styles in pages'] = [];
   out['raw buttons in pages'] = [];
   for (const file of pageFiles) {
@@ -129,7 +160,10 @@ function rules() {
   return out;
 }
 
-/** JSX nested deeper than three levels in one component, found with the same rule ESLint runs (build/eslintRules.js). */
+/**
+ * JSX nested deeper than three levels in one component, found with the same rule ESLint runs (build/eslintRules.js).
+ * @returns {string[]} `file:line: message`, one per offence.
+ */
 function deepJsx() {
   const linter = new Linter();
   const config = {
@@ -150,6 +184,7 @@ function deepJsx() {
 /**
  * Class names in the CSS that no code writes: dead styles. A class built from a prefix and a value
  * (`'cal-c-' + tone`) counts as used when the code writes the prefix followed by the end of a string.
+ * @returns {string[]} The unused classes, as `.name`.
  */
 function unusedClasses() {
   const selectors = cssFiles

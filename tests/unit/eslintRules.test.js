@@ -13,6 +13,11 @@ const config = {
   plugins: { runway },
   rules: { 'runway/jsx-max-depth': 'error' },
 };
+/**
+ * Lints one piece of JSX with the rule.
+ * @param {string} code
+ * @returns {import('eslint').Linter.LintMessage[]}
+ */
 const lint = code => new Linter().verify(code, config, { filename: 'view.jsx' });
 
 test('three levels, with leaves inside the third, are fine (Page › Split › Stack › cards)', () => {

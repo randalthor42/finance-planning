@@ -27,7 +27,11 @@ const DARK_TEXT = '#1c2024';
 const WHITE = '#ffffff';
 const HEX = /^#[0-9a-f]{6}$/;
 
-/** Relative luminance of a #rrggbb colour (WCAG 2). */
+/**
+ * Relative luminance of a colour (WCAG 2).
+ * @param {string} hex `#rrggbb`.
+ * @returns {number} From 0 (black) to 1 (white).
+ */
 export function luminance(hex) {
   const channel = index => {
     const value = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
@@ -39,14 +43,23 @@ export function luminance(hex) {
   return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
 }
 
-/** WCAG contrast ratio of two #rrggbb colours, from 1 to 21. */
+/**
+ * WCAG contrast ratio of two colours.
+ * @param {string} first `#rrggbb`.
+ * @param {string} second `#rrggbb`.
+ * @returns {number} From 1 to 21, the same in either order.
+ */
 export function contrast(first, second) {
   const a = luminance(first);
   const b = luminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-/** Text colour for a solid fill: white when it reaches 4.5:1, else near-black (light hues such as amber or sky). */
+/**
+ * Text colour for a solid fill: white when it reaches 4.5:1, else near-black (light hues such as amber or sky).
+ * @param {string} fill `#rrggbb`.
+ * @returns {string} `#ffffff` or Slate 12.
+ */
 export function contrastText(fill) {
   if (contrast(WHITE, fill) >= 4.5) {
     return WHITE;
@@ -56,6 +69,9 @@ export function contrastText(fill) {
 
 /**
  * A scale by name or as a custom { light, dark } pair of 12 hex values each.
+ * @param {string|{light: string[], dark: string[]}} value What palette.json gives for the role.
+ * @param {string} role The role's name, for the error message.
+ * @throws {Error} When the scale is unknown or a custom scale is not 12 hex colours per theme.
  * @returns {{light: string[], dark: string[]}}
  */
 function scaleOf(value, role) {
@@ -115,7 +131,11 @@ export function resolvePalette(config) {
   return themes;
 }
 
-/** Writes one theme's variables as CSS declarations. */
+/**
+ * Writes one theme's variables as CSS declarations.
+ * @param {Record<string, string>} variables Name (without `--`) → value.
+ * @returns {string} One indented declaration per line.
+ */
 const declarations = variables =>
   Object.entries(variables)
     .map(([name, value]) => `  --${name}: ${value};`)
@@ -143,10 +163,16 @@ ${declarations(themes.dark)}
 `;
 }
 
-/** Reads design/palette.json. */
+/**
+ * Reads design/palette.json.
+ * @returns {object} The palette configuration.
+ */
 export const readConfig = () => JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
 
-/** Command line: write palette.css, or with --check only compare it. */
+/**
+ * Command line: write palette.css, or with --check only compare it (exit code 1 when it is out of date).
+ * @returns {void}
+ */
 function main() {
   const css = paletteCss(readConfig());
   const current = fs.existsSync(OUTPUT_FILE) ? fs.readFileSync(OUTPUT_FILE, 'utf8') : '';

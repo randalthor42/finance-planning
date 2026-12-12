@@ -11,7 +11,11 @@ import { OUTPUT_FILE, contrast, paletteCss, readConfig, resolvePalette } from '.
 const config = readConfig();
 const themes = resolvePalette(config);
 
-/** The interface colours of DESIGN_SYSTEM.md §4.2, as steps of the palette, per theme. */
+/**
+ * The backgrounds of DESIGN_SYSTEM.md §4.2, as steps of the palette.
+ * @param {'light'|'dark'} theme
+ * @returns {{ canvas: string, surface: string, recessed: string, sunken: string }} `#rrggbb` each.
+ */
 function surfaces(theme) {
   const colours = themes[theme];
   return {

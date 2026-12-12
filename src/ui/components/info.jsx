@@ -5,7 +5,11 @@ import { $t } from '../../core/i18n.js';
 import { POP, closePop, popover } from './popover.js';
 import { h } from '../dom.js';
 
-/** Small "i" button: hover shows the text as a tooltip, click opens it as a pop-up (works on touch). */
+/**
+ * Small "i" button: hover shows the text as a tooltip, click opens it as a pop-up (works on touch).
+ * @param {string} text The explanation (links in it become clickable).
+ * @returns {HTMLButtonElement}
+ */
 export function info(text) {
   const open = event => {
     event.preventDefault();
@@ -26,7 +30,11 @@ export function info(text) {
   return button;
 }
 
-/** A link that opens outside the app, its text shortened to the address without "https://www.". */
+/**
+ * A link that opens outside the app, its text shortened to the address without "https://www.".
+ * @param {{ url: string }} props An http(s) address.
+ * @returns {HTMLAnchorElement}
+ */
 const ExternalLink = ({ url }) => (
   <a
     href={url}
@@ -37,7 +45,11 @@ const ExternalLink = ({ url }) => (
   />
 );
 
-/** Turns plain text into text with clickable http(s) links. Nothing else in the text can become markup. */
+/**
+ * Turns plain text into text with clickable http(s) links. Nothing else in the text can become markup.
+ * @param {string} text
+ * @returns {Array<string|HTMLAnchorElement>} Text pieces and links, in order, for `h()` children.
+ */
 export function linkify(text) {
   return String(text)
     .split(/(https?:\/\/[^\s<>"']+)/g)

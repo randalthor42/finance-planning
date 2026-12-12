@@ -1,16 +1,18 @@
-// Visual regression (design system migration, Phase 0): screenshots of every page, tab and the main overlays, in light
-// and dark, on a desktop and on a phone, compared pixel by pixel with a baseline taken from the code before a change.
-// Uses the sample plan and a fixed clock, so no personal data and the same picture every run. No extra dependency:
-// the PNGs are compared on a canvas inside Chromium.
-//
-//   npm run test:visual -- --update     take the baseline (run it on the commit you start from, e.g. master)
-//   npm run test:visual                 compare the current code with that baseline
-//   npm run test:visual -- --only=overview,dialog-goal --modes=light-desktop
-//
-// Baseline and diff images are kept out of git (tests/regression/visual-baseline/, visual-diff/): screenshots depend on
-// the machine's fonts, so each machine takes its own baseline from the starting commit. A screen counts as changed
-// when more than VISUAL_RATIO (default 0: any pixel) of its pixels differ by more than VISUAL_THRESHOLD (default 8 of
-// 255) in any channel. Exit code 1 when a screen changed, was added or is missing.
+/**
+ * @file Visual regression (design system migration, Phase 0): screenshots of every page, tab and the main overlays, in light
+ * and dark, on a desktop and on a phone, compared pixel by pixel with a baseline taken from the code before a change.
+ * Uses the sample plan and a fixed clock, so no personal data and the same picture every run. No extra dependency:
+ * the PNGs are compared on a canvas inside Chromium.
+ *
+ *   npm run test:visual -- --update     take the baseline (run it on the commit you start from, e.g. master)
+ *   npm run test:visual                 compare the current code with that baseline
+ *   npm run test:visual -- --only=overview,dialog-goal --modes=light-desktop
+ *
+ * Baseline and diff images are kept out of git (tests/regression/visual-baseline/, visual-diff/): screenshots depend on
+ * the machine's fonts, so each machine takes its own baseline from the starting commit. A screen counts as changed
+ * when more than VISUAL_RATIO (default 0: any pixel) of its pixels differ by more than VISUAL_THRESHOLD (default 8 of
+ * 255) in any channel. Exit code 1 when a screen changed, was added or is missing.
+ */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -20,6 +22,11 @@ const BASE = path.join(__dirname, 'visual-baseline');
 const DIFF = path.join(__dirname, 'visual-diff');
 const args = process.argv.slice(2);
 const UPDATE = args.includes('--update');
+/**
+ * The value of a `--name=value` argument.
+ * @param {string} name
+ * @returns {string|undefined}
+ */
 const option = name => (args.find(a => a.startsWith(`--${name}=`)) || '').split('=')[1];
 const ONLY = option('only') ? option('only').split(',') : null;
 const THRESHOLD = Number(process.env.VISUAL_THRESHOLD || 8);
@@ -45,34 +52,60 @@ const MODES = option('modes') ? ALL_MODES.filter(m => option('modes').split(',')
 /** Stops everything that moves, so two runs give the same pixels. */
 const STILL = `*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }`;
 
-/** Shows a page (core/route.js) and waits until its address is the current one. */
+/**
+ * Shows a page (core/route.js) and waits until its address is the current one.
+ * @param {import('playwright').Page} pg
+ * @param {string} view The view's name, as in `App.go`.
+ * @param {object} [extra] More view state (`mview`, `ftab`, `stab` …).
+ * @returns {Promise<void>}
+ */
 const show = async (pg, view, extra = {}) => {
   await pg.evaluate(([v, e]) => App.go(v, e), [view, extra]);
   await pg.waitForFunction(v => location.hash.startsWith('#/' + v), view);
   await pg.waitForTimeout(150);
 };
 
-/** Shows a page, as a person following a link would. */
+/**
+ * A screen that shows a page, as a person following a link would.
+ * @param {string} view
+ * @param {object} [extra]
+ * @returns {(pg: import('playwright').Page) => Promise<void>}
+ */
 const go = (view, extra = {}) =>
   async function (pg) {
     await show(pg, view, extra);
   };
 
-/** Calls a function the test build puts on window (src/debug.js), to open an overlay. */
+/**
+ * A screen that calls a function the test build puts on window (src/debug.js), to open an overlay.
+ * @param {string} view The page to show first.
+ * @param {Function|string} code Run in the page.
+ * @returns {(pg: import('playwright').Page) => Promise<void>}
+ */
 const call = (view, code) =>
   async function (pg) {
     await show(pg, view);
     await pg.evaluate(code);
   };
 
-/** Clicks the first element matching a selector inside the content, after showing a page. */
+/**
+ * A screen that clicks the first element matching a selector, after showing a page.
+ * @param {string} view
+ * @param {string} selector
+ * @returns {(pg: import('playwright').Page) => Promise<void>}
+ */
 const click = (view, selector) =>
   async function (pg) {
     await show(pg, view);
     await pg.locator(selector).first().click();
   };
 
-/** The screens. Tabs come from the app itself, so a new tab is covered without editing this file. */
+/**
+ * The screens. Tabs come from the app itself, so a new tab is covered without editing this file.
+ * @param {import('playwright').Page} pg
+ * @param {{ name: string }} mode One of ALL_MODES (the day sheet is taken on phones only).
+ * @returns {Promise<Array<[string, Function]>>} Name and action of each screen.
+ */
 async function screens(pg, mode) {
   const tabs = await pg.evaluate(() => ({
     settings: (window.STABS || []).map(t => t[0]),
@@ -98,7 +131,7 @@ async function screens(pg, mode) {
     ...tabs.forecast.map(tab => [`forecast-${tab}`, go('forecast', { ftab: tab })]),
     ...tabs.tools.map(tab => [`tools-${tab}`, go('tools', { ttab: tab })]),
     ...tabs.settings.map(tab => [`settings-${tab}`, go('settings', { stab: tab })]),
-    // overlays
+    /** overlays */
     ['dialog-goal', call('goals', () => goalModal())],
     ['dialog-trip', call('trips', () => tripModal())],
     ['dialog-balances', call('overview', () => balancesModal())],
@@ -123,7 +156,7 @@ async function screens(pg, mode) {
     ['toast', call('overview', () => toast('Saved'))],
   ];
   if (mode.context.isMobile) {
-    // the day sheet of the calendar is a phone-only overlay
+    /** the day sheet of the calendar is a phone-only overlay */
     list.push([
       'sheet-day',
       async function (pg2) {
@@ -135,7 +168,14 @@ async function screens(pg, mode) {
   return ONLY ? list.filter(([name]) => ONLY.includes(name)) : list;
 }
 
-/** Compares two PNGs inside the browser. Returns the share of pixels that differ and a diff image (PNG buffer). */
+/**
+ * Compares two PNGs inside the browser.
+ * @param {import('playwright').Page} cmp A blank page used as the canvas.
+ * @param {Buffer} before
+ * @param {Buffer} after
+ * @returns {Promise<{ ratio: number, changed: number, sizeChanged: boolean, png: Buffer }>} The share and count of
+ *   pixels that differ, whether the size changed, and a diff image (changed pixels red over a faded copy).
+ */
 async function compare(cmp, before, after) {
   const result = await cmp.evaluate(
     async ([a, b, threshold]) => {
@@ -211,7 +251,7 @@ async function compare(cmp, before, after) {
     await pg.clock.setFixedTime(new Date('2026-11-05T10:00:00'));
     await pg.goto(PAGE);
     await pg.addStyleTag({ content: STILL });
-    // the first screen: the welcome page, before any plan exists
+    /** the first screen: the welcome page, before any plan exists */
     const shots = [['welcome', null]];
     await pg.getByText('Look around with a sample plan').waitFor();
     const welcome = await pg.screenshot({ fullPage: true });
@@ -239,7 +279,7 @@ async function compare(cmp, before, after) {
             document.activeElement?.blur();
             window.scrollTo(0, 0);
           });
-          // closing an overlay goes Back in history a moment later (ui/overlayHistory.js): let it land first
+          /** closing an overlay goes Back in history a moment later (ui/overlayHistory.js): let it land first */
           await pg.waitForTimeout(250);
           await show(pg);
           await pg.waitForTimeout(250);

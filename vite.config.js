@@ -158,7 +158,9 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'apk' ? [] : [namedCopy(hasGoogle(mode))]),
   ],
   build: { target: 'es2022', cssMinify: true, minify: 'esbuild' },
-  // UI files may be written in JSX (.jsx): esbuild turns every tag into a call of our own h() (src/ui/dom.js), so the
-  // built page holds plain DOM calls, with no React and no runtime. Each .jsx file imports h (and Fragment if used).
+  /**
+   * UI files may be written in JSX (.jsx): esbuild turns every tag into a call of our own h() (src/ui/dom.js), so the
+   * built page holds plain DOM calls, with no React and no runtime. Each .jsx file imports h (and Fragment if used).
+   */
   esbuild: { jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment' },
 }));

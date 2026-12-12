@@ -232,6 +232,10 @@ Add a method to `Actions` (`src/state/actions.js`) that calls `Store.commit(plan
 - Every file starts with a `@file` comment.
 - Every exported function has a JSDoc comment that says what it returns and, for money maths, **why** the rule is what it is.
 - Use the types in `src/types.js` in `@param` and `@returns`.
+- **Comments are JSDoc blocks (`/** … */`), never `//` blocks.** A function, constant or setting that needs explaining
+  gets a `/** */` above it, with `@param {Type} name` for every parameter, `@returns {Type}` (what it gives, not
+  how), and `@throws` when it throws on purpose. Explain a statement inside a function the same way, above that
+  statement. CSS keeps `/* */`.
 
 **Structure**
 
@@ -319,6 +323,15 @@ tests/
 ## Invariants (never break these)
 
 `auditChecks` in `src/logic/audit.js` lists the rules every projection must satisfy: balances carry over, a month is the sum of its lines, `now + todo = close`, money in and out match the lines, net worth is cash plus savings minus debt. They are shown on the Audit page and run in `tests/unit/review.test.js`. If you change the engine and one fails, the engine is wrong, not the rule.
+
+## Commits and branches
+
+- Branches: `feature/…`, `fix/…`, `docs/…`, `chore/…`. Never `claude/…`.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `docs:`,
+  `chore:`, `test:`, `refactor:`, `perf:`, `style:`, `build:`, an optional scope (`feat(ds): …`), a short summary in
+  the imperative, a body that says why.
+- No `Co-Authored-By` lines, for a human or an AI.
+- The design system plan (`docs/design-system-plan.md`) lands as **one commit per phase**.
 
 ## Definition of done
 

@@ -6,7 +6,13 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 
-/** Compiles .jsx files; every other file loads as Node normally would. */
+/**
+ * Node's load hook: compiles .jsx files; every other file loads as Node normally would.
+ * @param {string} url The module's address.
+ * @param {object} context Node's load context.
+ * @param {Function} nextLoad The next hook in the chain.
+ * @returns {Promise<{ format: string, source: string, shortCircuit?: boolean }>}
+ */
 export async function load(url, context, nextLoad) {
   if (!url.startsWith('file:') || !url.endsWith('.jsx')) {
     return nextLoad(url, context);

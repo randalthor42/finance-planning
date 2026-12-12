@@ -50,7 +50,16 @@ export function h(tag, attrs, ...kids) {
  * @returns {Array} The children.
  */
 export const Fragment = ({ children }) => children;
+/** The namespace every SVG element is made in. */
 const SVG = 'http://www.w3.org/2000/svg';
+
+/**
+ * Creates an SVG element (charts, icons). Unlike `h()`, every prop is an attribute and there are no listeners.
+ * @param {string} tag An SVG tag (`'path'`, `'rect'` …).
+ * @param {Record<string, string|number|null|undefined>} [attrs] Attributes; `null` and `undefined` are left out.
+ * @param {...(Node|string|Array|null|undefined)} kids Children; arrays are flattened, `null` and `undefined` skipped.
+ * @returns {SVGElement}
+ */
 export function sv(tag, attrs, ...kids) {
   const e = document.createElementNS(SVG, tag);
   for (const k in attrs || {}) {

@@ -277,7 +277,7 @@ export async function clearCopies() {
         keys.result.filter(key => String(key).startsWith('indexed:')).forEach(key => k.delete(key));
     });
   } catch (e) {}
-  // reading localStorage itself throws where the browser blocks storage (and where there is none, as in Node)
+  /** Reading localStorage itself throws where the browser blocks storage (and where there is none, as in Node). */
   let keys = [];
   try {
     keys = Object.keys(localStorage);
