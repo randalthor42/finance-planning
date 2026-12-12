@@ -1,0 +1,41 @@
+/* Card (DESIGN_SYSTEM.md §8.17): surface, hairline border, rest shadow, the card padding; its head holds the title,
+   subtitle and actions. data-tone='off': switched off, greyed by colour so its text stays readable (WCAG AA). */
+.rw-card {
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-rest);
+  --card-pad: var(--space-card);
+  --card-head-gap: var(--space-3);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: var(--card-pad);
+  min-width: 0;
+}
+/* cards below the fold skip layout and paint until they scroll into view (long pages on phones) */
+main .rw-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+}
+.rw-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--card-head-gap);
+}
+.rw-card__head p {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-regular);
+}
+.rw-card[data-tone='off'] {
+  --card-bg: var(--color-recessed);
+  color: var(--color-text-muted);
+}
+.rw-card[data-tone='off'] :is(canvas, svg, .rw-progress) {
+  opacity: 0.55;
+  filter: grayscale(1);
+}

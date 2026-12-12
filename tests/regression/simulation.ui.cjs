@@ -48,8 +48,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const exported = await pg.evaluate(() => JSON.parse(I18N.exportPack('en')).strings);
   ok(Object.keys(exported).length > 1700 && exported['Simulation'] === 'Simulation' && exported['#month:other'] === 'months', '"Export language" still has every text, read when asked for (' + Object.keys(exported).length + ')');
   await pg.evaluate(() => App.go('forecast', { ftab: 'sim' }));
-  ok((await pg.locator('main nav.subnav:not(.sectabs) button', { hasText: 'Simulation' }).count()) === 1, 'Simulation is a way of looking ahead in Forecast');
-  ok((await pg.locator('main nav.subnav:not(.sectabs) button', { hasText: 'Range of outcomes' }).count()) === 0, 'it replaces the old range of outcomes');
+  ok((await pg.locator('main nav.rw-tabs:not([data-level]) button', { hasText: 'Simulation' }).count()) === 1, 'Simulation is a way of looking ahead in Forecast');
+  ok((await pg.locator('main nav.rw-tabs:not([data-level]) button', { hasText: 'Range of outcomes' }).count()) === 0, 'it replaces the old range of outcomes');
   await ready();
   ok(await pg.evaluate(() => !!globalThis.RunwaySim && typeof RunwaySim.simulate === 'function'), 'opening it ran the simulation code');
 
@@ -111,7 +111,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await kpis()) === k1, 'run again with the same seed: exactly the same numbers');
 
   /* ---------- goals ---------- */
-  const goalRow = pg.locator('.card').filter({ has: pg.locator('h2', { hasText: 'Savings goals' }) }).locator('tr', { hasText: 'Emergency fund' });
+  const goalRow = pg.locator('.rw-card').filter({ has: pg.locator('h2', { hasText: 'Savings goals' }) }).locator('tr', { hasText: 'Emergency fund' });
   ok((await goalRow.count()) === 1 && /(under 1%|over 99%|\d+%) by Jun 2027/.test(await goalRow.textContent()), 'each goal: its chance by its date: ' + (await goalRow.textContent()));
 
   /* ---------- what it learned, and own values ---------- */
@@ -120,7 +120,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await food.textContent()).includes('learned') && (await food.textContent()).includes('14 months of data'), 'food is learned from 14 months');
   ok((await pg.locator('.sim-row', { hasText: 'Pets' }).textContent()).includes('low confidence'), 'pets, with too little history, is flagged low confidence');
   ok((await pg.locator('.sim-row', { hasText: 'Large irregular expenses' }).textContent()).includes('About 1.7 times a year'), 'the tyres and the vet are rare events: about 1.7 a year');
-  const endOf = async () => pg.evaluate(() => document.querySelector('.sim-kpis .kpi:nth-child(3) .v').textContent);
+  const endOf = async () => pg.evaluate(() => document.querySelector('.sim-kpis .rw-kpi:nth-child(3) .rw-kpi__value').textContent);
   const before = await endOf();
   await food.getByRole('button', { name: 'Change' }).click();
   await dialog().locator('.rw-field', { hasText: 'A usual month' }).locator('input').fill('900');
@@ -152,22 +152,22 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await dialog().locator('.sim-change input[inputmode=decimal]').fill('250');
   await dialog().getByRole('button', { name: 'Save' }).click();
   await ready();
-  const cmp = pg.locator('.card').filter({ has: pg.locator('h2', { hasText: 'What if: New car' }) });
+  const cmp = pg.locator('.rw-card').filter({ has: pg.locator('h2', { hasText: 'What if: New car' }) });
   ok((await cmp.count()) === 1, 'a what-if is compared side by side');
-  ok(/Balance at the end, middle.*−€[\d,]+/.test(await cmp.textContent()), 'with the difference: ' + (await cmp.locator('.row', { hasText: 'end, middle' }).textContent()));
+  ok(/Balance at the end, middle.*−€[\d,]+/.test(await cmp.textContent()), 'with the difference: ' + (await cmp.locator('.rw-row', { hasText: 'end, middle' }).textContent()));
   ok((await pg.locator('svg.fan .fan-cmp').count()) === 1, 'and drawn on the chart');
   ok((await pg.evaluate(() => Store.plan.sim.scenarios[0].changes[0])).amount === 250, 'it is saved with the plan');
 
   /* ---------- backtest ---------- */
-  const bt = pg.locator('.card').filter({ has: pg.locator('h2', { hasText: 'Checked against reality' }) });
+  const bt = pg.locator('.rw-card').filter({ has: pg.locator('h2', { hasText: 'Checked against reality' }) });
   ok((await bt.locator('tbody tr').count()) === 3, 'the last 3 months are predicted from the months before them');
-  ok(/Trustworthy|Roughly right|Not trustworthy|Too little history/.test(await bt.locator('.card-h').textContent()), 'with a verdict: ' + (await bt.locator('.rw-chip').first().textContent()));
+  ok(/Trustworthy|Roughly right|Not trustworthy|Too little history/.test(await bt.locator('.rw-card__head').textContent()), 'with a verdict: ' + (await bt.locator('.rw-chip').first().textContent()));
   ok(/inside the middle half \d+% of the time/.test(await bt.textContent()), 'and how often reality fell inside the bands');
 
   /* ---------- the month planner can show it ---------- */
   await pg.getByRole('button', { name: 'Show in the month planner' }).click();
   await pg.waitForTimeout(300);
-  ok((await pg.locator('.note', { hasText: 'Forecast view: “Simulation”' }).count()) === 1, 'the month planner shows the simulation’s middle, the plan unchanged');
+  ok((await pg.locator('.rw-note', { hasText: 'Forecast view: “Simulation”' }).count()) === 1, 'the month planner shows the simulation’s middle, the plan unchanged');
   await pg.getByRole('button', { name: 'Back to the plan' }).click();
 
   /* ---------- a phone ---------- */

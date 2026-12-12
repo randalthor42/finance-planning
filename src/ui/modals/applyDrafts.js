@@ -156,14 +156,14 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
     }
     return h(
       'label',
-      { class: 'row agenda-apply-r' },
+      { class: 'rw-row agenda-apply-r' },
       input,
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 't', text: draft.name }),
+        h('div', { class: 'rw-row__title', text: draft.name }),
         h('div', {
-          class: 'd',
+          class: 'rw-row__detail',
           text: [draftWhen(draft), kindOf(draft)].filter(Boolean).join(' · '),
         }),
       ),
@@ -183,7 +183,7 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
         ),
       }),
       drafts.length
-        ? h('div', { class: 'rows agenda-apply' }, rows)
+        ? h('div', { class: 'rw-list agenda-apply' }, rows)
         : h('p', { class: 'muted', text: $t('There are no drafts.') }),
       impact,
     ),

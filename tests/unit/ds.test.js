@@ -106,7 +106,7 @@ test('Page: the head (title, subtitle, actions) and then the children, in order'
 });
 
 test('Page: no subtitle element without a subtitle; tabs go last in the head and mark it', () => {
-  const tabs = h('nav', { class: 'subnav' });
+  const tabs = h('nav', { class: 'rw-tabs' });
   const [head] = h(ds.Page, { title: 'Settings', tabs });
   assert.equal(head.childNodes[0].childNodes.length, 1);
   assert.equal(head.childNodes.at(-1), tabs);
@@ -118,7 +118,7 @@ test('page() and tabbedPage() give what Page gives', () => {
   assert.equal(head.className, 'rw-page__head');
   assert.equal(head.childNodes[0].childNodes[1].className, 'rw-page__subtitle');
   assert.equal(body, 'card');
-  const tabs = h('nav', { class: 'subnav' });
+  const tabs = h('nav', { class: 'rw-tabs' });
   const [tabbedHead] = tabbedPage('Tools', null, null, tabs, 'tab');
   assert.equal(tabbedHead.attributes['data-tabs'], 'true');
 });
@@ -233,4 +233,212 @@ test('inputs: one class, tabular digits for numbers and times', () => {
   assert.equal(h(ds.TimeInput, {}).attributes.type, 'time');
   assert.equal(h(ds.PasswordInput, {}).attributes.autocomplete, 'new-password');
   assert.equal(h(ds.Select, { options: [{ value: 1, label: 'One' }], value: 1 }).value, '1');
+});
+
+test('Card: a section with its head; switched off it says so as a tone', () => {
+  const card = h(ds.Card, { title: 'Loans', subtitle: 'What you owe.', tone: 'off' }, 'body');
+  assert.equal(card.tagName, 'SECTION');
+  assert.equal(card.className, 'rw-card');
+  assert.equal(card.attributes['data-tone'], 'off');
+  assert.equal(card.childNodes[0].className, 'rw-card__head');
+  assert.equal(card.childNodes.at(-1), 'body');
+});
+
+test('KpiTile: label, value and sub-line, the value coloured only with a tone', () => {
+  const tile = h(ds.KpiTile, { label: 'Debt', value: '€7,139', sub: 'Not paid off', tone: 'bad' });
+  assert.equal(tile.className, 'rw-kpi');
+  const [label, value, sub] = tile.childNodes.filter(Boolean);
+  assert.equal(label.className, 'rw-kpi__label');
+  assert.equal(value.attributes['data-tone'], 'bad');
+  assert.equal(sub.className, 'rw-kpi__sub');
+});
+
+test('Note: a tone, and info by default', () => {
+  assert.equal(h(ds.Note, { text: 'Hello' }).attributes['data-tone'], 'info');
+  assert.equal(h(ds.Note, { tone: 'warn', text: 'Careful' }).attributes['data-tone'], 'warn');
+  assert.match(ds.checkVariant('Note', 'tone', 'red', ds.NOTE_TONES), /^Note: tone "red"/);
+});
+
+test('Row: an opening row has a real button for its title and a delete button named after it', () => {
+  const row = h(ds.Row, { title: 'Rent', detail: 'Housing', onOpen: () => {}, onDelete: () => {} });
+  assert.equal(row.className, 'rw-row click');
+  const body = row.childNodes.find(child => child && child.className === 'rw-row__body');
+  const go = body.childNodes[0].childNodes[0];
+  assert.equal(go.tagName, 'BUTTON');
+  assert.equal(go.className, 'row-go');
+  const del = row.childNodes.at(-1);
+  assert.equal(del.className, 'rw-row__delete');
+  assert.equal(del.attributes['aria-label'], 'Delete Rent');
+  assert.equal(h(ds.List, null, row).className, 'rw-list');
+});
+
+test('ListGroup: a plain title, or a button that says whether its rows show and whether all are done', () => {
+  assert.equal(h(ds.ListGroup, { title: 'Bills' }).tagName, 'DIV');
+  const fold = h(ds.ListGroup, {
+    title: 'Bills',
+    count: '3 of 3 paid',
+    allDone: true,
+    open: false,
+    onToggle: () => {},
+  });
+  assert.equal(fold.tagName, 'BUTTON');
+  assert.equal(fold.attributes['aria-expanded'], 'false');
+  assert.equal(fold.attributes['data-fold'], 'closed');
+  const count = fold.childNodes.find(child => child && child.className === 'rw-group__count');
+  assert.equal(count.attributes['data-all'], 'true');
+});
+
+test('Tabs: a named navigation; the chosen tab is the current page; a menu row says its level', () => {
+  const chosen = [];
+  const tabs = h(ds.Tabs, {
+    label: 'Settings',
+    items: [
+      { id: 'a', label: 'One' },
+      { id: 'b', label: 'Two' },
+    ],
+    value: 'b',
+    onChange: id => chosen.push(id),
+  });
+  assert.equal(tabs.tagName, 'NAV');
+  assert.equal(tabs.attributes['aria-label'], 'Settings');
+  assert.equal('data-level' in tabs.attributes, false);
+  assert.deepEqual(
+    tabs.childNodes.map(tab => tab.attributes['aria-current'] ?? null),
+    [null, 'page'],
+  );
+  tabs.childNodes[0].listeners.click();
+  assert.deepEqual(chosen, ['a']);
+  const menu = h(ds.Tabs, { label: 'Pages', items: [], value: null, onChange: () => {}, level: 'menu' });
+  assert.equal(menu.attributes['data-level'], 'menu');
+});
+
+test('Legend: switches for series that can be hidden, quiet text for one that only explains', () => {
+  const toggles = h(ds.Legend, {
+    items: [
+      { label: 'Cash', color: '--s-cash', fixed: true },
+      { label: 'Debt', color: '--s-debt', on: false, onToggle: () => {} },
+      null,
+    ],
+  });
+  assert.equal('data-static' in toggles.attributes, false);
+  const [cash, debt] = toggles.childNodes;
+  assert.equal(cash.attributes['aria-pressed'], 'true');
+  assert.equal(cash.disabled, true);
+  assert.equal(debt.attributes['aria-pressed'], 'false');
+  assert.equal(debt.childNodes[0].attributes.style, 'background:var(--s-debt)');
+  const plain = h(ds.Legend, { items: [{ label: 'Below zero', color: '--bad' }] });
+  assert.equal(plain.attributes['data-static'], 'true');
+  assert.equal(plain.childNodes[0].tagName, 'SPAN');
+});
+
+test('Toolbar: a search pill, pill buttons and selects, and Clear only when there is something to clear', () => {
+  const search = h(ds.ToolbarSearch, { value: 'gym', label: 'Search this list', onInput: () => {} });
+  assert.equal(search.className, 'rw-toolbar__search');
+  assert.equal(search.childNodes[1].attributes['aria-label'], 'Search this list');
+  const filter = h(ds.ToolbarButton, { menu: true, active: true, onClick: () => {} }, 'Category: 2');
+  assert.equal(filter.attributes['data-active'], 'true');
+  assert.match(filter.childNodes.at(-1).getAttribute('class'), /rw-toolbar__arrow/);
+  const select = h(ds.ToolbarSelect, {
+    label: 'Order',
+    value: 'old',
+    options: [
+      ['new', 'Newest'],
+      ['old', 'Oldest'],
+    ],
+    onChange: () => {},
+  });
+  assert.equal(select.className, 'rw-toolbar__button rw-toolbar__select');
+  assert.deepEqual(
+    select.childNodes.map(option => Boolean(option.selected)),
+    [false, true],
+  );
+  assert.equal(h(ds.ToolbarCount, { text: '3 of 17' }).childNodes.filter(Boolean).length, 1);
+  assert.equal(h(ds.ToolbarCount, { text: '3 of 17', onClear: () => {} }).childNodes[1].className, 'rw-toolbar__clear');
+});
+
+test('DataTable: a sortable column says how it is sorted; text columns are marked left; more rows offer a button', () => {
+  const sorts = [];
+  const table = h(ds.DataTable, {
+    rows: [{ name: 'Rent', amount: 950 }],
+    columns: [
+      { label: 'Name', value: row => row.name, cell: row => row.name },
+      { label: 'Note', align: 'left', cell: () => 'monthly' },
+      { label: 'Amount', value: row => row.amount, cell: row => String(row.amount) },
+    ],
+    sort: { column: 2, descending: true },
+    onSort: position => sorts.push(position),
+    more: { shown: 1, total: 5, step: 200, onMore: () => {} },
+  });
+  assert.equal(table.className, 'rw-table');
+  const [thead, tbody] = table.childNodes[0].childNodes;
+  const heads = thead.childNodes[0].childNodes;
+  assert.deepEqual(
+    heads.map(cell => cell.attributes['aria-sort'] ?? null),
+    ['none', null, 'descending'],
+  );
+  heads[0].childNodes[0].listeners.click();
+  assert.deepEqual(sorts, [0]);
+  assert.equal(tbody.childNodes[0].childNodes[1].attributes.class ?? tbody.childNodes[0].childNodes[1].className, 'tl');
+  assert.equal(table.childNodes[1].className, 'rw-table__more');
+});
+
+test('Toast: a tone, a failure announced at once, Undo as its action', () => {
+  const done = h(ds.Toast, { text: 'Saved', onDismiss: () => {} });
+  assert.equal(done.className, 'rw-toast');
+  assert.equal('data-tone' in done.attributes, false);
+  assert.equal(done.attributes.role, 'status');
+  const failed = h(ds.Toast, { text: 'Could not save', tone: 'bad', onDismiss: () => {} });
+  assert.equal(failed.attributes.role, 'alert');
+  const undo = h(ds.Toast, {
+    text: 'Deleted',
+    tone: 'accent',
+    action: { label: 'Undo', onClick: () => {} },
+    onDismiss: () => {},
+  });
+  assert.equal(undo.childNodes[2].className, 'rw-toast__action');
+});
+
+test('Form: two columns by default, one when asked; not validated by the browser; a section title', () => {
+  const form = h(ds.Form, null, 'field');
+  assert.equal(form.tagName, 'FORM');
+  assert.equal(form.className, 'rw-form');
+  assert.equal('novalidate' in form.attributes, true);
+  assert.equal('data-columns' in form.attributes, false);
+  const group = h(ds.Form, { columns: 1, as: 'div' });
+  assert.equal(group.tagName, 'DIV');
+  assert.equal(group.attributes['data-columns'], '1');
+  assert.equal(h(ds.FormSection, { title: 'Optional' }).className, 'rw-form__section');
+  assert.equal(h(ds.FormError, {}).attributes.role, 'alert');
+});
+
+test('Dialog: a dialog named by its title, with its size and place written only when they differ', () => {
+  const dialog = h(ds.Dialog, {
+    title: 'Add a goal',
+    titleId: 'dlg-1',
+    size: 'wide',
+    body: 'body',
+    footer: 'foot',
+    onClose: () => {},
+  });
+  assert.equal(dialog.tagName, 'DIALOG');
+  assert.equal(dialog.attributes['aria-labelledby'], 'dlg-1');
+  assert.equal(dialog.attributes['data-size'], 'wide');
+  assert.equal('data-place' in dialog.attributes, false);
+  const [head, body] = dialog.childNodes[0].childNodes;
+  assert.equal(head.childNodes[1].attributes.id, 'dlg-1');
+  assert.equal(body.className, 'rw-dialog__body');
+  assert.equal(
+    h(ds.Dialog, { title: 'Search', titleId: 'x', place: 'top', onClose: () => {} }).attributes['data-place'],
+    'top',
+  );
+  assert.match(ds.checkVariant('Dialog', 'size', 'huge', ds.DIALOG_SIZES), /^Dialog: size "huge"/);
+});
+
+test('Grip: a button named for screen readers and keyboards', () => {
+  const grip = h(ds.Grip, {});
+  assert.equal(grip.className, 'rw-grip');
+  assert.match(grip.attributes['aria-label'], /arrow keys/);
+  const list = ['a', 'b', 'c'];
+  ds.moveIn(list, 0, 2);
+  assert.deepEqual(list, ['b', 'c', 'a']);
 });

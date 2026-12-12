@@ -14,7 +14,7 @@ import { calendar } from '../components/calendar.js';
 import { dayBalances, quiet } from '../../logic/calendar.js';
 import { planCalendar } from '../components/calendarData.js';
 import { info } from '../components/info.jsx';
-import { amt, bar, budgetText, card, chip, empty, page, row, segc } from '../components/layout.js';
+import { amt, bar, budgetText, card, chip, empty, noteClass, page, row, segc } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { coverNote, fixNote } from '../components/monthNotes.js';
 import { ctxMenu } from '../components/popover.js';
@@ -33,6 +33,7 @@ import { tripModal } from '../modals/trip.js';
 import { UI, monthAt, nowK, rangeLabel, selK } from '../state.js';
 import { FTABS, forecastCloses, forecastInputs } from './forecast.js';
 import { V } from './registry.js';
+import { ListGroup } from '../ds/ListGroup.jsx';
 
 /** ‹ This month › as one control. At the first or last month the arrow is disabled, not hidden, so nothing shifts. */
 function monthNav(k, summary) {
@@ -166,7 +167,7 @@ V.months = () => {
   const overlayBanner = overlay
     ? h(
         'div',
-        { class: 'note info mp-note' },
+        { ...noteClass('note info mp-note') },
         icon('info'),
         h(
           'div',
@@ -499,35 +500,23 @@ V.months = () => {
       const paidCount = ticks.filter(e => e.paid).length;
       const allTicked = ticks.length > 0 && paidCount === ticks.length;
       body.push(
-        h(
-          'button',
-          {
-            type: 'button',
-            'data-fk': 'grp:' + g,
-            class: 'grp-h grp-toggle' + (isClosed ? ' closed' : ''),
-            'aria-expanded': String(!isClosed),
-            title: isClosed ? $t('Show the lines') : $t('Hide the lines'),
-            onclick: () => {
-              if (isClosed) {
-                UI.closedGroups.delete(g);
-              } else {
-                UI.closedGroups.add(g);
-              }
-              App.render();
-            },
+        h(ListGroup, {
+          title: label,
+          /** a correction is always one paid line, so a count would only add noise there */
+          count: g === 'adjust' || !ticks.length ? null : tickCountText(g, paidCount, ticks.length),
+          allDone: allTicked,
+          open: !isClosed,
+          trailing: h('span', { class: 'num', text: signed(es.reduce((a, e) => a + e.amount, 0)) }),
+          attrs: { 'data-fk': 'grp:' + g, title: isClosed ? $t('Show the lines') : $t('Hide the lines') },
+          onToggle: () => {
+            if (isClosed) {
+              UI.closedGroups.delete(g);
+            } else {
+              UI.closedGroups.add(g);
+            }
+            App.render();
           },
-          icon('right'),
-          h('span', { text: label }),
-          // a correction is always one paid line, so a count would only add noise there
-          g === 'adjust' || !ticks.length
-            ? null
-            : h('span', {
-                class: 'grp-n' + (allTicked ? ' all' : ''),
-                text: tickCountText(g, paidCount, ticks.length),
-              }),
-          h('span', { class: 'grow' }),
-          h('span', { class: 'num', text: signed(es.reduce((a, e) => a + e.amount, 0)) }),
-        ),
+        }),
       );
       if (isClosed) {
         continue;
@@ -535,7 +524,7 @@ V.months = () => {
       body.push(
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           tops.map(e => [
             line(e, true),
             e.budget
@@ -624,7 +613,7 @@ V.months = () => {
     body.unshift(
       h(
         'div',
-        { class: 'note mp-note ' + (low < 0 ? 'bad' : 'info') },
+        { ...noteClass('note mp-note ' + (low < 0 ? 'bad' : 'info')) },
         icon(low < 0 ? 'alert' : 'info'),
         h('div', {
           class: 'grow',

@@ -38,7 +38,7 @@ for (const [name, viewport, deviceScaleFactor] of SHOTS) {
   const tab = await context.newPage();
   await tab.goto(url);
   await tab.getByText('Look around with a sample plan').click();
-  await tab.locator('.kpi').first().waitFor();
+  await tab.locator('.rw-kpi').first().waitFor();
   await tab.waitForFunction(() => !document.querySelector('.dg-wait'));
   await tab.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
   await tab.waitForTimeout(300);

@@ -13,13 +13,14 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn, ibtn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
-import { card, page, segc } from '../components/layout.js';
+import { card, figureTone, noteClass, page, segc } from '../components/layout.js';
 import { monthField } from '../components/pickers.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { UI, monthAt, nowK, selK } from '../state.js';
 import { V } from './registry.js';
 import { ProgressBar } from '../ds/Progress.jsx';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 const percent = share => Math.round(share * 100) + '%';
 const categoryName = cat => CAT_NAME[cat] || $t('Other');
@@ -98,19 +99,12 @@ const insightList = (items, toText, tone, iconName, emptyText) =>
         'div',
         { class: 'notes' },
         items.map(item =>
-          h('div', { class: 'note ' + tone }, icon(iconName), h('div', { class: 'grow', text: toText(item) })),
+          h('div', { ...noteClass('note ' + tone) }, icon(iconName), h('div', { class: 'grow', text: toText(item) })),
         ),
       )
     : h('p', { class: 'muted', text: emptyText });
 
-const kpi = (label, value, className, sub) =>
-  h(
-    'div',
-    { class: 'kpi' },
-    h('div', { class: 'l', text: label }),
-    h('div', { class: 'v ' + (className || ''), text: value }),
-    sub ? h('div', { class: 's', text: sub }) : null,
-  );
+const kpi = (label, value, className, sub) => h(KpiTile, { label, value, sub, tone: figureTone(className) });
 
 /** Month or year switch, the picker for it, and earlier / later buttons. */
 function periodPicker(monthIndex, yearly, summary, years) {

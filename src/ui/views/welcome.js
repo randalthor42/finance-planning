@@ -29,7 +29,7 @@ V.welcome = () =>
     }),
     h(
       'div',
-      { class: 'card' },
+      { class: 'rw-card' },
       h('h2', { text: $t('Start your own plan') }),
       h('p', {
         class: 'muted',
@@ -55,7 +55,7 @@ V.welcome = () =>
     // them over with QR codes
     h(
       'div',
-      { class: 'card', style: 'margin-top:14px' },
+      { class: 'rw-card', style: 'margin-top:14px' },
       h('h2', { text: $t('Already use Runway on another device?') }),
       h('p', {
         class: 'muted',

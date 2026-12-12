@@ -20,7 +20,7 @@ import { btn } from '../components/button.js';
 import { fanChart } from '../components/charts.js';
 import { dataTable } from '../components/dataTable.js';
 import { info } from '../components/info.jsx';
-import { card, chip, keep, segc, tabbedPage } from '../components/layout.js';
+import { card, chip, figureTone, keep, noteClass, segc, tabbedPage } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
@@ -29,6 +29,9 @@ import { simOverrideModal } from '../modals/simOverride.js';
 import { chance, chanceAbout, rough } from '../simFormat.js';
 import { simulation } from '../simRun.js';
 import { UI } from '../state.js';
+import { KpiTile } from '../ds/KpiTile.jsx';
+import { ListGroup } from '../ds/ListGroup.jsx';
+import { Legend } from '../ds/Legend.jsx';
 
 /** The tone of a chance of something going wrong: 'bad' from 1 in 5, 'warn' from 1 in 20, else 'good'. */
 const tone = p => {
@@ -220,14 +223,7 @@ function controls(plan, sim, scenarioId) {
 function headline(result) {
   const end = result.months[result.months.length - 1];
   const lastK = end.k;
-  const kpi = (label, value, sub, cls) =>
-    h(
-      'div',
-      { class: 'kpi' },
-      h('div', { class: 'l', text: label }),
-      h('div', { class: 'v ' + (cls || ''), text: value }),
-      sub ? h('div', { class: 's', text: sub }) : null,
-    );
+  const kpi = (label, value, sub, cls) => h(KpiTile, { label, value, sub, tone: figureTone(cls) });
   let worst;
   if (result.zeroAtP10 === null) {
     worst = $t('stays above zero for {0}', plural(result.months.length, 'month'));
@@ -341,12 +337,12 @@ function compareCard(result, compare, scenario) {
     null,
     h(
       'div',
-      { class: 'rows sim-compare' },
+      { class: 'rw-list sim-compare' },
       rows.map(([label, a, b, d]) =>
         h(
           'div',
-          { class: 'row' },
-          h('div', { class: 'grow' }, h('div', { class: 't', text: label })),
+          { class: 'rw-row' },
+          h('div', { class: 'grow' }, h('div', { class: 'rw-row__title', text: label })),
           h(
             'div',
             { class: 'sim-cmp-v' },
@@ -400,7 +396,7 @@ function resultBlock(state, plan) {
     headlineBlock,
     chart,
     legend,
-    h('div', { class: 'grp-h', text: $t('The main risks') }),
+    h(ListGroup, { title: $t('The main risks') }),
     h(
       'ul',
       { class: 'sim-risks' },
@@ -414,7 +410,7 @@ function runState(state, ready, sim, plan) {
   if (state.status === 'error') {
     return h(
       'p',
-      { class: 'note bad' },
+      { ...noteClass('note bad') },
       icon('alert'),
       h('span', { text: $t('The simulation could not run: {0}', String(state.error && state.error.message)) }),
     );
@@ -466,12 +462,12 @@ function learnedCard(model, sim, plan) {
     }
     return h(
       'div',
-      { class: 'row sim-row' + (o && o.off ? ' off' : '') },
+      { class: 'rw-row sim-row' + (o && o.off ? ' off' : '') },
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 't' }, CAT_NAME[c.cat] || c.cat, ' ', confidence(c.confidence), ' ', mine(o)),
-        h('div', { class: 'd', text: detail }),
+        h('div', { class: 'rw-row__title' }, CAT_NAME[c.cat] || c.cat, ' ', confidence(c.confidence), ' ', mine(o)),
+        h('div', { class: 'rw-row__detail', text: detail }),
       ),
       btn($t('Change'), () => simOverrideModal('cats', c.cat, model), 'sm ghost'),
     );
@@ -494,20 +490,20 @@ function learnedCard(model, sim, plan) {
   }
   const eventRow = h(
     'div',
-    { class: 'row sim-row' + (eo.off ? ' off' : '') },
+    { class: 'rw-row sim-row' + (eo.off ? ' off' : '') },
     h(
       'div',
       { class: 'grow' },
       h(
         'div',
-        { class: 't' },
+        { class: 'rw-row__title' },
         $t('Large irregular expenses'),
         ' ',
         e.count || eo.perYear ? confidence(e.confidence) : null,
         ' ',
         mine(eo),
       ),
-      h('div', { class: 'd', text: eventText }),
+      h('div', { class: 'rw-row__detail', text: eventText }),
     ),
     btn($t('Change'), () => simOverrideModal('events', null, model), 'sm ghost'),
   );
@@ -531,13 +527,13 @@ function learnedCard(model, sim, plan) {
     }
     return h(
       'div',
-      { class: 'row sim-row' },
+      { class: 'rw-row sim-row' },
       h(
         'div',
         { class: 'grow' },
         h(
           'div',
-          { class: 't' },
+          { class: 'rw-row__title' },
           i.name,
           ' ',
           mode === 'variable' ? confidence(i.confidence) : null,
@@ -545,7 +541,7 @@ function learnedCard(model, sim, plan) {
           mine(sim.incomes[i.id]),
         ),
         h('div', {
-          class: 'd',
+          class: 'rw-row__detail',
           text: [modeText, ...risks].join(' · '),
         }),
       ),
@@ -557,15 +553,15 @@ function learnedCard(model, sim, plan) {
       'div',
       null,
       h('p', { class: 'muted small', text: intro }),
-      h('div', { class: 'grp-h', text: $t('Everyday spending, per month') }),
+      h(ListGroup, { title: $t('Everyday spending, per month') }),
       catRows.length
-        ? h('div', { class: 'rows' }, catRows)
+        ? h('div', { class: 'rw-list' }, catRows)
         : h('p', { class: 'muted small', text: $t('No spending to learn from, and no budgets.') }),
-      h('div', { class: 'grp-h', text: $t('Rare events') }),
-      h('div', { class: 'rows' }, eventRow),
-      h('div', { class: 'grp-h', text: $t('Income') }),
+      h(ListGroup, { title: $t('Rare events') }),
+      h('div', { class: 'rw-list' }, eventRow),
+      h(ListGroup, { title: $t('Income') }),
       incomeRows.length
-        ? h('div', { class: 'rows' }, incomeRows)
+        ? h('div', { class: 'rw-list' }, incomeRows)
         : h('p', { class: 'muted small', text: $t('No recurring income in the plan.') }),
       h('p', {
         class: 'muted small',
@@ -709,7 +705,7 @@ export function simulationPage(title, tabs = null) {
       null,
       null,
       controls(plan, sim, scenarioId),
-      h('p', { class: 'note sim-note' }, icon('info'), h('span', { text: DISCLAIMER() })),
+      h('p', { ...noteClass('note sim-note') }, icon('info'), h('span', { text: DISCLAIMER() })),
       runState(state, ready, sim, plan),
     ),
   );
@@ -747,14 +743,14 @@ export function simulationPage(title, tabs = null) {
 
 /** What the colours of the fan mean. */
 function fanLegend(compare, scenario) {
-  const item = (cls, text) => h('span', null, h('i', { class: cls }), text);
-  return h(
-    'div',
-    { class: 'legend static sim-legend' },
-    item('lg-mid', $t('Middle')),
-    item('lg-50', $t('Middle half of the futures')),
-    item('lg-90', $t('Nine in ten')),
-    item('lg-plan', $t('Your plan')),
-    compare ? item('lg-cmp', $t('What if: {0}', scenario.name)) : null,
-  );
+  return h(Legend, {
+    class: 'sim-legend',
+    items: [
+      { label: $t('Middle'), swatch: 'lg-mid' },
+      { label: $t('Middle half of the futures'), swatch: 'lg-50' },
+      { label: $t('Nine in ten'), swatch: 'lg-90' },
+      { label: $t('Your plan'), swatch: 'lg-plan' },
+      compare ? { label: $t('What if: {0}', scenario.name), swatch: 'lg-cmp' } : null,
+    ],
+  });
 }

@@ -15,10 +15,11 @@ import { info } from '../components/info.jsx';
 import { amt, card, chip, empty, page, row, segc } from '../components/layout.js';
 import { h } from '../dom.js';
 import { remove } from '../helpers.js';
-import { icon } from '../icons.js';
 import { itemModal, logPurchase } from '../modals/item.js';
 import { UI, curK, monthAt } from '../state.js';
 import { V } from './registry.js';
+import { ListGroup } from '../ds/ListGroup.jsx';
+import { Toolbar, ToolbarCount, ToolbarSearch, ToolbarSelect } from '../ds/Toolbar.jsx';
 
 /** Lines drawn per "page" of the log. */
 const LOG_PAGE = 200;
@@ -48,15 +49,14 @@ function matches(item, filter, budgetNames) {
 /** Search field, filters and sort. Typing redraws after a short pause so the field keeps up on long logs. */
 function toolbar(filter, budgets, shownCount, totalCount, shownSum) {
   let timer = 0;
-  const search = h('input', {
-    type: 'search',
+  const search = h(ToolbarSearch, {
     value: filter.text,
-    placeholder: $t('Search'),
-    'aria-label': $t('Search transactions'),
-    oninput: () => {
+    label: $t('Search transactions'),
+    onInput: event => {
       clearTimeout(timer);
+      const text = event.target.value;
       timer = setTimeout(() => {
-        filter.text = search.value;
+        filter.text = text;
         App.render();
         const again = document.querySelector('.logbar input[type=search]');
         if (again) {
@@ -66,21 +66,16 @@ function toolbar(filter, budgets, shownCount, totalCount, shownSum) {
       }, 150);
     },
   });
-  const select = (label, value, options, onChange) =>
-    h(
-      'select',
-      { class: 'lbar-btn lbar-select', 'aria-label': label, onchange: event => onChange(event.target.value) },
-      options.map(([optionValue, text]) => h('option', { value: optionValue, selected: optionValue === value, text })),
-    );
+  const select = (label, value, options, onChange) => h(ToolbarSelect, { label, value, options, onChange });
   const set = change => {
     Object.assign(filter, change);
     App.render();
   };
   const active = filter.text || filter.kind !== 'all' || filter.budget;
   return h(
-    'div',
-    { class: 'lbar logbar' },
-    h('label', { class: 'lbar-search' }, icon('search'), search),
+    Toolbar,
+    { class: 'logbar' },
+    search,
     select(
       $t('Type'),
       filter.kind,
@@ -108,21 +103,12 @@ function toolbar(filter, budgets, shownCount, totalCount, shownSum) {
       ],
       order => set({ order }),
     ),
-    h(
-      'span',
-      { class: 'lbar-count' },
-      active
+    h(ToolbarCount, {
+      text: active
         ? $t('{0} of {1} · {2}', shownCount, totalCount, signed(shownSum))
         : $t('{0} · {1}', plural(totalCount, 'entry'), signed(shownSum)),
-      active
-        ? h('button', {
-            type: 'button',
-            class: 'lbar-clear',
-            text: $t('Clear'),
-            onclick: () => set({ text: '', kind: 'all', budget: '' }),
-          })
-        : null,
-    ),
+      onClear: active ? () => set({ text: '', kind: 'all', budget: '' }) : null,
+    }),
   );
 }
 
@@ -162,29 +148,22 @@ V.items = () => {
         null,
         null,
         null,
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'grp-h grp-toggle' + (isClosed ? ' closed' : ''),
-            'aria-expanded': String(!isClosed),
-            title: isClosed ? $t('Show the lines') : $t('Hide the lines'),
-            onclick: () => {
-              UI.itemMonths[monthKey] = !isClosed;
-              App.render();
-            },
+        h(ListGroup, {
+          title: M.label(M.parse(monthKey), true),
+          count: plural(items.length, 'entry'),
+          open: !isClosed,
+          trailing: h('span', { class: 'num', text: signed(items.reduce((s, i) => s + signedAmount(i), 0)) }),
+          attrs: { title: isClosed ? $t('Show the lines') : $t('Hide the lines') },
+          onToggle: () => {
+            UI.itemMonths[monthKey] = !isClosed;
+            App.render();
           },
-          icon('right'),
-          h('span', { text: M.label(M.parse(monthKey), true) }),
-          h('span', { class: 'grp-n', text: plural(items.length, 'entry') }),
-          h('span', { class: 'grow' }),
-          h('span', { class: 'num', text: signed(items.reduce((s, i) => s + signedAmount(i), 0)) }),
-        ),
+        }),
         isClosed || !drawn.length
           ? null
           : h(
               'div',
-              { class: 'rows' },
+              { class: 'rw-list' },
               drawn.map(i =>
                 row({
                   title: i.name,

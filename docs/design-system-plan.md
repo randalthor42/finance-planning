@@ -57,7 +57,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ✅ | `feature/design-system` |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ✅ | `feature/design-system` |
 | 4 | Primitives: `Button` … `Field` | Small (phone budget rows, 44px fields on touch) | ✅ | `feature/design-system` |
-| 5 | Composites: `Card` … `Toast` | Small (phone dialogs) | ⬜ | |
+| 5 | Composites: `Card` … `Toast` | Small (phone dialogs and menus are bottom sheets) | ✅ | `feature/design-system` |
 | 6 | App shell | No | ⬜ | |
 | 7 | Views and modals to JSX and components | Small | ⬜ | |
 | 8 | Domain components: equation, design grid, charts, calendar, lock, QR, sync, simulation | No | ⬜ | |
@@ -325,8 +325,8 @@ Each uses the [component checklist](#component-done). The old helper becomes a w
 | `Segmented` | `segc`, `seg` field | `aria-pressed` kept | ✅ |
 | `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput` | `.inp`, `fieldEl` branches in `form.js` | 16px text and 44px on touch; no `DateInput` (days use `MonthPicker`) | ✅ |
 | `MoneyInput` | `moneyInp` | | ✅ |
-| `Select` | `select` field, toolbar pills | the field; toolbar pills move with Toolbar (Phase 5) | ✅ |
-| `MonthPicker` | `monthField`, `pickers.js` (4 raw buttons) | arrows and phone sheet come with Popover and Sheet (Phase 5) | ✅ |
+| `Select` | `select` field, toolbar pills | the field; toolbar pills became `ToolbarSelect` (Phase 5) | ✅ |
+| `MonthPicker` | `monthField`, `pickers.js` (4 raw buttons) | opens in `Popover` (Phase 5); arrow keys and a phone sheet come with the picker's own move (Phase 8) | ✅ |
 | `Field` | `.fld`, `.fld-l`, `.fld-h` | | ✅ |
 | `Spinner`, `Skeleton` | loading texts | not built: no screen waits long enough today (§8.34) | ⏭ |
 
@@ -336,22 +336,27 @@ Each uses the [component checklist](#component-done). The old helper becomes a w
 
 | Component | Replaces | Notes | Done |
 |---|---|---|---|
-| `Card` | `card`, `.card`, `.card-h` | container query host | ⬜ |
-| `KpiTile` | `tile`, `.kpi` | | ⬜ |
-| `Row`, `List`, `ListGroup` | `row`, `.row`, `.rows` | `.row` is used 36 times by tests | ⬜ |
-| `EmptyState` | `empty`, `.empty` | | ⬜ |
-| `Note` | `.note*`, `monthNotes.js` | 3 inline styles in `monthNotes.js` | ⬜ |
-| `Tabs` | `tabRow` | | ⬜ |
-| `Toolbar` | `listToolbar`, `.lbar*` | | ⬜ |
-| `DataTable` | `dataTable` | | ⬜ |
-| `Legend` | `.legend` | | ⬜ |
-| `Menu`, `Popover` | `ctxMenu`, `moreMenu`, `popover`, `addMenu.js` | action sheet on phones | ⬜ |
-| `Dialog`, `ConfirmDialog` | `modal`, `confirmModal` | full height on phones (visible change) | ⬜ |
-| `Form`, `FormSection`, rebuilt `formModal` | `form.js` (14 field types) | moves 12 modals at once (Phase 7) | ⬜ |
-| `Sheet` | `sheet.js`, `.sheet*` in `calendar.css` | | ⬜ |
-| `Toast` | `toast` | already uses the native `popover` | ⬜ |
-| `SortableList` | `sortable`, `grip` | | ⬜ |
-| `PageHeader` | heading part of `page()` | for the lock and welcome screens | ⬜ |
+| `Card` | `card`, `.card`, `.card-h` | `tone: 'off'` replaces `.card.off`; `main .rw-card` keeps `content-visibility` | ✅ |
+| `KpiTile` | `tile`, `.kpi` | and `Tile` (`.tiles`); eight hand-built KPI rows moved too | ✅ |
+| `Row`, `List`, `ListGroup` | `row`, `.row`, `.rows`, `.grp-h`, `.grp-toggle` | 55 test selectors moved with them; the month planner's folding group titles are `ListGroup` with `onToggle` | ✅ |
+| `EmptyState` | `empty`, `.empty` | | ✅ |
+| `Note` | `.note*` | notes built with `h()` take `noteClass()`; the tone also colours the text (the old `.warn` helper did); `monthNotes.js` inline styles left for Phase 7 | ✅ |
+| `Tabs` | `tabRow`, `.subnav`, `.sectabs` | levels `page` and `menu`; edges as `data-more` | ✅ |
+| `Toolbar` | `listToolbar`, `.lbar*`, `.listchip`, `.lbar-select` | `Toolbar`, `ToolbarSearch`, `ToolbarButton`, `ToolbarSelect`, `ToolbarCount`; Transactions uses them too | ✅ |
+| `DataTable` | `dataTable`, global `table`/`th`/`td` rules | scoped to `.rw-table`; `tr.dim` stays a page rule so it still mutes a coloured amount | ✅ |
+| `Legend` | `.legend`, `.legend.static` | the cash chart's month range keeps its pill look in `charts.css` | ✅ |
+| `Menu`, `Popover` | `ctxMenu`, `popover`, `.mpop*`, `.menu-h`, `.menu-sep` | an action sheet on touch phones (visible change); `moreMenu` and `addMenu.js` go through `ctxMenu`; the month grid's own classes (`.mpop-g`, `.mpop-f`, `.dpop-g`) move with `MonthPicker` in Phase 8 | ✅ |
+| `Dialog`, `ConfirmDialog` | `modal`, `confirmModal`, `.modal-h|b|f|e`, `.narrow` | a bottom sheet on phones sized to the form, swipe down to close (visible change); search docks at the top | ✅ |
+| `Form`, `FormSection`, rebuilt `formModal` | `form.js` (14 field types), `.form`, `.form-sec`, `.form-err` | `formModal` builds `Dialog` + `Form` + `FormSection` + `FormError`; custom modals use the classes until Phase 7 | ✅ |
+| `Sheet` | `sheet.js`, `.sheet*` in `calendar.css` | the calendar's day content keeps its own classes | ✅ |
+| `Toast` | `toast`, `.toast*` | a failure is `role="alert"` | ✅ |
+| `SortableList` | `sortable`, `grip`, `.grip`, `.drag` | the dragged row is `data-dragging`; the live announcement comes later | ✅ |
+| `PageHeader` | heading part of `page()` | for the lock and welcome screens | ✅ |
+
+Results (2026-12-12): unit tests 583 pass; `ds.ui.cjs` 62 checks (lists, tables, menus, popovers, dialogs, toasts,
+the phone sheet and its swipe). Screenshots against the Phase 4 commit: 154 same, 16 changed, all on phones and all
+intended: the five dialogs and search (bottom sheet; search at the top) and the two menus (action sheet). Every other
+browser suite ends exactly as on Phase 4 (same passes, same failures that predate the plan).
 
 ---
 
@@ -362,6 +367,11 @@ Each uses the [component checklist](#component-done). The old helper becomes a w
       `layout.css`.
 - [ ] Safe areas only in the shell, `Dialog` and `Sheet`.
 - [ ] `overlayHistory.js` stays the single owner of Back; every overlay component registers there.
+- [ ] `AppFooter` in the sidebar foot and the phone menu (Privacy, Terms, Licences, Privacy choices, version).
+- [ ] `LegalPage`, `Prose`, `Banner`, `ConsentBanner` (DESIGN_SYSTEM.md §8.36), in the catalogue with sample text.
+      The pages' texts and the consent step for Drive sync come with the feature that adds them (the owner writes the
+      policy); this phase builds the components and the `#/privacy`, `#/terms`, `#/licences` addresses only if a text
+      exists by then.
 
 ---
 
@@ -420,7 +430,8 @@ inline styles to remove; "Btn" is raw `h('button')`.
 
 ### Modals
 
-Modals built on `formModal` move when `formModal` is rebuilt in Phase 5. Check each after the switch:
+Modals built on `formModal` moved when `formModal` was rebuilt in Phase 5 (`Dialog` + `Form`). The screenshots cover
+the goal, trip, balances and row windows and the question; check each of the others in its Phase 7 pass:
 
 - [ ] `account.js`, `change.js`, `entry.js`, `goal.js`, `item.js`, `loan.js`, `recurring.js`, `wish.js`
 - [ ] `simOverride.js`, `backup.js`, `settings.js` (new plan in three steps), `appointment.js`
@@ -623,9 +634,13 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 | 2026-12-12 | `--z-top` (3000) for the skip link and the iOS status-bar strip, above the lock screen; levels between tokens are `calc()` of a token (the drawer is `--z-overlay + 1`, above its scrim). | §4.8 |
 | 2026-12-12 | Rings and edge lines (a `box-shadow` with no blur) are written in the component; only real shadows must be `--shadow-rest` / `--shadow-float`. `em` font sizes follow their parent and are allowed. | §4.7, §4.6 |
 | 2026-12-12 | Phase 2 screenshots reviewed: the palette and the rounding accepted as they are (no overrides; light canvas Slate 2). | §4.1 |
+| 2026-12-12 | The shell gets an `AppFooter`, and the system gets `LegalPage`, `Prose`, `Banner` and `ConsentBanner` for a privacy policy, terms, licences and GDPR consent (Phase 6). Consent is a browser preference, asked when a third party is about to be reached (Drive sync), with Accept and Decline of equal weight. | §8.35, §8.36 |
 | 2026-12-12 | No screenshot approval per phase: visible changes are checked by the agent (one screenshot run at the end of each phase, diffs looked at, intended ones noted here) and committed; the owner audits the look once the plan is done and lists changes to apply. | This plan |
 | 2026-12-12 | Phone editing windows are bottom sheets sized to the form, with a sticky footer above the keyboard; swipe, scrim and Back close at once only without changes (a stray swipe must never lose typed amounts). | §6, §8.29 |
 | 2026-12-12 | App icon, Android splash and APK config move to the palette's accent: Indigo 9 `#3e63dd` (dark loader Indigo 11 `#9eb1ff`). | `build/icons.js`, `build/apkConfig.js` |
+| 2026-12-12 | Menus are action sheets on touch phones and tablets (up to 56.25em): full-width 44px rows over a dimmed page; a tap on the page only closes the menu. With a mouse they stay at the pointer. | §6.2, §8.27 |
+| 2026-12-12 | Search on a phone docks at the top (`place: 'top'`), not at the bottom like the other windows: the keyboard is at the bottom and its results grow downwards. | §8.29 |
+| 2026-12-12 | Composites write state words of a page as they were (`done`, `off`, `click`, `dim`…) until the views move (Phase 7); variants and states of the components themselves are `data-*` and ARIA. | §3 |
 | 2026-12-12 | Text that used `--accent` now uses `--color-accent-text` (step 11): step 9 is a fill colour, 3.38:1 on a dark card. Chips and calendar marks write their text in step 12 on the soft fill. | §4.2 |
 
 ---

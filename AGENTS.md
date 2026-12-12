@@ -64,7 +64,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | An editing window (goal, loan, trip, bill, account, …) | `src/ui/modals/<name>.js` |
 | The menu, routing, rendering | `src/ui/app.js` |
 | Page addresses (`#/months/2026-12/days`), Back and Forward, Android's back button | `src/core/route.js` (pure: address ↔ view state), `src/ui/router.js` (history; `App.go` adds a step), `src/ui/overlayHistory.js` (windows, the bottom sheet and the phone menu close first) |
-| A shared widget (modal, form, chart, toast) | `src/ui/components/<name>.js`; buttons, chips, fields and pickers are design system components (`src/ui/ds/`) |
+| A shared widget (modal, form, chart, toast) | `src/ui/components/<name>.js`; buttons, chips, fields, pickers, cards, rows, tabs, tables, menus, dialogs, the bottom sheet and toasts are design system components (`src/ui/ds/`), and the files in `components/` keep the names the pages call them by |
 | How a month is calculated | `src/logic/projection.js` |
 | Loan schedule, payoff planner | `src/logic/loans.js` |
 | Trip costs across a payday | `src/logic/trips.js` |
@@ -106,7 +106,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | My calendar: own calendars, appointments, repeats, drafts (`plan.agenda`) | `src/models/agenda.js` (`normAgenda`), `src/logic/agenda.js`, `src/logic/occurrences.js`, `src/ui/views/agenda.js`, `src/ui/modals/appointment.js`; the activity log's sentences `src/state/agendaLog.js` |
 | Appointments whose money counts in the plan (`appt:<id>:<day>` lines) | the appointment block of `project()` in `src/logic/projection.js`; ticks follow edited days: `moveTicks` in `src/logic/agenda.js` |
 | Bill reminders (in the app, and the system's notifications while it is open) | `src/logic/reminders.js` (which, when) and `src/ui/reminders.js` (showing them) |
-| The calendar on phones: bottom sheet, swipes, hold-then-pull | `src/ui/components/sheet.js`, `src/ui/components/gestures.js`, `src/core/gesture.js` |
+| The calendar on phones: bottom sheet, swipes, hold-then-pull | `src/ui/ds/Sheet.jsx` (through `components/sheet.js`), `src/ui/components/gestures.js`, `src/core/gesture.js` |
 | Simulation (Monte Carlo of the months ahead, what-if scenarios) | `src/logic/sim/` (pure: fit, engine, backtest, risks), `src/models/sim.js` (`plan.sim`), `src/ui/views/simulation.js`, `SIMULATION.md`; loaded on demand: `src/services/lazySim.js` and `lazySimulation` in `vite.config.js` |
 | App lock: PIN, biometrics, encryption of the data on this device | `src/ui/lock.js` (screen and settings flow), `src/logic/lock.js` (rules), `src/services/pin.js` (hash, key, sealing), `src/services/biometric.js`, `src/services/lockConfig.js`, `src/ui/views/security.js` |
 | Money formatting and parsing | `src/core/format.js` |
@@ -115,7 +115,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | Translation machinery | `src/core/i18n.js` |
 | Colours, spacing, themes | `design/palette.json` (colours, then `npm run palette`) and `src/styles/tokens/` (scale, semantic colours, density; old names in `legacy.css`) |
 | The design system (tokens, palette, components, page layout, JSX): the target every UI change moves towards | `DESIGN_SYSTEM.md`; migration steps in `docs/design-system-plan.md` |
-| Design system components (`Page` and the layout primitives, `Text`, `Icon`, `Button`, `IconButton`, `Chip`, `Amount`, `ProgressBar`, `StatusDot`, `Switch`, `Checkbox`, `Segmented`, the inputs, `MoneyInput`, `Select`, `MonthPicker`, `Field`) | `src/ui/ds/` (one `.jsx` per component, exported from `index.js`; wrong props refused in dev and test by `assert.js`); styles in `src/styles/ds/`, base styles in `src/styles/base/`. The old helpers (`btn`, `chip`, `amt`, `bar`, `prow`, `segc`, `moneyInp`, `monthField`, `formModal`'s fields) call them; a button or chip still built with `h()` takes `btnClass()` / `chipClass()` |
+| Design system components (`Page` and the layout primitives, `Text`, `Icon`, `Button`, `IconButton`, `Chip`, `Amount`, `ProgressBar`, `StatusDot`, `Switch`, `Checkbox`, `Segmented`, the inputs, `MoneyInput`, `Select`, `MonthPicker`, `Field`; `Card`, `KpiTile`, `Row`, `List`, `ListGroup`, `EmptyState`, `Note`, `Tabs`, `Toolbar`, `DataTable`, `Legend`, `Menu`, `Popover`, `Dialog`, `Form`, `Sheet`, `Toast`, `SortableList`) | `src/ui/ds/` (one `.jsx` per component, exported from `index.js`; wrong props refused in dev and test by `assert.js`); styles in `src/styles/ds/`, base styles in `src/styles/base/`. The old helpers (`btn`, `chip`, `amt`, `bar`, `prow`, `segc`, `moneyInp`, `monthField`, `card`, `tile`, `row`, `empty`, `tabRow`, `listToolbar`, `dataTable`, `ctxMenu`, `popover`, `modal`, `confirmModal`, `formModal`, `toast`, `sortable`, `grip`) call them; a button, chip or note still built with `h()` takes `btnClass()` / `chipClass()` / `noteClass()` |
 | The design system catalogue (`#/ds`, development and test builds only) | `src/ui/ds/catalogue.jsx` |
 | Styles of a component | `src/styles/` (see `main.css` for the list and order) |
 | Data shapes for editor hints | `src/types.js` |

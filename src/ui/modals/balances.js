@@ -121,8 +121,8 @@ export function balancesModal() {
   };
   const body = h(
     'div',
-    { class: 'form' },
-    h('div', { class: 'form-sec', style: 'border:0;padding:0', text: $t('Balances') }),
+    { class: 'rw-form' },
+    h('div', { class: 'rw-form__section', style: 'border:0;padding:0', text: $t('Balances') }),
     accounts.length
       ? accounts.map(a =>
           h(
@@ -170,7 +170,7 @@ export function balancesModal() {
       ? [
           h(
             'div',
-            { class: 'form-sec' },
+            { class: 'rw-form__section' },
             $t('Already paid?'),
             ' ',
             info($t('Tick what has already left your account.')),
@@ -180,7 +180,7 @@ export function balancesModal() {
             { class: 'rw-field' },
             h(
               'div',
-              { class: 'rows recon' },
+              { class: 'rw-list recon' },
               lines.map(e => {
                 const c = h('input', {
                   type: 'checkbox',
@@ -194,14 +194,14 @@ export function balancesModal() {
                 });
                 return h(
                   'label',
-                  { class: 'row' },
+                  { class: 'rw-row' },
                   c,
                   h(
                     'span',
                     { class: 'grow' },
-                    h('span', { class: 't', text: e.label }),
+                    h('span', { class: 'rw-row__title', text: e.label }),
                     h('span', {
-                      class: 'd',
+                      class: 'rw-row__detail',
                       text: [e.date !== null ? D.label(e.date) : '', e.sub].filter(Boolean).join(' · '),
                     }),
                   ),
@@ -219,7 +219,7 @@ export function balancesModal() {
       ? [
           h(
             'div',
-            { class: 'form-sec' },
+            { class: 'rw-form__section' },
             $t('Still to spend from budgets'),
             ' ',
             info($t('What you still expect to spend. The rest is logged as one spend.')),

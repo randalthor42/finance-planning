@@ -141,10 +141,10 @@
   justify-self: start;
 }
 /* delete one day, the following days or every day: three answers and Cancel, wrapping on a narrow window */
-.agenda-scope .modal-f {
+.agenda-scope .rw-dialog__foot {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
-.agenda-scope .modal-f .sp {
+.agenda-scope .rw-dialog__foot .sp {
   flex: 1 1 0;
 }

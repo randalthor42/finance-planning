@@ -13,7 +13,7 @@ import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
 import { listState, listToolbar } from '../components/listToolbar.js';
 import { applyQuery } from '../../logic/listQuery.js';
-import { card, tabbedPage } from '../components/layout.js';
+import { card, noteClass, tabbedPage } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
 import { tabRow } from '../components/tabRow.js';
@@ -87,7 +87,7 @@ V.tools = () => {
   };
   const days = v => (rate > 0 ? $t('{0} working days', fmtNum(Math.round((v / rate / 8) * 10) / 10)) : '');
   const out = h('div', { class: 'preview' });
-  const two = (...x) => h('div', { class: 'form', style: 'margin-bottom:10px' }, x);
+  const two = (...x) => h('div', { class: 'rw-form', style: 'margin-bottom:10px' }, x);
   const fld = (label, k, ph, o) =>
     h(
       'label',
@@ -181,7 +181,7 @@ V.tools = () => {
             ? h('p', { class: 'muted', text: $t('Type an amount.') })
             : h(
                 'div',
-                { class: 'note ' + (k === null ? 'warn' : k === currentMonth ? 'good' : 'info') },
+                { ...noteClass('note ' + (k === null ? 'warn' : k === currentMonth ? 'good' : 'info')) },
                 icon(k === null ? 'alert' : 'check'),
                 h('div', {
                   class: 'grow',

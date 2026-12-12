@@ -393,7 +393,7 @@ export const App = {
       console.error(error);
       content = h(
         'section',
-        { class: 'card' },
+        { class: 'rw-card' },
         h('h2', { text: $t('This page could not be shown') }),
         h('p', {
           class: 'muted',

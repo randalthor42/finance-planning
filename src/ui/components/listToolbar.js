@@ -1,7 +1,8 @@
 /**
  * @file The toolbar above a list or table, on one compact line: search, filter chips, a sort button, and while the
  * list is narrowed "12 of 64 · Clear" (v0.9 audit, C12).
- * The rows themselves are filtered and sorted by applyQuery in logic/listQuery.js; this file only draws the controls.
+ * The rows themselves are filtered and sorted by applyQuery in logic/listQuery.js; this file keeps each list's state
+ * and draws the controls with the design system's Toolbar (ui/ds/Toolbar.jsx).
  *
  * Usage (one config object per list):
  *   const query = listState('bills', { sort: null });
@@ -13,10 +14,9 @@ import { $t } from '../../core/i18n.js';
 import { isFiltered, optionLabel } from '../../logic/listQuery.js';
 import { App } from '../app.js';
 import { h } from '../dom.js';
-import { icon } from '../icons.js';
 import { UI } from '../state.js';
 import { ctxMenu, popover } from './popover.js';
-import { chipClass } from './layout.js';
+import { Toolbar, ToolbarButton, ToolbarCount, ToolbarSearch } from '../ds/Toolbar.jsx';
 
 /** The query of one list for this visit, created with `defaults` the first time. */
 export function listState(id, defaults = {}) {
@@ -73,16 +73,14 @@ function filterChip(id, query, field, values) {
       );
     });
   return h(
-    'button',
+    ToolbarButton,
     {
-      type: 'button',
-      ...chipClass('listchip' + (picked.length ? ' acc' : '')),
-      'data-focus': 'filter:' + field.key,
-      'aria-haspopup': 'dialog',
-      onclick: event => open(event.currentTarget),
+      menu: true,
+      active: picked.length > 0,
+      attrs: { 'data-focus': 'filter:' + field.key, 'aria-haspopup': 'dialog' },
+      onClick: event => open(event.currentTarget),
     },
     picked.length ? $t('{0}: {1}', field.label, picked.length) : field.label,
-    icon('right'),
   );
 }
 
@@ -106,14 +104,11 @@ function sortButton(id, query, byKey, sorts, customSort) {
   const same = (a, b) => (!a && !b) || (a && b && a.key === b.key && !!a.descending === !!b.descending);
   const current = options.find(([sort]) => same(sort, query.sort)) || options[0];
   return h(
-    'button',
+    ToolbarButton,
     {
-      type: 'button',
-      class: 'lbar-btn',
-      'data-focus': 'sort',
-      'aria-haspopup': 'menu',
-      title: $t('Sort'),
-      onclick: event =>
+      icon: 'sort',
+      attrs: { 'data-focus': 'sort', 'aria-haspopup': 'menu', title: $t('Sort') },
+      onClick: event =>
         ctxMenu(
           event,
           options.map(([sort, label]) => [
@@ -125,7 +120,6 @@ function sortButton(id, query, byKey, sorts, customSort) {
           ]),
         ),
     },
-    icon('sort'),
     h('span', { text: current[1] }),
   );
 }
@@ -162,13 +156,11 @@ export function listToolbar({
   }
   const byKey = Object.fromEntries(fields.map(field => [field.key, field]));
   let timer = 0;
-  const search = h('input', {
-    type: 'search',
+  const search = h(ToolbarSearch, {
     value: query.text,
-    placeholder: $t('Search'),
-    'aria-label': $t('Search this list'),
-    'data-focus': 'search',
-    oninput: event => {
+    label: $t('Search this list'),
+    attrs: { 'data-focus': 'search' },
+    onInput: event => {
       clearTimeout(timer);
       const text = event.target.value;
       timer = setTimeout(() => {
@@ -188,27 +180,20 @@ export function listToolbar({
     });
   const sum = sumKey && result.sums[sumKey] !== undefined ? ' · ' + signed(result.sums[sumKey]) : '';
   return h(
-    'div',
-    { class: 'lbar', 'data-list': id },
-    h('label', { class: 'lbar-search' }, icon('search'), search),
+    Toolbar,
+    { attrs: { 'data-list': id } },
+    search,
     chips,
     sortButton(id, query, byKey, sorts, customSort),
     filtered
-      ? h(
-          'span',
-          { class: 'lbar-count' },
-          $t('{0} of {1}', result.shown, result.total) + sum,
-          h('button', {
-            type: 'button',
-            class: 'lbar-clear',
-            text: $t('Clear'),
-            onclick: () => {
-              query.text = '';
-              query.filters = {};
-              App.render();
-            },
-          }),
-        )
+      ? h(ToolbarCount, {
+          text: $t('{0} of {1}', result.shown, result.total) + sum,
+          onClear: () => {
+            query.text = '';
+            query.filters = {};
+            App.render();
+          },
+        })
       : null,
   );
 }

@@ -1,0 +1,14 @@
+/* EmptyState (DESIGN_SYSTEM.md §8.21): centred, the title in the text colour, the explanation muted, one button. */
+.rw-empty {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.rw-empty b {
+  display: block;
+  color: var(--color-text);
+  margin-bottom: var(--space-half);
+}
+.rw-empty .rw-btn {
+  margin-top: var(--space-3);
+}

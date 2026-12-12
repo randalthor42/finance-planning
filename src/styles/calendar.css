@@ -348,7 +348,7 @@
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--cal-c);
 }
-.row.tentative .t {
+.rw-row.tentative .rw-row__title {
   font-style: italic;
 }
 /* the time of an appointment, before its title */
@@ -452,10 +452,10 @@
 .cal-ph .grow {
   flex: 1;
 }
-.cal-panel .rows > .row:first-child {
+.cal-panel .rw-list > .rw-row:first-child {
   border-top: 0;
 }
-.cal .row > .cal-dot {
+.cal .rw-row > .cal-dot {
   margin: 0 var(--space-1);
 }
 .cal-none {
@@ -474,7 +474,7 @@
 .cal-aday.today .cal-ah b {
   color: var(--color-accent-text);
 }
-.cal-aday .row {
+.cal-aday .rw-row {
   border-top: 0;
 }
 .cal-cap {
@@ -696,7 +696,7 @@
 }
 
 /* "+2 more": the day's lines in a pop-up */
-.mpop.cal-pop {
+.rw-popover.cal-pop {
   width: 300px;
 }
 .cal-pop-l {
@@ -736,59 +736,6 @@
   transition: transform var(--dur-fast) ease;
 }
 
-html.sheet-lock {
-  overflow: hidden;
-}
-.sheet-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-popover);
-  background: var(--scrim);
-  opacity: 0;
-  transition: opacity var(--dur-base) ease;
-  touch-action: none;
-}
-.sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  flex-direction: column;
-  height: var(--sheet-full, 90vh);
-  max-width: 680px;
-  margin: 0 auto;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
-  outline: none;
-  transition: transform var(--dur-slow) cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.sheet.dragging {
-  transition: none;
-}
-.sheet-in {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-/* the head is where the sheet is held to be dragged, in any state */
-.sheet-grab {
-  padding: var(--space-1) var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--line);
-  touch-action: none;
-  cursor: grab;
-}
-.sheet-handle {
-  display: block;
-  width: 40px;
-  height: 4px;
-  margin: var(--space-1) auto var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--line-2);
-}
 .sheet-h,
 .sheet-sub {
   display: flex;
@@ -805,19 +752,6 @@ html.sheet-lock {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-/* peeking, the list does not scroll: a drag anywhere moves the sheet; open, it scrolls */
-.sheet-body {
-  flex: 1;
-  min-height: 0;
-  padding: var(--space-2) var(--space-3) var(--space-5);
-  overflow: hidden;
-  overscroll-behavior: contain;
-  touch-action: none;
-}
-.sheet[data-state='full'] .sheet-body {
-  overflow: auto;
-  touch-action: pan-y;
 }
 .sheet-day {
   margin: var(--space-1) 0 var(--space-2);
@@ -838,7 +772,7 @@ html.sheet-lock {
   border-style: dashed;
   border-left-style: solid;
 }
-.sheet .grow {
+.rw-sheet .grow {
   flex: 1;
   min-width: 0;
 }
@@ -864,9 +798,4 @@ html.sheet-lock {
 }
 .sheet-acts {
   margin-top: var(--space-2);
-}
-/* a sheet sliding away lets taps through to the page at once */
-.sheet.closing,
-.sheet-scrim.closing {
-  pointer-events: none;
 }

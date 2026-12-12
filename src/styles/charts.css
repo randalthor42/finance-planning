@@ -48,56 +48,6 @@
   border-radius: var(--radius-sm);
   display: inline-block;
 }
-.legend {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.legend button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid var(--line);
-  background: none;
-  border-radius: var(--radius-pill);
-  padding: var(--space-half) var(--space-2);
-  font-size: var(--fs-caption);
-  color: var(--text);
-}
-/* a series that is switched off: like the calendar's legend, readable text (WCAG AA), struck through, an empty swatch.
-   Only the series buttons: the month range (.rw-segmented) inside the legend has its own look */
-.legend > button[aria-pressed='false'] {
-  color: var(--faint);
-  text-decoration: line-through;
-}
-.legend > button[aria-pressed='false'] i {
-  opacity: 0.35;
-}
-.legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-sm);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: var(--space-2);
-  margin: var(--space-2) 0;
-}
-.tile {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-}
-.tile .l {
-  font-size: var(--fs-label);
-  color: var(--muted);
-}
-.tile .v {
-  font-weight: var(--fw-semibold);
-  font-variant-numeric: tabular-nums;
-}
 details.more > summary {
   cursor: pointer;
   color: var(--color-accent-text);
@@ -132,19 +82,6 @@ details.more > summary {
   }
 }
 
-/* a legend that only explains colours (no toggles) */
-.legend.static {
-  margin-top: var(--space-2);
-}
-.legend.static span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-caption);
-  color: var(--muted);
-  margin-right: var(--space-4);
-}
-
 /* chart text keeps its real size: the svg is drawn at the width of its box (charts.js, sized) */
 .chart svg[width] {
   width: 100%;
@@ -155,13 +92,20 @@ details.more > summary {
 }
 .chart-legend {
   align-items: center;
+  margin-top: var(--space-2);
 }
 .chart-range button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  background: none;
+  border-radius: var(--radius-pill);
   padding: var(--space-half) var(--space-2);
   font-size: var(--fs-caption);
+  color: var(--text);
 }
-/* .legend button (above) is a page rule, so it wins over the Segmented look in the ds layer: the chosen range gets its
-   raised surface back here */
+/* the month range inside the cash chart's legend: smaller than a plain Segmented, the chosen range raised */
 .chart-range button[aria-pressed='true'] {
   background: var(--surface);
   box-shadow: var(--shadow);

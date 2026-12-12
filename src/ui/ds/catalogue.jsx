@@ -5,11 +5,37 @@
  * stylesheet ships for it.
  */
 import { btn } from '../components/button.js';
+import { toast } from '../components/toast.js';
 import { h, Fragment } from '../dom.js';
 import { ICON_NAMES } from '../icons.js';
 import { V } from '../views/registry.js';
 import {
   Amount,
+  Card,
+  DataTable,
+  EmptyState,
+  Form,
+  FormSection,
+  Grip,
+  KpiTile,
+  Legend,
+  List,
+  ListGroup,
+  Menu,
+  NOTE_TONES,
+  Note,
+  Row,
+  SortableList,
+  Tabs,
+  Toolbar,
+  ToolbarButton,
+  ToolbarCount,
+  ToolbarSearch,
+  ToolbarSelect,
+  confirmDialog,
+  ctxMenu,
+  openDialog,
+  popover,
   BUTTON_VARIANTS,
   Button,
   CHIP_TONES,
@@ -101,7 +127,7 @@ const BOX = 'padding: var(--space-2); border-radius: var(--radius-md); backgroun
  */
 function Section({ title, children }) {
   return (
-    <section class="card" data-ds={title}>
+    <section class="rw-card" data-ds={title}>
       <Stack gap={4}>
         <h2>{title}</h2>
         {children}
@@ -399,7 +425,7 @@ function Forms() {
         <Tick label="Mark Rent as paid" />
       </Inline>
       <Segmented options={kinds} value="budget" onChange={nothing} label="Kind" />
-      <form class="form">
+      <Form>
         <Field label="Name" hint="As it appears on the statement">
           <TextInput placeholder="Rent, groceries…" />
         </Field>
@@ -430,7 +456,176 @@ function Forms() {
         <Field label="Notes">
           <TextArea placeholder="Optional." />
         </Field>
-      </form>
+      </Form>
+    </Section>
+  );
+}
+
+/** Sample rows for the list, table and sortable samples. */
+const BILLS = [
+  { name: 'Rent', detail: 'Housing · on the 2nd', amount: -950 },
+  { name: 'Groceries', detail: 'Budget · every month', amount: -360 },
+  { name: 'Gym', detail: 'Health · on the 15th', amount: -35 },
+];
+
+/** @returns {HTMLElement} Cards, key figures, notes and the empty state. */
+function Cards() {
+  const nothing = () => {};
+  return (
+    <Section title="Cards">
+      <Grid min="12rem">
+        <KpiTile label="Safe to spend now" value="€1,274" tone="good" sub="keeps every month above your cushion" />
+        <KpiTile label="Debt" value="€7,139" sub="Not paid off within this plan" />
+        <Card title="A card" subtitle="With a subtitle and an action." actions={<Button label="Edit" size="sm" />}>
+          <Text role="body">Its body.</Text>
+        </Card>
+        <Card title="Switched off" tone="off">
+          <Text role="body">Recessed and muted.</Text>
+        </Card>
+      </Grid>
+      <Stack gap={2}>
+        {NOTE_TONES.map(tone => (
+          <Note tone={tone} text={`A ${tone} note.`} />
+        ))}
+      </Stack>
+      <EmptyState
+        title="No trips yet"
+        text="Plan a trip to see what it costs across your paydays."
+        action={{ label: 'Plan a trip', onClick: nothing }}
+      />
+    </Section>
+  );
+}
+
+/** @returns {HTMLElement} A list with group titles, a sortable list, tabs, a legend, a toolbar and a table. */
+function Lists() {
+  const nothing = () => {};
+  const columns = [
+    { label: 'Name', value: bill => bill.name, cell: bill => bill.name },
+    { label: 'Detail', align: 'left', cell: bill => bill.detail },
+    { label: 'Amount', value: bill => bill.amount, cell: bill => <Amount value={bill.amount} format="signed" /> },
+  ];
+  return (
+    <Section title="Lists">
+      <Tabs
+        label="Sample tabs"
+        items={[
+          { id: 'one', label: 'Calendar' },
+          { id: 'two', label: 'Storage' },
+          { id: 'three', label: 'Security' },
+        ]}
+        value="one"
+        onChange={nothing}
+      />
+      <Toolbar>
+        <ToolbarSearch label="Search this list" onInput={nothing} />
+        <ToolbarButton menu active onClick={nothing}>
+          Category: 2
+        </ToolbarButton>
+        <ToolbarSelect
+          label="Order"
+          value="new"
+          options={[
+            ['new', 'Newest first'],
+            ['old', 'Oldest first'],
+          ]}
+          onChange={nothing}
+        />
+        <ToolbarCount text="2 of 3" onClear={nothing} />
+      </Toolbar>
+      <List>
+        <ListGroup title="Bills" trailing="−€985" />
+        {BILLS.map(bill => (
+          <Row
+            title={bill.name}
+            detail={bill.detail}
+            trailing={<Amount value={bill.amount} format="signed" />}
+            onOpen={nothing}
+            onDelete={nothing}
+          />
+        ))}
+        <ListGroup title="Income" count="1 of 2 received" open onToggle={nothing} trailing="+€2,400" />
+      </List>
+      <SortableList name="ds-sample" selector=".rw-row" onMove={nothing}>
+        {BILLS.map(bill => (
+          <Row title={bill.name} leading={<Grip />} trailing={<Amount value={bill.amount} format="signed" />} />
+        ))}
+      </SortableList>
+      <Legend
+        items={[
+          { label: 'Cash', color: '--s-cash', fixed: true },
+          { label: 'Savings', color: '--s-save', on: true, onToggle: nothing },
+          { label: 'Debt', color: '--s-debt', on: false, onToggle: nothing },
+        ]}
+      />
+      <Legend
+        items={[
+          { label: 'Below zero', color: '--bad' },
+          { label: 'Under cushion', color: '--warn' },
+        ]}
+      />
+      <DataTable rows={BILLS} columns={columns} sort={{ column: 2, descending: false }} onSort={nothing} />
+    </Section>
+  );
+}
+
+/**
+ * A menu drawn in place (a real one floats at the pointer).
+ * @param {{ items: Array<*> }} props
+ * @returns {HTMLDivElement}
+ */
+function MenuSample({ items }) {
+  const menu = h(Menu, { items });
+  menu.style.position = 'static';
+  menu.style.width = 'max-content';
+  return menu;
+}
+
+/** @returns {HTMLElement} Buttons that open each overlay: a menu, a popover, a dialog, a question and a toast. */
+function Overlays() {
+  const nothing = () => {};
+  const items = ['Section', ['Edit', nothing], ['Move to next month', nothing], '-', ['Delete', nothing, 'danger']];
+  const openForm = () =>
+    openDialog({
+      title: 'Add a savings goal',
+      body: (
+        <Form>
+          <Field label="Name">
+            <TextInput placeholder="Emergency fund" />
+          </Field>
+          <FormSection title="Optional" />
+          <Field label="Target" span="half">
+            <MoneyInput value={0} onChange={nothing} />
+          </Field>
+        </Form>
+      ),
+      foot: [<span class="sp" />, <Button label="Save" variant="primary" />],
+    });
+  const openPopover = event =>
+    popover(event.currentTarget, 'Explanation', pop => {
+      pop.append(<p>A popover holds a short explanation or a picker.</p>);
+    });
+  return (
+    <Section title="Overlays">
+      <Inline gap={2}>
+        <Button label="Menu" attrs={{ 'data-ds-open': 'menu' }} onClick={event => ctxMenu(event, items)} />
+        <Button label="Popover" attrs={{ 'data-ds-open': 'popover' }} onClick={openPopover} />
+        <Button label="Dialog" attrs={{ 'data-ds-open': 'dialog' }} onClick={openForm} />
+        <Button
+          label="Question"
+          attrs={{ 'data-ds-open': 'confirm' }}
+          onClick={() =>
+            confirmDialog({
+              title: 'Delete this?',
+              text: 'This cannot be undone.',
+              confirmLabel: 'Delete',
+              onConfirm: nothing,
+            })
+          }
+        />
+        <Button label="Toast" attrs={{ 'data-ds-open': 'toast' }} onClick={() => toast('Saved')} />
+      </Inline>
+      <MenuSample items={items} />
     </Section>
   );
 }
@@ -462,6 +657,9 @@ function Catalogue() {
       <Buttons />
       <Status />
       <Forms />
+      <Cards />
+      <Lists />
+      <Overlays />
     </Page>
   );
 }

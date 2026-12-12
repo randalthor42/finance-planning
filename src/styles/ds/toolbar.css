@@ -1,0 +1,105 @@
+/* Toolbar (DESIGN_SYSTEM.md §8.24): one compact line, small pill controls, no full-width fields. The search widens
+   while it is used; the count and Clear are pushed to the right. */
+.rw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.rw-toolbar__search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  width: 180px;
+  transition: width var(--dur-fast);
+}
+.rw-toolbar__search:focus-within {
+  width: 240px;
+  border-color: var(--color-accent);
+}
+.rw-toolbar__search .rw-icon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  flex: none;
+}
+.rw-toolbar__search input {
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-small);
+  width: 100%;
+  min-width: 0;
+}
+.rw-toolbar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rw-toolbar__button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.rw-toolbar__button .rw-icon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+/* the small arrow of a button that opens a choice */
+.rw-toolbar__button .rw-toolbar__arrow {
+  width: 12px;
+  height: 12px;
+  transform: rotate(90deg);
+}
+/* a select drawn as a pill, with its own small arrow */
+.rw-toolbar__select {
+  appearance: none;
+  max-width: 150px;
+  text-overflow: ellipsis;
+  padding-right: var(--space-5);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) 13px,
+    calc(100% - 8px) 13px;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.rw-toolbar__count {
+  margin-left: auto;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.rw-toolbar__clear {
+  margin-left: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-toolbar__search {
+    transition: none;
+  }
+}

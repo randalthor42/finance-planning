@@ -94,8 +94,8 @@ export function importPreview(read, from = 'file') {
     const [badge, detail] = describe(s);
     return h(
       'div',
-      { class: 'row', 'data-merge': s.status },
-      h('div', { class: 'grow' }, h('div', { class: 't', text: s.name }), h('div', { class: 'd', text: detail })),
+      { class: 'rw-row', 'data-merge': s.status },
+      h('div', { class: 'grow' }, h('div', { class: 'rw-row__title', text: s.name }), h('div', { class: 'rw-row__detail', text: detail })),
       badge,
     );
   });
@@ -108,7 +108,7 @@ export function importPreview(read, from = 'file') {
           'Merge keeps the newest version of every entry from both sides: entries only here stay, entries only there are added. Or add its plans as separate copies and change nothing here.',
         ),
       }),
-      h('div', { class: 'rows', 'data-import-preview': '' }, lines),
+      h('div', { class: 'rw-list', 'data-import-preview': '' }, lines),
       merged.localChanged
         ? null
         : h('p', {

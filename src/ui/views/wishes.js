@@ -26,6 +26,7 @@ import { designable } from '../components/designPages.js';
 import { isDesigning } from '../components/designGrid.js';
 import { V } from './registry.js';
 import { Switch } from '../ds/Switch.jsx';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 /** This page offers Design mode (see components/designPages.js). */
 const DESIGN = designable('wishes', $t('Wishlist'));
@@ -209,10 +210,10 @@ V.wishes = () => {
     }
     return h(
       'section',
-      { class: 'card' },
+      { class: 'rw-card' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           { style: 'min-width:0' },
@@ -237,7 +238,7 @@ V.wishes = () => {
         ),
       ),
       Wd.note ? h('p', { class: 'small tnotes' }, linkify(Wd.note)) : null,
-      h('div', { class: 'rows' }, rows),
+      h('div', { class: 'rw-list' }, rows),
       Wd.flex
         ? null
         : h(
@@ -307,13 +308,7 @@ V.wishes = () => {
     title: label,
     w: 4,
     minW: 2,
-    el: h(
-      'div',
-      { class: 'kpi' },
-      h('div', { class: 'l', text: label }),
-      h('div', { class: 'v', text: value }),
-      h('div', { class: 's', text: sub }),
-    ),
+    el: h(KpiTile, { label, value, sub }),
   });
   /** The grid cards for the wishes: "nothing matches", the table, or one card per wish. */
   const wishItems = () => {

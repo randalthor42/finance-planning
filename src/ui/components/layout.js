@@ -3,7 +3,7 @@
  */
 import { money } from '../../core/format.js';
 import { $t } from '../../core/i18n.js';
-import { btn, btnClass, ibtn } from './button.js';
+import { btnClass, ibtn } from './button.js';
 import { designGrid, designToggle } from './designGrid.js';
 import { ctxMenu } from './popover.js';
 import { h } from '../dom.js';
@@ -11,9 +11,13 @@ import { remove } from '../helpers.js';
 import { icon } from '../icons.js';
 import { UI } from '../state.js';
 import { Amount } from '../ds/Amount.jsx';
+import { Card } from '../ds/Card.jsx';
+import { EmptyState } from '../ds/EmptyState.jsx';
+import { Tile } from '../ds/KpiTile.jsx';
 import { Chip } from '../ds/Chip.jsx';
 import { Page } from '../ds/Page.jsx';
 import { ProgressBar, ProgressRow } from '../ds/Progress.jsx';
+import { Row } from '../ds/Row.jsx';
 import { Segmented } from '../ds/Segmented.jsx';
 
 /* --- 6.8 shared view pieces --- */
@@ -48,34 +52,26 @@ export const tabbedPage = (title, sub, acts, tabs, ...body) =>
  */
 export const designPage = (key, title, sub, acts, cards, options = {}) =>
   page(title, sub, [acts, designToggle(key)], options.before, designGrid(key, cards, options));
-export const card = (title, sub, right, ...body) =>
-  h(
-    'section',
-    { class: 'card' },
-    title
-      ? h(
-          'div',
-          { class: 'card-h' },
-          h('div', null, h('h2', { text: title }), sub ? h('p', { text: sub }) : null),
-          right,
-        )
-      : null,
-    ...body,
-  );
-export const empty = (title, text, label, fn) =>
-  h(
-    'div',
-    { class: 'empty' },
-    h('b', { text: title }),
-    text,
-    label ? h('div', null, btn(label, fn, 'primary', 'plus')) : null,
-  );
 /**
- * An amount of money, through Amount (ui/ds/Amount.jsx).
- * @param {number} n
- * @param {boolean} [plain] Written without a sign and never coloured; otherwise signed, money coming in in green.
- * @returns {HTMLSpanElement}
+ * A card, through Card (ui/ds/Card.jsx).
+ * @param {string} [title] Without one, the card has no head.
+ * @param {string|Node} [sub] The subtitle.
+ * @param {Node|Array<Node>} [right] Actions in the head.
+ * @param {...Node} body
+ * @returns {HTMLElement}
  */
+export const card = (title, sub, right, ...body) => h(Card, { title, subtitle: sub, actions: right }, ...body);
+
+/**
+ * An empty state, through EmptyState (ui/ds/EmptyState.jsx).
+ * @param {string} title
+ * @param {string|Node} [text]
+ * @param {string} [label] The button's label; with `fn`, a primary button with a plus.
+ * @param {function(MouseEvent): void} [fn]
+ * @returns {HTMLDivElement}
+ */
+export const empty = (title, text, label, fn) =>
+  h(EmptyState, { title, text, action: label ? { label, onClick: fn } : null });
 export const amt = (n, plain) => h(Amount, plain ? { value: n } : { value: n, format: 'signed', tone: 'auto' });
 
 /** The old tone names of chips and bars, and the tone each is now (`over` is a budget gone past its amount). */
@@ -112,6 +108,27 @@ export function chipClass(className) {
   return { class: props.class ? `rw-chip ${props.class}` : 'rw-chip', 'data-tone': props.tone || null };
 }
 
+/** The tones a note takes, by their old class names. */
+const NOTE_TONES = new Set(['info', 'good', 'warn', 'bad']);
+
+/**
+ * The class and tone of a note still built with `h(…)` (one with its own icon and body).
+ * @param {string} [className] Old classes: a tone (`info`, `good`, `warn`, `bad`) and any page class.
+ * @returns {{ class: string, 'data-tone'?: string }}
+ */
+export function noteClass(className) {
+  const rest = [];
+  let tone = null;
+  for (const word of String(className || '').split(/\s+/)) {
+    if (NOTE_TONES.has(word)) {
+      tone = word;
+    } else if (word && word !== 'note') {
+      rest.push(word);
+    }
+  }
+  return { class: rest.length ? `rw-note ${rest.join(' ')}` : 'rw-note', 'data-tone': tone };
+}
+
 /**
  * A chip, through Chip (ui/ds/Chip.jsx).
  * @param {string} text
@@ -119,14 +136,25 @@ export function chipClass(className) {
  * @returns {HTMLSpanElement}
  */
 export const chip = (text, tone) => h(Chip, { text, ...toneProps(tone) });
-export const tile = (l, v, className, s) =>
-  h(
-    'div',
-    { class: 'tile' },
-    h('div', { class: 'l', text: l }),
-    h('div', { class: 'v ' + (className || ''), text: v }),
-    s ? h('div', { class: 's', text: s }) : null,
-  );
+/**
+ * A small figure inside a card, through Tile (ui/ds/KpiTile.jsx).
+ * @param {string} l The label.
+ * @param {string} v The figure.
+ * @param {string} [className] An old tone class (`good`, `bad`, `warn`, `muted`).
+ * @param {string} [s] The line under it.
+ * @returns {HTMLDivElement}
+ */
+export const tile = (l, v, className, s) => h(Tile, { label: l, value: v, sub: s, tone: figureTone(className) });
+
+/**
+ * The tone of a figure from an old class name.
+ * @param {string} [className] `good`, `bad`, `warn`, `muted`, or nothing.
+ * @returns {'none'|'good'|'bad'|'warn'|'muted'}
+ */
+export function figureTone(className) {
+  const word = String(className || '').trim();
+  return ['good', 'bad', 'warn', 'muted'].includes(word) ? word : 'none';
+}
 /**
  * A progress bar, through ProgressBar (ui/ds/Progress.jsx).
  * @param {number} pct How full, in percent.
@@ -156,64 +184,32 @@ export const prow = (name, right, pct, className, onclick) =>
 export const segc = (opts, current, fn) =>
   h(Segmented, { options: opts.map(([value, label]) => ({ value, label })), value: current, onChange: fn });
 /**
- * One line of a list. With `onclick`, the title is a real button whose click area covers the whole row (a "stretched"
- * button, see .row-go): a click anywhere on the row opens it, the keyboard reaches it with Tab, and the buttons and
- * tick boxes inside the row stay separate controls a screen reader can reach (a row that is itself a button would
- * hide them: "nested interactive").
+ * One line of a list, through Row (ui/ds/Row.jsx). With `onclick`, the title is a real button stretched over the row;
+ * with `menu` or `del`, a right click opens the row's actions.
+ * @param {{ title: string|Node, desc?: string|Node, right?: Node, onclick?: function(MouseEvent): void, cls?: string,
+ *   left?: Node, chips?: Node|Array<Node>, extra?: Node, del?: function(): void, menu?: Array }} options The old
+ *   option names: `desc` is the detail line, `right` what ends the row, `left` what leads it, `cls` the page's state
+ *   words (`done`, `off`, `wrap`).
+ * @returns {HTMLDivElement}
  */
 export function row({ title, desc: description, right, onclick, cls: className, left, chips, extra, del, menu }) {
-  const go = onclick
-    ? h(
-        'button',
-        {
-          type: 'button',
-          class: 'row-go',
-          onclick,
-          onkeydown: e => {
-            if (e.key === 'Delete' && del) {
-              e.preventDefault();
-              del();
-            }
-          },
-        },
-        title,
-      )
-    : title;
-  const r = h(
-    'div',
-    { class: 'row ' + (onclick ? 'click ' : '') + (className || '') },
-    left,
-    h(
-      'div',
-      { class: 'grow' },
-      h('div', { class: 't' }, go, ' ', chips),
-      description ? h('div', { class: 'd', text: description }) : null,
-      extra,
-    ),
-    right,
-    del
-      ? h(
-          'button',
-          {
-            type: 'button',
-            class: 'rowdel',
-            'aria-label': $t('Delete {0}', typeof title === 'string' ? title : ''),
-            title: $t('Delete'),
-            onclick: e => {
-              e.stopPropagation();
-              del();
-            },
-          },
-          icon('trash'),
-        )
-      : null,
-  );
+  const element = h(Row, {
+    title,
+    detail: description,
+    leading: left,
+    chips,
+    trailing: right,
+    extra,
+    onOpen: onclick,
+    onDelete: del,
+    class: String(className || '').trim() || null,
+  });
   if (menu || del) {
-    r.addEventListener('contextmenu', e =>
+    element.addEventListener('contextmenu', e =>
       ctxMenu(e, [onclick ? [$t('Edit'), onclick] : null, ...(menu || []), del ? [$t('Delete'), del, 'danger'] : null]),
     );
   }
-  return r;
+  return element;
 }
 export const mono = name => {
   let hue = 0;

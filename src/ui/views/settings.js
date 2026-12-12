@@ -44,10 +44,10 @@ const nameIn = (choices, value) => (choices.find(c => c[0] === value) || [value,
 const logRow = e =>
   h(
     'div',
-    { class: 'row' },
+    { class: 'rw-row' },
     h('span', { class: 'grow', text: maskMoney(e.text) }),
     h('span', {
-      class: 'd',
+      class: 'rw-row__detail',
       text: (d =>
         isNaN(d)
           ? ''
@@ -124,16 +124,21 @@ V.settings = () => {
   const tab = STABS.some(t => t[0] === UI.stab) ? UI.stab : 'general';
   const full = plans.length >= APP.maxPlans;
   const kv = (l, v) =>
-    h('div', { class: 'row' }, h('span', { class: 'grow muted', text: l }), h('span', { class: 'rw-amount', text: v }));
+    h(
+      'div',
+      { class: 'rw-row' },
+      h('span', { class: 'grow muted', text: l }),
+      h('span', { class: 'rw-amount', text: v }),
+    );
   const opt = (label, hint, control) =>
     h(
       'div',
-      { class: 'row opt' },
+      { class: 'rw-row opt' },
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 't', text: label }),
-        hint ? h('div', { class: 'd', text: hint }) : null,
+        h('div', { class: 'rw-row__title', text: label }),
+        hint ? h('div', { class: 'rw-row__detail', text: hint }) : null,
       ),
       control,
     );
@@ -163,7 +168,7 @@ V.settings = () => {
         btn($t('Edit'), settingsModal, 'primary sm', 'edit'),
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           kv($t('Name'), plan.name),
           kv($t('First month'), M.label(M.parse(settings.startMonth), true)),
           kv($t('Months planned'), String(settings.horizon)),
@@ -199,7 +204,7 @@ V.settings = () => {
         null,
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           opt(
             $t('Theme'),
             null,
@@ -237,7 +242,7 @@ V.settings = () => {
         null,
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           kv($t('Search'), $t('Ctrl + K')),
           kv($t('Undo'), $t('Ctrl + Z')),
           kv($t('Redo'), $t('Ctrl + Y  or  Ctrl + Shift + Z')),
@@ -259,7 +264,7 @@ V.settings = () => {
         null,
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           plans.map(x =>
             row({
               title: x.name,
@@ -391,7 +396,7 @@ V.settings = () => {
         $t('What changed in this browser, newest first. It is not part of exported backups.'),
         db.log.length ? btn($t('Clear'), () => Store.clearLog(), 'sm ghost') : null,
         db.log.length
-          ? h('div', { class: 'rows', style: 'max-height:70vh;overflow:auto' }, db.log.slice().reverse().map(logRow))
+          ? h('div', { class: 'rw-list', style: 'max-height:70vh;overflow:auto' }, db.log.slice().reverse().map(logRow))
           : h('p', { class: 'muted', text: $t('Nothing yet. Every change you make is listed here.') }),
       ),
     ],

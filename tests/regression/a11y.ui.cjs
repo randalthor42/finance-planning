@@ -63,7 +63,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   ok((await tabs.first().getAttribute('aria-selected')) === 'true', 'Home goes to the first month');
 
   // a row: its title is a button, the controls inside are separate
-  const row = pg.locator('.row.click').filter({ has: pg.locator('.rw-checkbox') }).first();
+  const row = pg.locator('.rw-row.click').filter({ has: pg.locator('.rw-checkbox') }).first();
   const go = row.locator('.row-go');
   ok((await go.count()) === 1 && (await go.evaluate(el => el.tagName)) === 'BUTTON', 'a row that opens something has a real button');
   await go.focus();
@@ -93,7 +93,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   await pg.keyboard.press('ArrowDown');
   ok((await pg.evaluate(() => +document.activeElement.dataset.day)) === d0 + 7, 'arrow keys move between the days of the calendar');
   await pg.keyboard.press('Shift+F10');
-  ok((await pg.locator('.mpop.menu').count()) === 1, 'Shift+F10 opens the day’s menu (no mouse needed to add something)');
+  ok((await pg.locator('.rw-menu').count()) === 1, 'Shift+F10 opens the day’s menu (no mouse needed to add something)');
   await pg.keyboard.press('Escape');
 
   /* ---------- screen readers ---------- */
@@ -121,7 +121,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
         }
       }
       // nothing with text in it is faded below AA by opacity (quiet things are quiet by colour)
-      for (const el of document.querySelectorAll('#main .cal-e.done, #main .cal-d.out, #main tr.dim td, #main .grp-n, #main .row.off, #main .card.off, #main .legend button')) {
+      for (const el of document.querySelectorAll('#main .cal-e.done, #main .cal-d.out, #main tr.dim td, #main .rw-group__count, #main .rw-row.off, #main .rw-card.off, #main .rw-legend > button')) {
         if (+getComputedStyle(el).opacity < 0.99 && el.textContent.trim()) {
           out.push('faded text: ' + el.className);
         }
@@ -169,8 +169,8 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   await phone.evaluate(() => App.go('agenda'));
   await phone.locator('[data-cal="agenda"] .cal-d[data-day]').nth(12).click();
   await phone.waitForTimeout(350);
-  ok((await phone.locator('.sheet').getByRole('button', { name: 'Add' }).count()) === 1, 'on a phone, a day’s "Add" menu is a button (no long press needed, as on iOS)');
-  ok((await phone.locator('.sheet').getAttribute('aria-modal')) === 'true' && !!(await phone.locator('.sheet').getAttribute('aria-label')), 'the day sheet is a named dialog');
+  ok((await phone.locator('.rw-sheet').getByRole('button', { name: 'Add' }).count()) === 1, 'on a phone, a day’s "Add" menu is a button (no long press needed, as on iOS)');
+  ok((await phone.locator('.rw-sheet').getAttribute('aria-modal')) === 'true' && !!(await phone.locator('.rw-sheet').getAttribute('aria-label')), 'the day sheet is a named dialog');
   await phone.keyboard.press('Escape');
   await phone.context().close();
 

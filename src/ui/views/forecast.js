@@ -19,6 +19,7 @@ import { UI, nowK } from '../state.js';
 import { simulation } from '../simRun.js';
 import { V } from './registry.js';
 import { simulationPage } from './simulation.js';
+import { Legend } from '../ds/Legend.jsx';
 
 /** The plan table: every month (or year) with what each part of the plan adds or takes. */
 function planTable(projection, now, yearly) {
@@ -345,12 +346,13 @@ V.forecast = () => {
   // the plain table explains its colours with a legend instead of a sentence
   const intro =
     type === 'plan'
-      ? h(
-          'div',
-          { class: 'legend static', style: 'margin-bottom:10px' },
-          h('span', null, h('i', { style: 'background:var(--bad)' }), $t('Below zero')),
-          h('span', null, h('i', { style: 'background:var(--warn)' }), $t('Under cushion')),
-        )
+      ? h(Legend, {
+          attrs: { style: 'margin-bottom:10px' },
+          items: [
+            { label: $t('Below zero'), color: '--bad' },
+            { label: $t('Under cushion'), color: '--warn' },
+          ],
+        })
       : h('p', { class: 'small muted', style: 'margin-bottom:10px' }, explanation, ' ', method ? info(method) : null);
 
   const download = () => {

@@ -20,7 +20,18 @@ import { calendar } from '../components/calendar.js';
 import { planCalendar } from '../components/calendarData.js';
 import { nextDays } from '../../logic/calendar.js';
 import { cashChart, netBars } from '../components/charts.js';
-import { amt, bar, budgetText, card, chip, designPage, prow, row } from '../components/layout.js';
+import {
+  amt,
+  bar,
+  budgetText,
+  card,
+  chip,
+  designPage,
+  figureTone,
+  noteClass,
+  prow,
+  row,
+} from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { monthField } from '../components/pickers.js';
 import { h } from '../dom.js';
@@ -41,6 +52,9 @@ import { reviewPeriod } from '../../logic/review.js';
 import { forecastScenario } from '../../logic/forecast.js';
 import { goodText, watchText } from './review.js';
 import { ProgressBar } from '../ds/Progress.jsx';
+import { KpiTile } from '../ds/KpiTile.jsx';
+import { ListGroup } from '../ds/ListGroup.jsx';
+import { Legend } from '../ds/Legend.jsx';
 
 /** The extra a month the loan tip tries, and the payoff planner starts with (UI.payExtra). */
 const LOAN_TIP_EXTRA = 50;
@@ -289,7 +303,7 @@ function insightsCard() {
   const notes = shown.map(insight =>
     h(
       'div',
-      { class: 'note ' + insight.tone },
+      { ...noteClass('note ' + insight.tone) },
       icon(insight.tone === 'good' ? 'check' : insight.tone === 'info' ? 'info' : 'alert'),
       h('div', { class: 'grow', text: insight.text }),
       insightAction(insight),
@@ -351,7 +365,7 @@ function affordCard() {
     const room = lowest.close - cush;
     const safe = h(
       'div',
-      { class: 'note info' },
+      { ...noteClass('note info') },
       icon('info'),
       h('div', { class: 'grow', text: roomText(room, k, lowest.k, cush) }),
     );
@@ -392,7 +406,7 @@ function affordCard() {
     res.replaceChildren(
       h(
         'div',
-        { class: 'note ' + v[0] },
+        { ...noteClass('note ' + v[0]) },
         icon(v[0] === 'good' ? 'check' : 'alert'),
         h('div', { class: 'grow', text: v[1] }),
         btn($t('Add to plan'), () => itemModal(null, { amount: a.amount, month: M.key(k) }), 'sm'),
@@ -511,7 +525,7 @@ function monthReviewCard() {
   });
   const paceEnd = pace.rows[pace.rows.length - 1];
   const line = (tone, iconName, text) =>
-    h('div', { class: 'note ' + tone }, icon(iconName), h('div', { class: 'grow', text }));
+    h('div', { ...noteClass('note ' + tone) }, icon(iconName), h('div', { class: 'grow', text }));
   return card(
     $t('How {0} is going', M.label(month.k, true)),
     null,
@@ -597,10 +611,10 @@ function nextToPayCard(month, due, today) {
   const parts = [];
   if (overdue.length) {
     parts.push(
-      h('div', { class: 'grp-h', text: $t('Past their date') }),
+      h(ListGroup, { title: $t('Past their date') }),
       h(
         'div',
-        { class: 'rows' },
+        { class: 'rw-list' },
         overdue.slice(0, 4).map(entry => dueRow(month.k, entry, true)),
       ),
       moreLine(overdue.length - 4),
@@ -613,7 +627,7 @@ function nextToPayCard(month, due, today) {
             tickOverdue(month.key, overdue);
             // the button goes with the lines it ticked: the keyboard focus moves to the card's title, not the page top
             requestAnimationFrame(() => {
-              const title = document.querySelector('[data-id="due"] .card h2');
+              const title = document.querySelector('[data-id="due"] .rw-card h2');
               if (title) {
                 title.tabIndex = -1;
                 title.focus({ preventScroll: true });
@@ -630,10 +644,10 @@ function nextToPayCard(month, due, today) {
   if (due.length) {
     const room = overdue.length ? 4 : 7;
     parts.push(
-      overdue.length ? h('div', { class: 'grp-h', text: $t('Still to pay') }) : null,
+      overdue.length ? h(ListGroup, { title: $t('Still to pay') }) : null,
       h(
         'div',
-        { class: 'rows' },
+        { class: 'rw-list' },
         due.slice(0, room).map(([monthIndex, entry]) => dueRow(monthIndex, entry, false)),
       ),
       moreLine(due.length - room),
@@ -679,7 +693,7 @@ function setupCard(plan) {
     null,
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       steps.map(step =>
         row({
           title: step.title,
@@ -745,14 +759,7 @@ V.overview = () => {
   const m = monthAt(currentMonth);
   const last = projection.months[summary.n - 1];
   const today = Store.day;
-  const kpi = (l, v, sub, className) =>
-    h(
-      'div',
-      { class: 'kpi' },
-      h('div', { class: 'l', text: l }),
-      h('div', { class: 'v ' + (className || ''), text: v }),
-      h('div', { class: 's', text: sub }),
-    );
+  const kpi = (l, v, sub, className) => h(KpiTile, { label: l, value: v, sub, tone: figureTone(className) });
   const debtFreeK = debtFreeFrom(projection, currentMonth);
   const lowCls = summary.min < 0 ? 'bad' : summary.min < plan.settings.cushion ? 'warn' : '';
   const safe = safeToSpendTile(projection, currentMonth, plan.settings.cushion);
@@ -919,12 +926,12 @@ V.overview = () => {
           $t('In minus out.'),
           null,
           netBars(),
-          h(
-            'div',
-            { class: 'legend static' },
-            h('span', null, h('i', { style: 'background:var(--s-cash)' }), $t('Surplus')),
-            h('span', null, h('i', { style: 'background:var(--bad)' }), $t('Spent more than came in')),
-          ),
+          h(Legend, {
+            items: [
+              { label: $t('Surplus'), color: '--s-cash' },
+              { label: $t('Spent more than came in'), color: '--bad' },
+            ],
+          }),
         ),
       ),
       later('review', $t('How {0} is going', M.label(currentMonth, true)), () => monthReviewCard()),
@@ -938,7 +945,7 @@ V.overview = () => {
               null,
               h(
                 'div',
-                { class: 'rows' },
+                { class: 'rw-list' },
                 soon.slice(0, 6).map(([k, e]) =>
                   row({
                     title: e.label,

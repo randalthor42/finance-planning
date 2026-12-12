@@ -113,7 +113,7 @@ export function searchModal() {
   if (!Store.plan) {
     return;
   }
-  const list = h('div', { class: 'rows searchres' });
+  const list = h('div', { class: 'rw-list searchres' });
   const input = h('input', {
     class: 'rw-input',
     type: 'search',
@@ -130,12 +130,12 @@ export function searchModal() {
   const resultRow = result =>
     h(
       'button',
-      { type: 'button', class: 'row click searchrow', onclick: () => choose(result) },
+      { type: 'button', class: 'rw-row click searchrow', onclick: () => choose(result) },
       h(
         'span',
         { class: 'grow' },
-        h('span', { class: 't', text: result.name }),
-        whenOf(result) ? h('span', { class: 'd', text: whenOf(result) }) : null,
+        h('span', { class: 'rw-row__title', text: result.name }),
+        whenOf(result) ? h('span', { class: 'rw-row__detail', text: whenOf(result) }) : null,
       ),
       chip(typeLabel(result.type)),
       result.amount !== null ? h('span', { class: 'rw-amount', text: money(result.amount) }) : null,
@@ -145,13 +145,13 @@ export function searchModal() {
       'button',
       {
         type: 'button',
-        class: 'row click searchrow',
+        class: 'rw-row click searchrow',
         onclick: () => {
           dialog.close();
           page.go();
         },
       },
-      h('span', { class: 'grow' }, h('span', { class: 't', text: page.name })),
+      h('span', { class: 'grow' }, h('span', { class: 'rw-row__title', text: page.name })),
       chip(page.where),
     );
   /** Pages first (there are few), then what is in the plan. */
@@ -194,6 +194,6 @@ export function searchModal() {
     }
   });
   draw();
-  dialog = modal({ title: $t('Search'), body: h('div', { class: 'searchbox' }, input, list) });
+  dialog = modal({ title: $t('Search'), place: 'top', body: h('div', { class: 'searchbox' }, input, list) });
   input.focus();
 }

@@ -65,7 +65,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const title = () => cal.locator('.cal-title b').textContent();
   const dayN = s => pg.evaluate(s => D.parse(s), s);
   const cell = async s => cal.locator(`.cal-d[data-day="${await dayN(s)}"]`);
-  const sheet = pg.locator('.sheet');
+  const sheet = pg.locator('.rw-sheet');
   const sheetState = () => sheet.getAttribute('data-state');
   const gridBox = async () => cal.locator('.cal-gw').boundingBox();
 
@@ -95,10 +95,10 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await tap(...(await center(await cell('2026-11-10'))));
   ok((await sheet.count()) === 1 && (await sheetState()) === 'peek', 'tapping a day opens it in a sheet that peeks up');
   ok((await sheet.locator('.sheet-t').textContent()).includes('10 Nov'), 'with the day as its title');
-  ok((await sheet.locator('.row', { hasText: 'Dentist' }).count()) === 1, 'and the lines of the day');
+  ok((await sheet.locator('.rw-row', { hasText: 'Dentist' }).count()) === 1, 'and the lines of the day');
   ok((await (await cell('2026-11-10')).getAttribute('aria-selected')) === 'true', 'the day is chosen in the grid');
   ok((await cal.locator('.cal-agenda').count()) === 1, 'the month list stays under the grid');
-  ok((await pg.locator('.sheet-scrim').count()) === 1, 'the page behind is dimmed');
+  ok((await pg.locator('.rw-sheet__scrim').count()) === 1, 'the page behind is dimmed');
   const box = await sheet.boundingBox();
   ok(box.y > 844 * 0.4 && box.y < 844 * 0.8, 'peeking: under half the screen (' + Math.round(844 - box.y) + ' px)');
 
@@ -129,7 +129,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await wait(300);
 
   // swipe it sideways: the next day
-  const [sx, sy] = await center(sheet.locator('.sheet-grab'));
+  const [sx, sy] = await center(sheet.locator('.rw-sheet__grab'));
   await swipe(sx + 120, sy, sx - 140, sy);
   ok((await sheet.locator('.sheet-t').textContent()).includes('11 Nov'), 'swiped to the left: the next day');
   ok((await (await cell('2026-11-11')).getAttribute('aria-selected')) === 'true', 'and the grid follows');
@@ -185,7 +185,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await tap(...(await center(await cell('2026-11-10'))));
   await pg.evaluate(() => App.go('trips'));
   await wait(300);
-  ok((await sheet.count()) === 0 && (await pg.locator('.sheet-scrim').count()) === 0, 'another page: no sheet left behind');
+  ok((await sheet.count()) === 0 && (await pg.locator('.rw-sheet__scrim').count()) === 0, 'another page: no sheet left behind');
   ok(await pg.evaluate(() => !document.documentElement.classList.contains('sheet-lock')), 'and the page scrolls');
 
   /* ---------- the Month planner: the same calendar, its month kept in step ---------- */

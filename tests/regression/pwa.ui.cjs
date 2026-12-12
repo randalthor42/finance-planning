@@ -65,7 +65,7 @@ function listen(page, into) {
       await page.goto('file://' + file);
       await page.getByText('Look around with a sample plan').click();
       await page.waitForTimeout(300);
-      ok((await page.locator('.kpi').count()) >= 4, `file (${label}): the app runs`);
+      ok((await page.locator('.rw-kpi').count()) >= 4, `file (${label}): the app runs`);
       ok((await page.locator('link[rel="manifest"]').count()) === 0, `file (${label}): no manifest linked`);
       const registrations = await page.evaluate(async () =>
         navigator.serviceWorker && navigator.serviceWorker.getRegistrations
@@ -169,7 +169,7 @@ function listen(page, into) {
     const plan = await page.evaluate(() => Store.plan.name);
     await ctx.setOffline(true);
     await page.reload();
-    await page.locator('.kpi').first().waitFor();
+    await page.locator('.rw-kpi').first().waitFor();
     ok((await page.evaluate(() => Store.plan && Store.plan.name)) === plan, 'offline: the app opens from the worker, with its plan');
     const qrOffline = await page.evaluate(async () => {
       const [{ drawFrame }, { decode }] = await Promise.all([loadQr('encode'), loadQr('decode')]);

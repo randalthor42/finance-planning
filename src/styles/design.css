@@ -55,7 +55,7 @@
 .designing .dg-item {
   border-radius: var(--r);
 }
-.designing .dg-item > .card {
+.designing .dg-item > .rw-card {
   content-visibility: visible;
 }
 .designing .dg-item:hover > :first-child,
@@ -164,7 +164,7 @@
   background: var(--accent-soft);
 }
 /* the size pop-up: width in columns, height in rows */
-.mpop.dg-pop {
+.rw-popover.dg-pop {
   width: auto;
   max-width: calc(100vw - 16px);
 }
@@ -216,7 +216,7 @@
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
-  .dg-item:has(> .kpi) {
+  .dg-item:has(> .rw-kpi) {
     grid-column: auto / span 1 !important;
   }
   .dg-cell,

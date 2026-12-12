@@ -13,7 +13,7 @@ import { MonthPicker } from '../ds/MonthPicker.jsx';
 const navRow = (title, prev, next) =>
   h(
     'div',
-    { class: 'mpop-h' },
+    { class: 'rw-popover__title' },
     h(
       'button',
       { type: 'button', ...btnClass('ghost icon'), 'aria-label': $t('Earlier'), onclick: prev },

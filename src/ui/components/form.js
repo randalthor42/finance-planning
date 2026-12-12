@@ -14,6 +14,7 @@ import { NumberInput, PasswordInput, TextArea, TextInput, TimeInput } from '../d
 import { Select } from '../ds/Select.jsx';
 import { Segmented } from '../ds/Segmented.jsx';
 import { Switch } from '../ds/Switch.jsx';
+import { Form, FormError, FormSection } from '../ds/Form.jsx';
 
 export const NOTE = {
   k: 'note',
@@ -23,7 +24,7 @@ export const NOTE = {
 };
 function fieldEl(f, v, ctx) {
   if (f.type === 'sec') {
-    return h('div', { class: 'form-sec', text: f.label });
+    return h(FormSection, { title: f.label });
   }
   // a block drawn by the caller; apply(changes) sets values, redraws the form and counts as an edit
   if (f.type === 'custom') {
@@ -255,8 +256,8 @@ function fieldEl(f, v, ctx) {
 export function formModal({ title, fields, values, onSave, onDelete, saveLabel, preview, extra, wide, auto }) {
   const v = { ...values };
   const fid = 'f' + uid();
-  const form = h('form', { class: 'form', id: fid, novalidate: true });
-  const err = h('div', { class: 'form-err', role: 'alert' });
+  const form = h(Form, { attrs: { id: fid } });
+  const err = h(FormError, {});
   const pv = preview ? h('div', { class: 'preview' }) : null;
   const A = autosaver(
     () => {

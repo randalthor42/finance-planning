@@ -1,0 +1,72 @@
+/* ListGroup (DESIGN_SYSTEM.md §8.20): the title over a group of rows, small capitals on the left, a total on the
+   right. A group that folds is a button with the same look; only a small arrow and a quiet count are added. */
+.rw-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: var(--space-4) 0 var(--space-half);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  font-weight: var(--fw-semibold);
+}
+.rw-group:first-child {
+  margin-top: 0;
+}
+button.rw-group {
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  text-align: left;
+  align-items: center;
+  min-height: 24px;
+}
+button.rw-group > svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  transform: rotate(90deg);
+  transition: transform var(--dur-fast);
+  color: var(--color-text-muted);
+}
+button.rw-group[data-fold='closed'] > svg {
+  transform: none;
+}
+button.rw-group:hover {
+  color: var(--color-text-muted);
+}
+button.rw-group:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.rw-group__count {
+  font-weight: var(--fw-regular);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-text-muted); /* quieter by colour, not by opacity: it stays readable (WCAG AA) */
+  margin-left: var(--space-1);
+}
+/* every tickable line of the group is ticked: the count becomes a short, settled "all paid" */
+.rw-group__count[data-all='true'] {
+  color: var(--color-good);
+}
+.rw-group__grow {
+  flex: 1 1 auto;
+}
+button.rw-group .num {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: 0;
+}
+@media (pointer: coarse) {
+  button.rw-group {
+    min-height: var(--size-hit);
+  }
+}

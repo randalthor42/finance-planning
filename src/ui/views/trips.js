@@ -242,7 +242,7 @@ V.trips = () => {
       null,
       h(
         'div',
-        { class: 'rows' },
+        { class: 'rw-list' },
         [...I.by]
           .sort((a, b) => a[0] - b[0])
           .map(([k, items]) =>
@@ -283,10 +283,10 @@ V.trips = () => {
     const bt = t.budget ? budgetTone(I.total, t.budget) : '';
     return h(
       'section',
-      { class: 'card tcard' + (t.on || t.kind === 'idea' ? '' : ' off') },
+      { class: 'rw-card tcard', 'data-tone': t.on || t.kind === 'idea' ? null : 'off' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           { class: 'grow', style: 'min-width:0' },
@@ -305,7 +305,7 @@ V.trips = () => {
       ),
       h(
         'div',
-        { class: 'tiles' },
+        { class: 'rw-tiles' },
         tile($t('Cost'), money(I.total)),
         tile($t('Budget'), t.budget ? money(t.budget) : '–'),
         t.budget

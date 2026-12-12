@@ -21,6 +21,7 @@ import { recModal } from '../modals/recurring.js';
 import { UI, curK, monthAt } from '../state.js';
 import { designable } from '../components/designPages.js';
 import { V } from './registry.js';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 /** What uses an account, as counts ("1 income · 12 bills"); the names are behind the "i". */
 function usedChips(account, plan) {
@@ -70,7 +71,7 @@ function accountCard(account, plan, projection, monthPosition, allAccounts) {
   );
   const header = h(
     'div',
-    { class: 'card-h' },
+    { class: 'rw-card__head' },
     h('div', { class: 'grow', style: 'min-width:0' }, h('h2', { text: account.name }), h('p', { text: typeName })),
     actions,
   );
@@ -79,7 +80,7 @@ function accountCard(account, plan, projection, monthPosition, allAccounts) {
     // the balance, and what uses the account: no share-of-money bar (it read as a warning)
     return h(
       'section',
-      { class: 'card acard' },
+      { class: 'rw-card acard' },
       header,
       h('div', { class: 'abig ' + (account.balance < 0 ? 'bad' : ''), text: money(account.balance) }),
       used,
@@ -96,7 +97,7 @@ function accountCard(account, plan, projection, monthPosition, allAccounts) {
     h('div', { class: 'aline' }, h('span', { class: 'muted', text: label }), h('span', { class: 'num', text: value }));
   return h(
     'section',
-    { class: 'card acard' },
+    { class: 'rw-card acard' },
     header,
     // a card is a debt: its big number is what is owed today, with how much of the limit is used under it
     h('div', { class: 'abig' }, money(owedNow), h('span', { class: 'abig-l', text: $t('owed') })),
@@ -255,7 +256,6 @@ V.accounts = () => {
         ),
       )
     : null;
-  const kpi = (label, value, sub) => h('div', { class: 'kpi' }, label, value, sub);
   const listView = UI.accountView === 'list';
   /** The grid cards for the accounts: the table, one card per account, or the empty state. */
   const accountItems = () => {
@@ -330,45 +330,42 @@ V.accounts = () => {
         title: $t('In your accounts'),
         w: 4,
         minW: 2,
-        el: kpi(
-          h(
-            'div',
-            { class: 'l' },
+        el: h(KpiTile, {
+          label: [
             $t('In your accounts'),
             info(
               $t(
                 'Bank accounts plus cash, as you last entered them. Ticking something as paid takes it out of the account it was paid from. “You have now” in the sum below is what the plan works out from this month’s paid lines; updating your balances makes the two the same.',
               ),
             ),
-          ),
-          h('div', { class: 'v ' + (spend < 0 ? 'bad' : ''), text: money(spend) }),
-          h('div', { class: 's', text: accountsNote(m, spend) }),
-        ),
+          ],
+          value: money(spend),
+          sub: accountsNote(m, spend),
+          tone: spend < 0 ? 'bad' : 'none',
+        }),
       },
       {
         id: 'kpi-available',
         title: $t('Available if needed'),
         w: 4,
         minW: 2,
-        el: kpi(
-          h('div', { class: 'l' }, $t('Available if needed'), info($t('Savings + unused credit after this month.'))),
-          h('div', { class: 'v', text: money(emergency) }),
-          h('div', {
-            class: 's',
-            text: owed ? $t('{0} owed on cards', money(owed)) : $t('savings and available credit'),
-          }),
-        ),
+        el: h(KpiTile, {
+          label: [$t('Available if needed'), info($t('Savings + unused credit after this month.'))],
+          value: money(emergency),
+          sub: owed ? $t('{0} owed on cards', money(owed)) : $t('savings and available credit'),
+        }),
       },
       {
         id: 'kpi-end',
         title: $t('{0} ends at', M.label(m.k)),
         w: 4,
         minW: 2,
-        el: kpi(
-          h('div', { class: 'l', text: $t('{0} ends at', M.label(m.k)) }),
-          h('div', { class: 'v ' + (m.close < 0 ? 'bad' : ''), text: money(m.close) }),
-          h('div', { class: 's', text: m.fix ? $t('after your balance check') : $t('from the plan only') }),
-        ),
+        el: h(KpiTile, {
+          label: $t('{0} ends at', M.label(m.k)),
+          value: money(m.close),
+          sub: m.fix ? $t('after your balance check') : $t('from the plan only'),
+          tone: m.close < 0 ? 'bad' : 'none',
+        }),
       },
       ...accountCards,
       // side by side with the card-payment note; on its own, across the page

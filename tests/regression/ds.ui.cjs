@@ -172,7 +172,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   ok(head && head.first && head.title === 'Savings goals' && head.actions > 0, 'Page: every page starts with its head, title and buttons');
   await page.evaluate(() => App.go('settings'));
   await page.waitForFunction(() => location.hash.startsWith('#/settings'));
-  ok((await page.locator('#main > .rw-page__head[data-tabs] > .subnav').count()) === 1, 'Page: a page with tabs keeps them in its head');
+  ok((await page.locator('#main > .rw-page__head[data-tabs] > .rw-tabs').count()) === 1, 'Page: a page with tabs keeps them in its head');
 
   /* ---------- focus ring and hidden text ---------- */
   await page.evaluate(() => App.go('goals'));
@@ -288,7 +288,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   ok(described === 'What it costs', 'Field: the hint describes its control');
   ok(/1[.,]234/.test(await fixture.getByRole('textbox', { name: 'Amount' }).inputValue()), 'MoneyInput: thousands separated as it is typed');
   await fixture.locator('.rw-monthpicker').click();
-  ok((await page.locator('.mpop .mpop-g button').count()) === 12, 'MonthPicker: opens a year of months');
+  ok((await page.locator('.rw-popover .mpop-g button').count()) === 12, 'MonthPicker: opens a year of months');
   await page.keyboard.press('Escape');
 
   /* ---------- the catalogue ---------- */
@@ -300,13 +300,75 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
     icons: document.querySelectorAll('#main .rw-icon').length,
   }));
   ok(catalogue.title === 'Design system', 'the catalogue opens at #/ds in a test build');
-  ok(catalogue.sections.join() === 'Colours,Space and radius,Type,Icons,Layout,Buttons,Status,Forms', 'the catalogue shows colours, scales, type, icons, layouts, buttons, status and forms: ' + catalogue.sections.join());
+  ok(catalogue.sections.join() === 'Colours,Space and radius,Type,Icons,Layout,Buttons,Status,Forms,Cards,Lists,Overlays', 'the catalogue shows colours, scales, type, icons, layouts, buttons, status, forms, cards, lists and overlays: ' + catalogue.sections.join());
   ok(catalogue.icons >= 41, `the catalogue shows every icon (${catalogue.icons})`);
   const truncated = await page.evaluate(() => {
     const element = document.querySelector('[data-ds-truncate]');
     return element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow === 'ellipsis';
   });
   ok(truncated, 'rw-truncate cuts a long line with an ellipsis');
+
+  /* ---------- composites (Phase 5): lists, tables and overlays ---------- */
+  const lists = await page.evaluate(() => {
+    const section = document.querySelector('[data-ds="Lists"]');
+    const sorted = section.querySelector('th[aria-sort="ascending"]');
+    return {
+      rows: section.querySelectorAll('.rw-list > .rw-row').length,
+      firstBorder: getComputedStyle(section.querySelector('.rw-list > .rw-row')).borderTopWidth,
+      fold: section.querySelector('button.rw-group')?.getAttribute('aria-expanded'),
+      tabs: section.querySelector('.rw-tabs [aria-current="page"]')?.textContent,
+      sorted: sorted ? sorted.textContent.trim() : null,
+      amountAlign: getComputedStyle(section.querySelector('.rw-table td:last-child')).textAlign,
+      headSticky: getComputedStyle(section.querySelector('.rw-table th')).position,
+      legendOff: getComputedStyle(section.querySelector('.rw-legend > button[aria-pressed="false"]')).textDecorationLine,
+      clear: section.querySelector('.rw-toolbar__clear')?.textContent,
+    };
+  });
+  ok(lists.rows === 3 && lists.firstBorder === '1px', 'List: rows under each other, a hairline above each row that follows a group title');
+  ok(lists.fold === 'true', 'ListGroup: a group that folds says whether its rows show');
+  ok(lists.tabs === 'Calendar', 'Tabs: the chosen tab is aria-current="page"');
+  ok(lists.sorted && lists.sorted.startsWith('Amount') && lists.amountAlign === 'right' && lists.headSticky === 'sticky', 'DataTable: the sorted column says so, amounts are right-aligned, the header sticks');
+  ok(lists.legendOff === 'line-through', 'Legend: a hidden series is struck through');
+  ok(lists.clear === 'Clear', 'Toolbar: a narrowed list offers Clear');
+
+  await page.locator('[data-ds-open="menu"]').click();
+  const menu = await page.evaluate(() => {
+    const open = document.querySelector('body > .rw-menu[role="menu"]');
+    return open && {
+      items: open.querySelectorAll('[role="menuitem"]').length,
+      title: open.querySelector('.rw-menu__title')?.textContent,
+      danger: getComputedStyle(open.querySelector('[data-danger]')).color !== getComputedStyle(open.querySelector('[role="menuitem"]')).color,
+      locked: document.documentElement.classList.contains('pop-lock'),
+    };
+  });
+  ok(menu && menu.items === 3 && menu.title === 'Section' && menu.danger && menu.locked, 'Menu: opens at the pointer with its items, a section title and a red delete; the page stops scrolling');
+  await page.keyboard.press('Escape');
+  ok((await page.locator('body > .rw-menu').count()) === 0, 'Menu: Escape closes it');
+  await page.locator('[data-ds-open="popover"]').click();
+  ok((await page.locator('.rw-popover[role="dialog"][aria-label="Explanation"]').count()) === 1, 'Popover: a named panel opens by its button');
+  await page.mouse.click(5, 5);
+  ok((await page.locator('.rw-popover').count()) === 1, 'Popover: a press outside it closes it (only the in-place menu sample is left)');
+
+  await page.locator('[data-ds-open="dialog"]').click();
+  const dialog = await page.evaluate(() => {
+    const open = document.querySelector('dialog.rw-dialog[open]');
+    return open && {
+      named: document.getElementById(open.getAttribute('aria-labelledby'))?.textContent,
+      section: open.querySelector('.rw-form__section')?.textContent,
+      handle: getComputedStyle(open.querySelector('.rw-dialog__handle')).display,
+    };
+  });
+  ok(dialog && dialog.named === 'Add a savings goal', 'Dialog: opens as a modal named by its title');
+  ok(dialog && dialog.section === 'Optional', 'Form: a FormSection divides the form');
+  ok(dialog && dialog.handle === 'none', 'Dialog: no grab bar on a desktop');
+  await page.keyboard.press('Escape');
+  ok((await page.locator('dialog[open]').count()) === 0, 'Dialog: Escape closes it');
+  await page.locator('[data-ds-open="confirm"]').click();
+  ok((await page.locator('dialog[open] .rw-dialog__foot .rw-btn[data-danger]', { hasText: 'Delete' }).count()) === 1, 'ConfirmDialog: the yes button is red');
+  await page.locator('dialog[open]').getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('[data-ds-open="toast"]').click();
+  ok((await page.locator('#toasts .rw-toast[role="status"]', { hasText: 'Saved' }).count()) === 1, 'Toast: a notice shows, announced politely');
+
   await page.getByRole('button', { name: 'Dark', exact: true }).click();
   const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   ok(dark === 'rgb(17, 17, 19)', 'the catalogue switches to the dark theme (Slate 1): ' + dark);
@@ -328,6 +390,26 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   ok(small.length === 0, 'touch: buttons, segments, switches and fields are 44px or taller' + (small.length ? ': ' + small.slice(0, 4).join(' | ') : ''));
   const inputText = await touchPage.evaluate(() => getComputedStyle(document.querySelector('#main .rw-input')).fontSize);
   ok(inputText === '16px', 'touch: fields use 16px text, so iOS does not zoom: ' + inputText);
+
+  /* a dialog on a phone is a bottom sheet as tall as its form; a swipe down on its head closes it */
+  await touchPage.locator('[data-ds-open="confirm"]').click();
+  await touchPage.waitForFunction(() => document.querySelector('dialog[open]').getAnimations().every(animation => animation.playState !== 'running'));
+  const sheet = await touchPage.evaluate(() => {
+    const open = document.querySelector('dialog.rw-dialog[open]');
+    const rect = open.getBoundingClientRect();
+    return { bottom: Math.round(rect.bottom), height: Math.round(rect.height), handle: getComputedStyle(open.querySelector('.rw-dialog__handle')).display };
+  });
+  ok(sheet.bottom === 844 && sheet.height < 400 && sheet.handle === 'block', `phone: a short dialog is a bottom sheet as tall as its content, with a grab bar (${sheet.height}px)`);
+  const sheetHead = await touchPage.locator('dialog[open] .rw-dialog__head h2').boundingBox();
+  const start = { x: sheetHead.x + sheetHead.width / 2, y: sheetHead.y + sheetHead.height / 2 };
+  const client = await touchPage.context().newCDPSession(touchPage);
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+  for (let step = 1; step <= 6; step++) {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: start.x, y: start.y + step * 30 }] });
+  }
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touchPage.waitForTimeout(100);
+  ok((await touchPage.locator('dialog[open]').count()) === 0, 'phone: a swipe down on the head closes a dialog with no changes');
   await phone.close();
 
   await browser.close();

@@ -748,7 +748,7 @@ export function calendar(options) {
           true,
         );
         pop.append(
-          h('div', { class: 'mpop-h' }, h('b', { text: longDay(n) })),
+          h('div', { class: 'rw-popover__title' }, h('b', { text: longDay(n) })),
           h(
             'div',
             { class: 'cal-pop-l' },
@@ -1029,7 +1029,7 @@ export function calendar(options) {
         list.length
           ? h(
               'div',
-              { class: 'rows' },
+              { class: 'rw-list' },
               list.map(ev => lineOf(ev, n)),
             )
           : h('p', { class: 'muted small cal-none', text: $t('Nothing on this day.') }),
@@ -1144,7 +1144,7 @@ export function calendar(options) {
           body: list.length
             ? h(
                 'div',
-                { class: 'rows' },
+                { class: 'rw-list' },
                 shown.map(ev => lineOf(ev, n)),
                 moreButton,
               )
@@ -1210,7 +1210,7 @@ export function calendar(options) {
           ),
           h(
             'div',
-            { class: 'rows' },
+            { class: 'rw-list' },
             list.map(ev => lineOf(ev, null)),
           ),
         );

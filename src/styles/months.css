@@ -75,58 +75,6 @@
   }
 }
 
-/* A group title in the month planner folds its lines away. It keeps the look of the plain title (.grp-h):
-   small capitals on the left, the total on the right. Only a small arrow and a quiet "paid" count are added. */
-.grp-toggle {
-  width: 100%;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font-family: inherit;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  text-align: left;
-  align-items: center;
-}
-.grp-toggle svg {
-  width: 11px;
-  height: 11px;
-  flex: none;
-  transform: rotate(90deg);
-  transition: transform var(--dur-fast);
-  color: var(--faint);
-}
-.grp-toggle.closed svg {
-  transform: none;
-}
-.grp-toggle:hover {
-  color: var(--muted);
-}
-.grp-toggle .grp-n {
-  font-weight: var(--fw-regular);
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--faint); /* quieter by colour, not by opacity: it stays readable (WCAG AA) */
-  margin-left: var(--space-1);
-}
-/* every tickable line of the group is ticked: the count becomes a short, settled "all paid" */
-.grp-toggle .grp-n.all {
-  color: var(--good);
-}
-.grp-toggle .num {
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: 0;
-}
-.grp-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-.grp-toggle .grow {
-  flex: 1 1 auto;
-}
-
 /* what the last check against real money found: a small date, one clear number, one short explanation */
 .fixnote .fix-when {
   font-size: var(--fs-caption);
@@ -273,10 +221,10 @@
   color: var(--muted);
 }
 /* a paid line steps back: its amount goes quiet too, and the tick stops being the loudest mark on the page */
-.row.done .rw-amount {
+.rw-row.done .rw-amount {
   color: var(--muted);
 }
-.row.done .rw-checkbox {
+.rw-row.done .rw-checkbox {
   accent-color: var(--muted);
 }
 

@@ -39,12 +39,6 @@ main {
 #toasts.pos-bl {
   inset: auto auto calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left));
 }
-dialog.modal {
-  max-height: calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));
-}
-.modal-in {
-  max-height: calc(100vh - 34px - var(--safe-top) - var(--safe-bottom));
-}
 @media (min-width: 56.26em) {
   .side {
     top: var(--safe-top);

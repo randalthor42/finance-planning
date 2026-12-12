@@ -14,6 +14,7 @@ import { btn } from '../components/button.js';
 import { modal } from '../components/modal.js';
 import { h } from '../dom.js';
 import { curK } from '../state.js';
+import { ListGroup } from '../ds/ListGroup.jsx';
 
 /** Upcoming one-offs shown at most: the soonest first. */
 const MAX_ITEMS = 100;
@@ -98,14 +99,14 @@ export function pinPicker() {
     h(
       'div',
       { class: 'agenda-pick-g' },
-      h('div', { class: 'grp-h', text: title }),
+      h(ListGroup, { title: title }),
       h(
         'div',
-        { class: 'rows' },
+        { class: 'rw-list' },
         records.map(r =>
           h(
             'label',
-            { class: 'row agenda-pick-r', 'data-name': r.name.toLowerCase() },
+            { class: 'rw-row agenda-pick-r', 'data-name': r.name.toLowerCase() },
             h('input', {
               type: 'checkbox',
               class: 'rw-checkbox',
@@ -115,8 +116,8 @@ export function pinPicker() {
             h(
               'div',
               { class: 'grow' },
-              h('div', { class: 't', text: r.name }),
-              h('div', { class: 'd', text: describe(r) }),
+              h('div', { class: 'rw-row__title', text: r.name }),
+              h('div', { class: 'rw-row__detail', text: describe(r) }),
             ),
           ),
         ),

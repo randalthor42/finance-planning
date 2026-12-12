@@ -154,7 +154,7 @@ export function dueSoonCard() {
     btn($t('Reminder settings'), () => App.go('settings', { stab: 'reminders' }), 'sm ghost'),
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       list.map(r =>
         row({
           title: r.label,

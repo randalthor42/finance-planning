@@ -1,34 +1,43 @@
 /**
- * @file Short notifications (toasts) shown in a corner of the screen.
+ * @file Short notifications (toasts) shown in a corner of the screen: the region, how long each stays, and Undo. One
+ * toast is the design system's Toast (ui/ds/Toast.jsx).
  */
 import { maskMoney } from '../../core/format.js';
 import { $t } from '../../core/i18n.js';
 import { Store } from '../../state/store.js';
 import { $, h } from '../dom.js';
-import { icon } from '../icons.js';
+import { Toast } from '../ds/Toast.jsx';
 
-/** Short notification that disappears on its own. Shown above pop-ups too. o.undo adds an Undo button; o.kind: 'undo' | 'bad'. */
+/**
+ * Shows a short notice that disappears on its own, above pop-ups too; at most four are kept.
+ * @param {string} text What was just done. Amounts are hidden in it while amounts are hidden.
+ * @param {{ kind?: 'undo'|'bad', undo?: boolean }} [o] `undo` adds an Undo button (and leaves it longer); `kind`
+ *   gives the tone: `undo` (accent), `bad` (a failure), none (done).
+ * @returns {void}
+ */
 export function toast(text, o) {
   o = o || {};
   const box = $('#toasts');
-  const t = h(
-    'div',
-    { class: 'toast ' + (o.kind || ''), role: 'status' },
-    icon(o.kind === 'undo' ? 'undo' : o.kind === 'bad' ? 'alert' : 'check'),
-    // a toast says what was just done, amounts included: hidden amounts stay hidden in it too
-    h('span', { text: maskMoney(text) }),
-    o.undo
-      ? h('button', {
-          type: 'button',
-          text: $t('Undo'),
-          onclick: () => {
+  let tone = 'good';
+  if (o.kind === 'undo') {
+    tone = 'accent';
+  } else if (o.kind === 'bad') {
+    tone = 'bad';
+  }
+  const t = h(Toast, {
+    text: maskMoney(text),
+    tone,
+    action: o.undo
+      ? {
+          label: $t('Undo'),
+          onClick: () => {
             t.remove();
             Store.undo();
           },
-        })
+        }
       : null,
-    h('button', { type: 'button', class: 'tx', 'aria-label': $t('Dismiss'), onclick: () => t.remove() }, '×'),
-  );
+    onDismiss: () => t.remove(),
+  });
   box.append(t);
   while (box.children.length > 4) {
     box.firstChild.remove();

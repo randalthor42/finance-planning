@@ -9,7 +9,7 @@ import { REMINDER_DAYS } from '../../logic/reminders.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
-import { card, chip, segc } from '../components/layout.js';
+import { card, chip, noteClass, segc } from '../components/layout.js';
 import { toast } from '../components/toast.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
@@ -22,12 +22,12 @@ import { Switch } from '../ds/Switch.jsx';
 const option = (label, hint, control) =>
   h(
     'div',
-    { class: 'row opt' },
+    { class: 'rw-row opt' },
     h(
       'div',
       { class: 'grow' },
-      h('div', { class: 't', text: label }),
-      hint ? h('div', { class: 'd', text: hint }) : null,
+      h('div', { class: 'rw-row__title', text: label }),
+      hint ? h('div', { class: 'rw-row__detail', text: hint }) : null,
     ),
     control,
   );
@@ -64,16 +64,16 @@ function bioRow() {
   const cfg = Lock.cfg;
   const slot = h(
     'div',
-    { class: 'row opt' },
+    { class: 'rw-row opt' },
     h(
       'div',
       { class: 'grow' },
-      h('div', { class: 't', text: $t('Fingerprint or face') }),
-      h('div', { class: 'd', text: $t('Checking this device…') }),
+      h('div', { class: 'rw-row__title', text: $t('Fingerprint or face') }),
+      h('div', { class: 'rw-row__detail', text: $t('Checking this device…') }),
     ),
   );
   if (cfg.encrypt) {
-    slot.querySelector('.d').textContent = $t(
+    slot.querySelector('.rw-row__detail').textContent = $t(
       'Off while the data is encrypted: only your PIN can make the key that opens it.',
     );
     return slot;
@@ -130,7 +130,7 @@ export function securityCards() {
     // the person must know what the PIN does and does not do
     h(
       'p',
-      { class: 'note warn lock-note' },
+      { ...noteClass('note warn lock-note') },
       icon('alert'),
       h('span', {
         text: cfg.encrypt
@@ -144,7 +144,7 @@ export function securityCards() {
     ),
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       option(
         $t('PIN'),
         on
@@ -262,7 +262,7 @@ export function securityCards() {
     null,
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       option(
         $t('Hide amounts until tapped'),
         $t(
@@ -307,7 +307,7 @@ export function reminderCards() {
       null,
       h(
         'div',
-        { class: 'rows' },
+        { class: 'rw-list' },
         option(
           $t('Remind me of payments'),
           $t(

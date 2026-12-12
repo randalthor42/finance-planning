@@ -4,10 +4,10 @@
 html.locked #app,
 html.locked #toasts,
 html.locked .skip,
-html.locked .sheet,
-html.locked .sheet-scrim,
-html.locked .mpop,
-html.locked dialog.modal {
+html.locked .rw-sheet,
+html.locked .rw-sheet__scrim,
+html.locked .rw-popover,
+html.locked dialog.rw-dialog {
   visibility: hidden;
 }
 dialog.lockscreen {
@@ -87,6 +87,6 @@ dialog.lockscreen::backdrop {
   letter-spacing: 0.2em;
 }
 /* a payment whose day passed without a tick */
-.row.overdue .t {
+.rw-row.overdue .rw-row__title {
   color: var(--bad);
 }

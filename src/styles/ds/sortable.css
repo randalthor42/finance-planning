@@ -1,0 +1,41 @@
+/* SortableList (DESIGN_SYSTEM.md §8.32): a quiet grip that darkens on hover; the row being dragged lifts above the
+   others (raised surface, float shadow) and loses the hairline above it. */
+.rw-grip {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  padding: var(--space-1) var(--space-half);
+  cursor: grab;
+  touch-action: none;
+  border-radius: var(--radius-sm);
+  line-height: 0;
+}
+.rw-grip:hover {
+  color: var(--color-text);
+  background: var(--color-sunken);
+}
+[data-dragging] {
+  position: relative;
+  z-index: var(--z-sticky);
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-float);
+  border-radius: var(--radius-md);
+  border-top-color: transparent !important;
+  cursor: grabbing;
+}
+[data-dragging] .rw-grip {
+  cursor: grabbing;
+  color: var(--color-accent-text);
+}
+/* on touch the grip keeps its small icon; what reacts to a finger is 44 px around it (22 x 26 grows to 44 x 44) */
+@media (pointer: coarse) {
+  .rw-grip {
+    position: relative;
+  }
+  .rw-grip::before {
+    content: '';
+    position: absolute;
+    inset: -9px -11px;
+  }
+}

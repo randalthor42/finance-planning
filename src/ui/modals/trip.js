@@ -71,7 +71,7 @@ export function tripModal(id, preset, target = inPlan) {
       };
   const rows = h('div');
   const total = h('b', { class: 'num' });
-  const err = h('div', { class: 'form-err', role: 'alert' });
+  const err = h('div', { class: 'rw-form__error', role: 'alert' });
   const left = h('div', { class: 'preview', hidden: true });
   const opened = new Set(t.items.filter(i => i.note).map(i => i.id));
   const save = () => {
@@ -264,7 +264,7 @@ export function tripModal(id, preset, target = inPlan) {
       A.touch();
     },
   });
-  const opt = h('div', { class: 'form', style: 'grid-column:1/-1' });
+  const opt = h('div', { class: 'rw-form', style: 'grid-column:1/-1' });
   const toF = monthField({
     value: t.to,
     day: true,
@@ -357,7 +357,7 @@ export function tripModal(id, preset, target = inPlan) {
   );
   const body = h(
     'div',
-    { class: 'form' },
+    { class: 'rw-form' },
     target.draft
       ? h('div', {
           class: 'preview',
@@ -380,7 +380,7 @@ export function tripModal(id, preset, target = inPlan) {
       rows,
       h(
         'div',
-        { class: 'row', style: 'border:0;padding:4px 0' },
+        { class: 'rw-row', style: 'border:0;padding:4px 0' },
         btn(
           $t('Add a cost'),
           () => {

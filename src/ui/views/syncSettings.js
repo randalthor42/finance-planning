@@ -7,7 +7,7 @@ import { FMT } from '../../core/format.js';
 import { $t } from '../../core/i18n.js';
 import { Drive } from '../../state/driveSync.js';
 import { btn, btnClass } from '../components/button.js';
-import { card, chip } from '../components/layout.js';
+import { card, chip, noteClass } from '../components/layout.js';
 import { confirmModal } from '../components/modal.js';
 import { formModal } from '../components/form.js';
 import { toast } from '../components/toast.js';
@@ -181,9 +181,9 @@ function unlockModal() {
   });
 }
 
-const infoRow = (label, value) => h('div', { class: 'row' }, h('span', { class: 'grow muted', text: label }), value);
+const infoRow = (label, value) => h('div', { class: 'rw-row' }, h('span', { class: 'grow muted', text: label }), value);
 const note = (tone, ic, text) =>
-  h('div', { class: 'note ' + tone, style: 'margin-top:12px' }, icon(ic), h('div', { class: 'grow', text }));
+  h('div', { ...noteClass('note ' + tone), style: 'margin-top:12px' }, icon(ic), h('div', { class: 'grow', text }));
 
 /** "Turn on sync": Google's window opens from the click. */
 export function turnOnButton(label = $t('Turn on sync'), tone = 'primary') {
@@ -252,7 +252,7 @@ export function driveCard() {
   }
   const rows = h(
     'div',
-    { class: 'rows', 'data-drive-status': status },
+    { class: 'rw-list', 'data-drive-status': status },
     infoRow($t('Status'), chip(label, tone)),
     infoRow($t('Last synced'), h('span', { text: Drive.lastSync ? dateTimeText(Drive.lastSync) : $t('Not yet') })),
     infoRow($t('Encryption'), h('span', { text: encryptionText(status) })),

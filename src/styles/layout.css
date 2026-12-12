@@ -145,14 +145,6 @@ main[data-view='forecast'] {
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 }
 /* switched off (not counted in the plan): greyed by colour, so its text stays readable (WCAG AA) */
-.card.off {
-  background: var(--surface-2);
-  color: var(--muted);
-}
-.card.off :is(canvas, svg, .rw-progress) {
-  opacity: 0.55;
-  filter: grayscale(1);
-}
 
 /* the logo is a button that goes to the overview */
 .logobtn {
@@ -230,7 +222,7 @@ main[data-view='forecast'] {
   text-align: left;
   gap: var(--space-2);
 }
-.searchrow .d {
+.searchrow .rw-row__detail {
   display: block;
   font-size: var(--fs-caption);
   color: var(--muted);
@@ -244,7 +236,7 @@ main[data-view='forecast'] {
   margin-top: var(--space-4);
   align-items: stretch;
 }
-.rgrid > .card {
+.rgrid > .rw-card {
   margin: 0;
   height: 100%;
 }

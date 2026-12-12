@@ -33,7 +33,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const dayN = s => pg.evaluate(s => D.parse(s), s);
   const cell = async s => cal.locator(`.cal-d[data-day="${await dayN(s)}"]`);
   const dialog = () => pg.locator('dialog[open]').last();
-  const menuItem = name => pg.locator('.mpop.menu [role="menuitem"]', { hasText: name }).first();
+  const menuItem = name => pg.locator('.rw-menu [role="menuitem"]', { hasText: name }).first();
   const countDrafts = () => pg.evaluate(() => Store.plan.agenda.drafts.items.length + Store.plan.agenda.drafts.trips.length);
   const fill = async (label, value) => dialog().locator('.rw-field', { hasText: label }).first().locator('input').first().fill(value);
 
@@ -90,7 +90,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const sumBefore = await cal.locator('.cal-sum').textContent();
   const endBefore = await pg.evaluate(() => Store.proj.summary.end);
   await (await cell('2026-11-20')).click({ button: 'right' });
-  ok((await pg.locator('.mpop.menu .menu-h', { hasText: 'Draft' }).count()) === 1, 'the day menu has a section of drafts');
+  ok((await pg.locator('.rw-menu .rw-menu__title', { hasText: 'Draft' }).count()) === 1, 'the day menu has a section of drafts');
   await menuItem('Spending').click();
   ok(/draft/i.test(await dialog().locator('h2').textContent()), 'the window says it is a draft');
   await fill('Description', 'New TV');
@@ -196,7 +196,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await pg.evaluate(() => Store.proj.summary.end)) === endNow - 45, 'switched on, it counts in the plan');
   ok(!(await (await cell('2026-11-25')).locator('.cal-e', { hasText: 'Physio' }).getAttribute('class')).includes('tentative'), 'and is drawn as certain');
   await pg.evaluate(() => { UI.mview = 'list'; App.go('months'); });
-  const line = pg.locator('.row', { hasText: 'Physio' });
+  const line = pg.locator('.rw-row', { hasText: 'Physio' });
   ok((await line.count()) === 1 && (await line.textContent()).includes('45'), 'the Month planner has it as a line of November');
   await line.click();
   ok((await dialog().locator('h2').textContent()) === 'Edit appointment', 'which opens the appointment');
@@ -244,7 +244,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await cal.getAttribute('data-mode')) === 'mobile', 'a phone gets the compact month');
   ok((await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, 'nothing sticks out sideways');
   ok(
-    (await cal.locator('.cal-agenda .row', { hasText: 'Dentist' }).count()) === 1,
+    (await cal.locator('.cal-agenda .rw-row', { hasText: 'Dentist' }).count()) === 1,
     'the month list under the grid has the appointments',
   );
   await pg.screenshot({ path: path.join(SHOTS, 'agenda-phone.png'), fullPage: true });

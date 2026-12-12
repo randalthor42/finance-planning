@@ -73,7 +73,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await ov.locator('.cal-lg', { hasText: 'Bills' }).click();
   // a day, a line, a new spend
   await ov.locator(`.cal-d[data-day="${rentDay}"]`).locator('.cal-n').click();
-  ok(await ov.locator('.cal-panel .row .t', { hasText: 'Rent' }).count() === 1, 'choosing a day lists its lines');
+  ok(await ov.locator('.cal-panel .rw-row .rw-row__title', { hasText: 'Rent' }).count() === 1, 'choosing a day lists its lines');
   const quick = await pg.evaluate(d => {
     const cal = document.querySelector('[data-cal="overview"]');
     const grid = cal.querySelector('.cal-grid');
@@ -90,7 +90,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   }, rentDay);
   ok(quick.sameGrid && quick.focusKept && quick.selected === 'true' && quick.oneSelected === 1 && quick.tabStops === 1, 'choosing another day changes only that: same grid, focus kept, one day chosen ' + JSON.stringify(quick));
   ok(quick.closed && quick.focusBack, 'closing the day gives the focus back to the day');
-  await ov.locator('.cal-panel .row', { hasText: 'Rent' }).click();
+  await ov.locator('.cal-panel .rw-row', { hasText: 'Rent' }).click();
   ok(await pg.locator('dialog[open]').count() === 1, 'a line opens its window');
   await pg.keyboard.press('Escape');
   const free = first.start + 20;
@@ -103,8 +103,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok(await ov.locator('.cal-add').count() === 0, 'no "+" on a day of another month');
   await ov.locator(`.cal-d[data-day="${free}"]`).hover();
   // "+" opens what can be added on that day
-  ok(await pg.locator('.mpop.menu button', { hasText: 'Add an expense' }).count() === 1, '"+" opens the add menu');
-  await pg.locator('.mpop.menu button', { hasText: 'Add an expense' }).click();
+  ok(await pg.locator('.rw-menu button', { hasText: 'Add an expense' }).count() === 1, '"+" opens the add menu');
+  await pg.locator('.rw-menu button', { hasText: 'Add an expense' }).click();
   await pg.getByPlaceholder('Water, trousers, concert tickets…').fill('Cal test');
   await pg.locator('dialog input[inputmode=decimal]').first().pressSequentially('12');
   await pg.locator('dialog').getByRole('button', { name: 'Save', exact: true }).click();
@@ -161,21 +161,21 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await pg.screenshot({ path: path.join(SHOTS, 'cal-planner.png'), fullPage: true });
   // the other two modes still work
   await pg.getByRole('button', { name: 'By type', exact: true }).click();
-  ok(await pg.locator('.grp-toggle').count() > 0 && await pg.locator('[data-cal="months"]').count() === 0 && await pg.locator('.cal-view').count() === 0, 'By type still works');
+  ok(await pg.locator('button.rw-group').count() > 0 && await pg.locator('[data-cal="months"]').count() === 0 && await pg.locator('.cal-view').count() === 0, 'By type still works');
   await pg.getByRole('button', { name: 'Day by day', exact: true }).click();
   ok(await pg.locator('.day').count() >= 28, 'Day by day still works');
 
   /* ================= context menus: add, tick off, skip, copy, delete ================= */
   await pg.evaluate(() => { UI.mview = 'calendar'; App.go('months', { month: null }); });
-  const menu = () => pg.locator('.mpop.menu button').allTextContents();
-  const pick = label => pg.locator('.mpop.menu button', { hasText: label }).first().click();
+  const menu = () => pg.locator('.rw-menu button').allTextContents();
+  const pick = label => pg.locator('.rw-menu button', { hasText: label }).first().click();
   const chip = t => mc.locator('.cal-e', { hasText: t }).first();
   const undo = () => pg.locator('#toasts').getByRole('button', { name: 'Undo' }).last().click();
   const entry = label => pg.evaluate(l => { const e = Store.proj.months[0].entries.find(x => x.label === l); return e ? { amount: e.amount, paid: e.paid, skipped: !!e.skipped } : null; }, label);
   // a line: the menu fits what it is
   await chip('Rent').click({ button: 'right' });
   ok(JSON.stringify(await menu()) === JSON.stringify(['Edit', 'Mark as paid', 'Skip this month', 'Delete']), 'a bill: ' + (await menu()).join(' | '));
-  ok(await pg.locator('.mpop.menu button.danger').count() === 1, 'deleting is drawn red');
+  ok(await pg.locator('.rw-menu__item[data-danger]').count() === 1, 'deleting is drawn red');
   await pick('Mark as paid');
   ok((await entry('Rent')).paid && await chip('Rent').evaluate(e => e.classList.contains('done')), 'Mark as paid ticks it off');
   await chip('Rent').click({ button: 'right' });
@@ -192,7 +192,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await chip('Salary').click({ button: 'right' });
   ok((await menu()).includes('Mark as received'), 'money in says "received"');
   await pg.keyboard.press('Escape');
-  ok(await pg.locator('.mpop.menu').count() === 0, 'Escape closes the menu');
+  ok(await pg.locator('.rw-menu').count() === 0, 'Escape closes the menu');
   await mc.locator('.cal-undated .cal-e', { hasText: 'Groceries' }).click({ button: 'right' });
   ok(JSON.stringify(await menu()) === JSON.stringify(['Edit', 'Log a spend', 'Close budget', 'Delete']), 'a budget: ' + (await menu()).join(' | '));
   await pg.keyboard.press('Escape');
@@ -213,7 +213,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     await pick('Delete');
     const title = await dialog.locator('h2').first().textContent();
     const text = await dialog.locator('p').first().textContent();
-    const buttons = await dialog.locator('.modal-f button').allTextContents();
+    const buttons = await dialog.locator('.rw-dialog__foot button').allTextContents();
     ok(title === `Delete “${name}”?` && explains.test(text) && JSON.stringify(buttons) === '["Cancel","Confirm"]', `${what}: "${title}" ${text} [${buttons.join(', ')}]`);
   };
   const deleteLabels = [];
@@ -260,7 +260,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
   // a day: what can be added there, in three sections
   const addDay = first.start + 17;
-  const sections = () => pg.locator('.mpop.menu > *').evaluateAll(els => els.map(e => (e.tagName === 'BUTTON' ? '' : '# ') + e.textContent));
+  const sections = () => pg.locator('.rw-menu > *').evaluateAll(els => els.map(e => (e.tagName === 'BUTTON' ? '' : '# ') + e.textContent));
   await mc.locator(`.cal-d[data-day="${addDay}"] .cal-n`).click({ button: 'right' });
   ok(JSON.stringify(await sections()) === JSON.stringify(['# On this day', 'Add an expense', 'Log a spend', 'Add income', '# Plans', 'Plan a trip', 'Plan an event', 'Add to wishlist', '# From this day on', 'Add a recurring bill', 'Add a subscription', 'Add a recurring income', 'Start a savings goal', 'Add a loan']), 'a day: ' + (await sections()).join(' | '));
   await pick('Add a recurring bill');
@@ -332,15 +332,15 @@ fs.mkdirSync(SHOTS, { recursive: true });
   // outside the plan there is nothing to add to: the browser keeps its own menu
   await pg.locator('.strip button').nth(0).click();
   await mc.locator(`.cal-d[data-day="${first.start - 1}"] .cal-n`).click({ button: 'right' });
-  ok(await pg.locator('.mpop.menu').count() === 0, 'no menu on a day before the plan starts');
+  ok(await pg.locator('.rw-menu').count() === 0, 'no menu on a day before the plan starts');
   await pg.mouse.click(5, 5);
   // the keyboard: the menu key on a focused day, Enter on a line's ⋯ button
   await mc.locator(`.cal-d[data-day="${addDay}"]`).focus();
   await pg.keyboard.press('Shift+F10');
-  ok(await pg.locator('.mpop.menu').count() === 1 && await pg.evaluate(() => document.activeElement.getAttribute('role') === 'menuitem'), 'Shift+F10 on a day opens its menu with the focus in it');
+  ok(await pg.locator('.rw-menu').count() === 1 && await pg.evaluate(() => document.activeElement.getAttribute('role') === 'menuitem'), 'Shift+F10 on a day opens its menu with the focus in it');
   await pg.keyboard.press('Escape');
   await mc.locator(`.cal-d[data-day="${rentDay}"] .cal-n`).click();
-  const dots = mc.locator('.cal-panel .row', { hasText: 'Rent' }).getByRole('button', { name: 'Actions for Rent' });
+  const dots = mc.locator('.cal-panel .rw-row', { hasText: 'Rent' }).getByRole('button', { name: 'Actions for Rent' });
   ok(await dots.count() === 1, 'each line in the day panel has a ⋯ button');
   await dots.focus();
   await pg.keyboard.press('Enter');
@@ -393,7 +393,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await pg.setViewportSize({ width: 390, height: 800 });
   await pg.evaluate(() => App.render());
   ok(await layoutOf('months', 'mobile') === 'mobile', 'planner: compact (drawn as dots and an agenda) at 390');
-  ok(await mc.locator('.cal-agenda .row').count() > 5, 'planner on a phone lists the month under the grid');
+  ok(await mc.locator('.cal-agenda .rw-row').count() > 5, 'planner on a phone lists the month under the grid');
   ok(await mc.locator('.cal-agenda .tblmore').count() === 0, 'an ordinary month is listed whole, with no "Show more"');
   // a month with hundreds of lines lists whole days up to about 150 lines, then "Show 150 more"
   const paging = await pg.evaluate(() => {
@@ -406,7 +406,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     document.getElementById('main').append(host);
     const draw = () => host.replaceChildren(calendar({ id: 'paging', mode: 'compact', initial: k, events }));
     draw();
-    const rows = () => host.querySelectorAll('.cal-agenda .row').length;
+    const rows = () => host.querySelectorAll('.cal-agenda .rw-row').length;
     const out = { total: events.length, first: rows(), more: host.querySelector('.tblmore')?.textContent };
     host.querySelector('.tblmore button').click();
     out.second = rows();
@@ -430,7 +430,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok(await ov.locator('.cal-agenda').count() === 0, 'overview on a phone stays short: no month list');
   // the day chosen earlier (Rent) is remembered for the visit; tap another one, then tap it again to close it
   await ov.locator(`.cal-d[data-day="${gymDay}"] .cal-n`).click();
-  ok(await ov.locator('.cal-panel .row .t', { hasText: 'Gym' }).count() === 1, 'tapping a day shows its spending');
+  ok(await ov.locator('.cal-panel .rw-row .rw-row__title', { hasText: 'Gym' }).count() === 1, 'tapping a day shows its spending');
   await ov.locator(`.cal-d[data-day="${gymDay}"] .cal-n`).click();
   ok(await ov.locator('.cal-panel').count() === 0, 'tapping it again closes it');
   n1 = await noise();
@@ -448,7 +448,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const toOverview = () => pg.evaluate(() => App.go('overview'));
   const groupBtn = label => pg.getByRole('group', { name: 'What it shows' }).getByRole('button', { name: label, exact: true });
   await settings();
-  ok(await pg.locator('.subnav [aria-selected="true"]').textContent() === 'Calendar', 'Settings has a Calendar subsection');
+  ok(await pg.locator('.rw-tabs [aria-selected="true"]').textContent() === 'Calendar', 'Settings has a Calendar subsection');
   // the switches match the menus exactly (one list in calendarData.js, one in the stored settings)
   ok(await pg.evaluate(() => JSON.stringify(addChoices().flatMap(s => s[1].map(c => c[0]))) === JSON.stringify(CAL_ADD) && JSON.stringify(lineChoices().map(c => c[0])) === JSON.stringify(CAL_LINE)), 'every menu option has its switch, in menu order');
   ok(await pg.locator('input[data-focus^="add:"]').count() === 11 && await pg.locator('input[data-focus^="line:"]').count() === 4, '11 add switches and 4 line switches');
@@ -480,21 +480,21 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await toPlanner();
   ok(await mc.locator('.cal-add').count() === 0, 'nothing to add: no "+" on the days');
   await mc.locator(`.cal-d[data-day="${first.start + 17}"] .cal-n`).click({ button: 'right' });
-  ok(await pg.locator('.mpop.menu').count() === 0, 'and no day menu');
+  ok(await pg.locator('.rw-menu').count() === 0, 'and no day menu');
   await pg.keyboard.press('Escape');
   // menus off: no menus and no ⋯; "+" adds an expense straight away
   await settings();
   await pg.locator('input[data-focus="add:expense"]').check();
   await sw('Use context menus').uncheck();
-  ok(await pg.locator('input[data-focus^="add:"]').count() === 0 && /adds an expense/.test(await pg.locator('.row.opt', { hasText: 'Use context menus' }).textContent()), 'with menus off their options are hidden, and the page says what "+" does');
+  ok(await pg.locator('input[data-focus^="add:"]').count() === 0 && /adds an expense/.test(await pg.locator('.rw-row.opt', { hasText: 'Use context menus' }).textContent()), 'with menus off their options are hidden, and the page says what "+" does');
   await toPlanner();
   await chip('Rent').click({ button: 'right' });
-  ok(await pg.locator('.mpop.menu').count() === 0, 'menus off: a right click shows no calendar menu');
+  ok(await pg.locator('.rw-menu').count() === 0, 'menus off: a right click shows no calendar menu');
   await mc.locator(`.cal-d[data-day="${rentDay}"] .cal-n`).click();
   ok(await mc.locator('.cal-mbtn').count() === 0, 'and the lines have no ⋯ button');
   await mc.locator(`.cal-d[data-day="${first.start + 17}"]`).hover();
   await mc.locator(`.cal-d[data-day="${first.start + 17}"] .cal-add`).click();
-  ok(await pg.locator('.mpop.menu').count() === 0 && await pg.getByPlaceholder('Water, trousers, concert tickets…').count() === 1, '"+" opens a new expense directly');
+  ok(await pg.locator('.rw-menu').count() === 0 && await pg.getByPlaceholder('Water, trousers, concert tickets…').count() === 1, '"+" opens a new expense directly');
   await pg.keyboard.press('Escape');
   // the look of the grid
   await settings();
@@ -518,13 +518,13 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await prefs()).overviewGroups.includes('wish'), 'Wishlist added to the Overview');
   await toOverview();
   ok(await ov.getAttribute('data-mode') === 'mini', 'the Overview is always the mini month');
-  ok(await pg.locator('section.card h2', { hasText: /^Calendar$/ }).count() === 1, 'it is called "Calendar"');
+  ok(await pg.locator('section.rw-card h2', { hasText: /^Calendar$/ }).count() === 1, 'it is called "Calendar"');
   ok(await ov.locator('.cal-d .cal-dot.cal-c-good').count() > 0, 'and income shows on it');
   await settings();
   for (const g of ['Income', 'Bills', 'Trips and events', 'Loans', 'Wishlist']) await groupBtn(g).click();
   ok(JSON.stringify((await prefs()).overviewGroups) === '["spend"]' && await groupBtn('Transactions').isDisabled(), 'the last group cannot be switched off');
   await sw('Show the calendar on the Overview').uncheck();
-  ok(await pg.locator('.row.opt', { hasText: 'What it shows' }).count() === 0, 'Overview off: its options are hidden');
+  ok(await pg.locator('.rw-row.opt', { hasText: 'What it shows' }).count() === 0, 'Overview off: its options are hidden');
   await toOverview();
   ok(await pg.locator('[data-cal="overview"]').count() === 0, 'and the Overview has no calendar');
   // reset asks, then everything is back
@@ -534,7 +534,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await dialog.getByRole('button', { name: 'Reset', exact: true }).click();
   ok(await pg.evaluate(() => JSON.stringify(Store.db.calendar) === JSON.stringify(calendarDefaults())), 'Reset puts every setting back');
   await toOverview();
-  ok(await pg.locator('[data-cal="overview"]').count() === 1 && await pg.locator('section.card h2', { hasText: /^Calendar$/ }).count() === 1, 'and the calendar is back');
+  ok(await pg.locator('[data-cal="overview"]').count() === 1 && await pg.locator('section.rw-card h2', { hasText: /^Calendar$/ }).count() === 1, 'and the calendar is back');
   ok(!(await noise()).bad, 'no broken text after all that');
 
   console.log(`\n${passed} passed`);

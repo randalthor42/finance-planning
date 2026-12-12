@@ -55,7 +55,7 @@ const toggleButton = (focusKey, label, on, onClick, tone) =>
 export function agendaSettingsModal() {
   // every change made in this window is one Undo step (Store.commit merges steps with the same tag)
   const tag = 'a' + uid();
-  const body = h('div', { class: 'form agenda-set' });
+  const body = h('div', { class: 'rw-form agenda-set' });
   const change = fn => {
     const active = document.activeElement;
     const focusKey = active && body.contains(active) ? active.dataset.focus : null;

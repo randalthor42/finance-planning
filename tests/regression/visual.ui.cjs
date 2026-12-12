@@ -140,7 +140,7 @@ async function screens(pg, mode) {
       'dialog-row',
       async function (pg2) {
         await show(pg2, 'months', { mview: 'list' });
-        await pg2.locator('#main .row.click .row-go').first().focus();
+        await pg2.locator('#main .rw-row.click .row-go').first().focus();
         await pg2.keyboard.press('Enter');
       },
     ],
@@ -275,7 +275,7 @@ async function compare(cmp, before, after) {
           await pg.keyboard.press('Escape');
           await pg.evaluate(() => {
             document.querySelectorAll('dialog[open]').forEach(d => d.close());
-            document.querySelectorAll('.toast').forEach(t => t.remove());
+            document.querySelectorAll('.rw-toast').forEach(t => t.remove());
             document.activeElement?.blur();
             window.scrollTo(0, 0);
           });

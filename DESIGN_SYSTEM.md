@@ -433,6 +433,7 @@ values move as follows: **6px → 4 or 8**, **10px → 8 or 12**, chosen per pla
 | `--size-dialog` | 33.75rem | 540 | Dialog. |
 | `--size-dialog-wide` | 45rem | 720 | Wide dialog. |
 | `--size-content` | `clamp(73.75rem, 88vw, 92.5rem)` | 1180–1480 | Main content width on desktop. |
+| `--size-prose` | 42rem | 672 | Line length of running text (`Prose`: legal pages, long explanations). Added with `Prose` (Phase 6). |
 | `--size-measure` | 70ch | | Longest line of running text. |
 
 ### 4.5 Radius
@@ -913,60 +914,68 @@ Wraps any control with its label, hint and error.
 
 ### 8.16 Form and FormSection
 
-- **API**: `<Form columns={2} onSubmit>…fields</Form>`; `FormSection({ title })` is the uppercase label with a hairline
-  above it that divides a long form.
-- `formModal({ title, fields, values, onSave, onDelete … })` stays the high-level helper: it now builds `Dialog` +
-  `Form` + `Field`s from the same field descriptions (14 types: text, num, money, pass, area, date, time, month,
-  select, seg, toggle, lines, sec, custom).
-- **Today**: `.form`, `.form-sec`, `.form-err`, `formModal`.
+- **API**: `<Form columns={2} as="form">…fields</Form>` (`as="div"` for a group of fields inside another form; a real
+  form is `novalidate`: its own checks say what is wrong in words); `FormSection({ title })` is the uppercase label
+  with a hairline above it that divides a long form; `FormError()` is the error line (`role="alert"`, soft bad fill,
+  hidden while empty).
+- `formModal({ title, fields, values, onSave, onDelete … })` stays the high-level helper: it builds `Dialog` + `Form` +
+  `Field`s from the same field descriptions (14 types: text, num, money, pass, area, date, time, month, select, seg,
+  toggle, lines, sec, custom).
+- **Today**: `formModal`; modals that build their own form use the classes `rw-form`, `rw-form__section`,
+  `rw-form__error` until they move (Phase 7).
 
 ### 8.17 Card
 
 The container for one answer.
 
-- **Anatomy**: `section.rw-card` › `header.rw-card__head` (title, subtitle, actions) › body › optional
-  `footer.rw-card__foot`.
+- **Anatomy**: `section.rw-card` › `header.rw-card__head` (a `div` with the `h2` title and the subtitle, then the
+  actions) › body.
 - **API**:
   ```js
-  <Card title subtitle actions footer tone="default" padding="md" id>…children</Card>
+  <Card title subtitle actions tone="default" id attrs class>…children</Card>
   ```
-- **Variants**: `tone: 'off'` (switched off: recessed fill, muted text, greyed charts); `padding: 'none'` (tables and
-  charts to the edge).
+- **Variants**: `tone: 'off'` (switched off: recessed fill, muted text, greyed charts). A footer and `padding: 'none'`
+  come with the first screen that needs them.
 - **Tokens**: `--card-bg` (`--color-surface`), `--card-border` (`--border`), `--card-radius` (`--radius-lg`),
   `--card-shadow` (`--shadow-rest`), `--card-pad` (`--space-card`), `--card-head-gap` (`--space-3`).
-- **Behaviour**: sets `container: rw-card / inline-size`, so its contents reflow by the card's width. Long pages skip
-  layout of cards below the fold (`content-visibility: auto`).
-- **Today**: `card(title, sub, right, ...body)`, `.card`, `.card-h`.
+- **Behaviour**: long pages skip layout of cards below the fold (`main .rw-card`: `content-visibility: auto`).
+- **Today**: `card(title, sub, right, ...body)`.
 
 ### 8.18 KpiTile
 
 Instrument readout at the top of a page.
 
-- **API**: `KpiTile({ label, value, tone, sub, onClick })`; tiles go in a `<Grid>`.
+- **API**: `KpiTile({ label, value, tone, sub })`, tone `none | good | bad | warn | muted`; `Tile` is the same figure
+  small, inside a card (`.rw-tiles`). Tiles go in a `<Grid>` (or the page's `.kpis` row).
 - **Look**: card styling, `--space-card` padding, caption label, Figure value (coloured only with meaning), caption
   sub-line.
-- **Today**: `tile(l, v, cls, s)`, `.kpis`, `.kpi`.
+- **Today**: `tile(l, v, cls, s)`.
 
 ### 8.19 Row (MoneyRow)
 
 One money line per row.
 
-- **Anatomy**: leading (icon, monogram or `Tick`) · title (body strong, truncated) + chips · detail (caption) ·
-  trailing `Amount` · optional actions (`IconButton` delete or `Menu`).
+- **Anatomy**: leading (icon, monogram, `Grip` or `Tick`) · body: title (medium weight, cut with an ellipsis) + chips,
+  detail (caption) · trailing (`Amount`, buttons) · optional delete button (`.rw-row__delete`).
 - **API**:
   ```js
-  Row({ title, detail, leading, chips, amount, onOpen, actions, paid, muted, attrs })
+  Row({ title, detail, leading, chips, trailing, extra, onOpen, onDelete, class, attrs })
   ```
-- **States**: `onOpen` → a real button stretched over the row, recessed hover; `paid` → title and amount muted, tick
-  slate; `muted` → switched off.
-- **Tokens**: `--row-pad-y` (`--space-row`), `--row-pad-x` (`--space-2`), `--row-gap` (`--space-2` [10px]), `--row-divider` (`--border`).
-- **Phone**: taller rows (density), delete and menu always visible.
-- **Today**: `row({ title, desc, right, onclick, cls, left, chips, extra, del, menu })`, `.row`, `.rows`.
+- **States**: `onOpen` → the title is a real button (`.row-go`) whose click area covers the row, recessed hover,
+  Delete on it calls `onDelete`; a page's state words stay classes until the views move (Phase 7): `done` (title
+  muted, never struck through), `off` (switched off, by colour), `wrap`.
+- **Tokens**: `--row-pad-y` (`--space-row`), `--row-pad-x` (`--space-2`), `--row-gap` (`--space-2`), `--row-divider`
+  (`--color-border`).
+- **Phone**: the delete button is always visible (with a mouse it shows on hover and focus); its tap area is 44px.
+- **Today**: `row({ title, desc, right, onclick, cls, left, chips, extra, del, menu })`.
 
 ### 8.20 List and ListGroup
 
-- **API**: `<List>…rows</List>`; `ListGroup({ title, count, rows })`: uppercase label header with a count that becomes a
-  green "all paid" when every tickable line is ticked.
+- **API**: `<List>…rows</List>` (`.rw-list`: no hairline above its first row);
+  `ListGroup({ title, trailing, count, allDone, open, onToggle, attrs })` is the title over a group of rows, small
+  capitals with a total on the right. With `onToggle` it is a button that folds the group (`aria-expanded`, an arrow,
+  `data-fold`) and `count` is a quiet "3 of 5 paid" that turns green (`allDone`) when every tickable line is ticked.
+  The title goes before the rows it names; it does not wrap them.
 
 ### 8.21 EmptyState
 
@@ -979,98 +988,125 @@ One money line per row.
 
 Inline message in a card or form.
 
-- **API**: `Note({ tone = 'info', icon, title, text, actions })`.
-- **Tones**: `info` (recessed, accent icon), `good`, `warn`, `bad` (soft fill, strong icon).
+- **API**: `Note({ tone = 'info', icon, text, actions, class })`, tones `neutral | info | good | warn | bad`.
+- **Tones**: `neutral` and `info` (recessed; info with an accent icon), `good`, `warn`, `bad` (soft fill, strong icon,
+  text in the tone's colour).
 - **Use**: "This month isn't checked yet", import warnings. **Don't**: use a note for an error that blocks a form
-  (that is `Field` error / form error).
-- **Today**: `.note.warn|bad|good|info`, `coverNote`, `fixNote`.
+  (that is `Field` error / `FormError`).
+- **Today**: notes still built with `h()` take `noteClass('warn …')` (`rw-note` with `data-tone`).
 
 ### 8.23 Tabs
 
-- **API**: `Tabs({ items: [{ id, label, href }], value, level = 'page' | 'section', label })`. Page-level tabs are
-  links with their own address (`#/settings/calendar`); section tabs switch content in place (`role="tablist"`).
-- **Look**: muted text, current tab in text colour with an `--edge` accent underline; a row that overflows scrolls and
-  fades at the edge.
-- **Today**: `tabRow`, `.subnav`, `.sectabs`.
+- **API**: `Tabs({ label, items: [{ id, label }], value, onChange, level = 'page' | 'menu' })`. Every tab row of the
+  app is a row of pages, each with its own address (`#/settings/calendar`): a `nav` named by `label`, the chosen tab
+  `aria-current="page"`, Back returns to the one before. `level: 'menu'` is the row of a menu item's pages, above the
+  page title and a step larger. Section tabs that switch content in place (`role="tablist"`) come with the first
+  screen that needs them.
+- **Look**: muted text, current tab in the accent's text colour with an accent underline; a row that overflows
+  scrolls sideways and fades on the side that has more (`data-more`).
+- **Today**: `tabRow({ label, tabs, current, go, top })`.
 
 ### 8.24 Toolbar (search, filter, sort)
 
-- **API**: `Toolbar({ id, query, fields, result, filters, sorts })`, backed by `applyQuery` in `logic/listQuery.js`
-  (pure).
-- **Anatomy**: pill search (widens on focus), pill filter selects, sort menu, result count pushed right, "Clear".
-- **Phone**: search full width on its own line, filters wrap below.
-- **Today**: `listToolbar`, `.lbar`.
+- **API**: the controls are `Toolbar` (the line), `ToolbarSearch({ value, label, onInput })`,
+  `ToolbarButton({ icon, menu, active, onClick })` (the order, a filter that opens its choices),
+  `ToolbarSelect({ label, value, options, onChange })` and `ToolbarCount({ text, onClear })`. What the rows are is
+  `applyQuery` in `logic/listQuery.js` (pure); `listToolbar({ id, query, fields, result, filters, sorts })` keeps a
+  list's state and draws it with these.
+- **Anatomy**: pill search (widens on focus), pill filter buttons and selects, sort button, the count pushed right,
+  "Clear".
+- **Phone**: the line wraps; every control is 44px to tap.
+- **Today**: `listToolbar`.
 
 ### 8.25 DataTable
 
-- **API**: `DataTable({ id, rows, columns: [{ key, label, value, render, align: 'left' | 'right' }], empty })`.
-  Columns with `value` sort on click (`aria-sort`); amounts right-aligned and tabular.
-- **Look**: hairline rules, label-style header on recessed fill, sticky header (`--z-sticky`).
-- **Phone**: the table scrolls inside its card; the first column sticks.
+- **API**: `DataTable({ rows, columns: [{ label, cell, value, align: 'left', cellProps }], sort, onSort, rowProps,
+  foot, maxHeight, more })`. Columns with `value` sort on click (`aria-sort`); amounts right-aligned and tabular;
+  `more: { shown, total, step, onMore }` adds "Show 200 more" under a long table. `dataTable({ id, … , pageSize })`
+  keeps the sort and the rows shown per table (UI.sort, UI.tableLimit).
+- **Look**: hairline rules, label-style header that sticks while the table scrolls in its box. A row's state words
+  (`click`, `dim`, `neg`, `tight`, `sel`) stay classes until the views move.
+- **Phone**: the table scrolls inside its card.
 - **Today**: `dataTable`.
 
 ### 8.26 Legend
 
-- **API**: `Legend({ items: [{ label, series }] })`: a swatch per series colour and a label. Charts always show one
-  (colour never carries meaning alone).
+- **API**: `Legend({ items: [{ label, color, swatch, on, onToggle, fixed }], trailing, class })`: a swatch per series
+  (`color` is a custom property such as `--s-cash`; `swatch` a class that draws its own, a line or a band) and a label.
+  An item with `onToggle` is an on/off button (`aria-pressed`; off is struck through, readable); `fixed` is the series
+  a chart always shows. A legend with no button is quiet caption text (`data-static`). Charts always show one (colour
+  never carries meaning alone).
 
 ### 8.27 Menu
 
-- **API**: `Menu({ trigger, items: [{ label, icon, onClick, tone: 'danger', disabled } | '-' | 'Section title'] })`.
-- **Behaviour**: `role="menu"`, arrow keys, Escape closes and returns focus to the trigger. Desktop: `Popover` at the
-  trigger. Phone: action sheet.
-- **Today**: `ctxMenu`, `moreMenu`, `addMenu.js`.
+- **API**: `ctxMenu(event, items)` opens `Menu({ items: [[label, onClick, 'danger' | 'on'] | '-' | 'Section title'] })`.
+- **Behaviour**: `role="menu"`, items `role="menuitem"`; at the pointer, or under the button from the keyboard (focus
+  on the first item); Escape and a press outside close it; nothing behind it scrolls while it is open. Phone (touch,
+  up to 56.25em): an action sheet, full-width 44px rows rising from the bottom over the dimmed page; a tap on the page
+  only closes it.
+- **Look**: a `Popover` panel; `danger` items in the bad colour, the current choice bold in the accent's text colour.
+- **Today**: `ctxMenu` (`components/popover.js`), `moreMenu`, `addMenu.js`.
 
 ### 8.28 Popover
 
-- **API**: `Popover({ anchor, content, placement = 'bottom-start', onClose })`. Uses the native `popover` attribute
-  where available, flips to stay on screen, closes on outside click and Escape, removes its listeners on close.
-- **Look**: surface, border, `--radius-lg`, `--shadow-float`, `--z-popover`.
-- **Today**: `popover`, `closePop`.
+- **API**: `popover(anchor, label, setup)`: one panel at a time (`POP`, `closePop()`), under its anchor (above when
+  there is no room), kept on screen, closed by a press outside and by Escape; it removes its listeners on close and
+  stops the page behind it from scrolling. Arrow-key focus and the native `popover` attribute come later.
+- **Look**: surface, strong border, `--radius-lg`, `--shadow-float`, `--z-toast`; `.rw-popover__title` for its head.
+- **Today**: `popover`, `closePop` (`components/popover.js`).
 
 ### 8.29 Dialog and ConfirmDialog
 
-- **Anatomy**: scrim › `.rw-dialog` › head (title, close) › scrolling body › error line › footer (Spacer, secondary,
-  primary).
+- **Anatomy**: scrim › `dialog.rw-dialog` › head (grab bar on phones, title, close) › scrolling body › error line ›
+  footer (a `span.sp` spacer, secondary, primary).
 - **API**:
   ```js
-  Dialog({ title, size = 'md' | 'wide', body, footer, error, onClose, autosave })
-  ConfirmDialog({ title, text, confirmLabel, tone = 'danger', onConfirm })
+  openDialog({ title, body, foot, size = 'md' | 'wide' | 'narrow', place = 'bottom' | 'top', guard, onClose, err })
+  confirmDialog({ title, text, confirmLabel, onConfirm, tone = 'danger' | 'primary' })
+  Dialog({ title, titleId, size, place, body, footer, error, onClose })   // the element alone
   ```
-- **Behaviour**: `role="dialog"`, `aria-modal`, named by its title; focus moves in and is trapped; Escape and Back
-  close (`overlayHistory.js`); focus returns to the opener.
-- **Look**: surface, `--radius-xl`, `--shadow-float`, `--size-dialog` / `--size-dialog-wide`, footer with
-  hairline above.
-- **Phone**: a bottom sheet that sizes itself to the form: a short one (log a spend, a confirmation) is as tall as
-  its content, a long one (bill, loan, trip, goal, account) opens nearly full height with a strip of the page left
-  above it. The footer stays above the keyboard and the safe area; buttons full width when two or fewer. Swipe down,
-  the scrim and Back close it at once only while nothing was changed; with changes it asks first, or keeps the draft
-  (`autosave`). Same look and gestures as `Sheet` (`sheet.js`).
-- **Today**: `modal`, `confirmModal`, `.modal-h|b|f|e`.
+- **Behaviour**: native `<dialog>` (`showModal`: focus moves in and stays, Escape closes), named by its title; Escape,
+  the close button, a click on the scrim and Back close it (`overlayHistory.js`); with `guard()` true (changes not
+  saved) each of them asks first.
+- **Look**: surface, `--radius-xl`, `--shadow-float`, `--size-dialog` / `--size-dialog-wide` / 400px narrow, footer
+  with a hairline above.
+- **Phone** (up to 56.25em): a bottom sheet that sizes itself to the form: a short one (log a spend, a confirmation)
+  is as tall as its content, a long one (bill, loan, trip, goal, account) opens nearly full height with a strip of
+  the page left above it (`--space-7`). It rises in, the footer stays clear of the home bar, one or two buttons share
+  the width. A swipe down on its head closes it, or asks first when there are changes. `place: 'top'` docks it at the
+  top instead (search: the keyboard is at the bottom and the results grow downwards). Keeping the footer above the
+  on-screen keyboard needs the viewport's `interactive-widget`, which comes with the app shell (Phase 6).
+- **Today**: `modal`, `confirmModal` (`components/modal.js`).
 
 ### 8.30 Sheet
 
 Bottom sheet for phones.
 
-- **API**: `Sheet({ title, subtitle, body, actions, snap = ['half', 'full'], onClose })`.
-- **Behaviour**: grab handle, drag to resize or close (`core/gesture.js`), scrim, Back closes, keyboard accessible
-  (the handle is a button).
-- **Look**: surface, top corners `--radius-xl`, `--shadow-float`, `--z-overlay`, `--dur-slow` with `--ease`.
-- **Today**: `sheet.js`, `.sheet*` in `calendar.css`.
+- **API**: `showSheet({ owner, label, state = 'peek' | 'full', render, onState, onSwipe, returnFocus })`, `setSheet`,
+  `closeSheet`; `sheetFollow` / `sheetRelease` let a finger pull it up from outside.
+- **Behaviour**: grab bar, drag to resize or close (`core/gesture.js`), sideways swipe handed to the owner, scrim,
+  Back and Escape close, Tab stays inside; it closes when its owner leaves the page.
+- **Look**: surface, top corners `--radius-xl`, `--shadow-float`, `--z-modal`, `--dur-slow` glide. What it shows is
+  its owner's (the calendar's day: `calendar.css`).
+- **Today**: `components/sheet.js` (the calendar).
 
 ### 8.31 Toast
 
-- **API**: `Toast({ text, tone = 'good' | 'accent' | 'bad', action: { label, onClick }, duration })`.
-- **Look**: surface, `--edge` left border in the tone colour, `--shadow-float`, rises in over `--dur-base`.
-- **Behaviour**: `role="status"` (errors `role="alert"`); stays while hovered or focused; one at a time.
-- **Phone**: bottom, full width, above the home bar.
+- **API**: `Toast({ text, tone = 'good' | 'accent' | 'bad', action: { label, onClick }, onDismiss })`;
+  `toast(text, { kind: 'undo' | 'bad', undo })` shows one in the `#toasts` region (at most four), with Undo when asked.
+- **Look**: surface, a 4px left border in the tone colour, an icon to match, `--shadow-float`, rises in over
+  `--dur-base`.
+- **Behaviour**: `role="status"` (a failure `role="alert"`); its countdown pauses while hovered or focused.
+- **Phone**: above the home bar.
 - **Today**: `toast`.
 
 ### 8.32 SortableList
 
-- **API**: `SortableList({ items, render, onMove, label })`. A `Grip` handle per item; drag with mouse or touch,
-  move with arrow keys plus a live announcement.
-- **Today**: `sortable`, `grip`, `moveIn`.
+- **API**: `Grip()` is the handle; `sortable(box, selector, onMove, name)` makes the rows in `box` sortable;
+  `SortableList({ name, selector, onMove })` is a box that already is; `moveIn(list, from, to)`. Drag with a mouse, a
+  finger or a pen (the dragged row lifts and follows; the others make room), or move with the arrow keys on the grip.
+  A live announcement of the new place comes later.
+- **Today**: `sortable`, `grip`, `moveIn` (`components/sortable.js`).
 
 ### 8.33 PageHeader
 
@@ -1103,6 +1139,28 @@ welcome page).
 | `SearchBox` | Opens global search (`modals/search.js`); shows the shortcut on desktop. |
 | `AddButton` | Opens the add menu (`addMenu.js`). |
 | `Minibar` | Phone: the month's answer under the top bar once the equation scrolls away. |
+| `AppFooter` | The foot of the sidebar on desktop and of the phone menu: links to Privacy, Terms, Licences and "Privacy choices", and the version. Small caption text, muted; links are real `<a href="#/privacy">` addresses. |
+
+The shell's header is `TopBar` (phone) and the head of `Sidebar` (desktop); its menu is the sidebar's `NavGroup`s
+(the `Drawer` on phones); its footer is `AppFooter`. Menus of actions are `Menu` (§8.27).
+
+### 8.36 Legal pages and consent
+
+Runway keeps the person's data on their device and uses no cookies, analytics or advertising. Legal pages and a
+consent step are still needed: to say so plainly (privacy policy, terms), to credit the bundled libraries
+(licences), and to ask before anything reaches a third party, which today is only Google, when Drive sync is turned
+on. The system supports these with four pieces; what the texts say is for the owner (and a lawyer) to decide.
+
+| Component | Purpose |
+|---|---|
+| `LegalPage` | A `Page` for long text: `Prose` content, a "Last updated" date under the title, an optional table of contents (`Tabs` level `section` or a list of anchors) for long policies. Its own address (`#/privacy`, `#/terms`, `#/licences`), reachable from `AppFooter`, Settings and the welcome screen, and before a plan exists. |
+| `Prose` | Typography for running text: headings (`h2`, `h3`) on the text roles, paragraphs at a readable measure (`--size-prose`, about 42rem), lists, definition lists for "what we store / why / for how long", tables through `DataTable` styles, links underlined. No other component styles long text. |
+| `Banner` | A strip at the top of a page or the bottom of the screen for a message that concerns the whole app (offline, an update ready, a consent question). Tones as `Note`; actions as `Button`s; dismissible. On phones it sits above the safe area. |
+| `ConsentBanner` | A `Banner` that asks before a third party is reached. "Accept" and "Decline" are buttons of the same size and weight (no pre-ticked choice, no dark pattern); "Choose" opens a `Dialog` with one `Switch` per purpose and its explanation. The answer is a browser preference (like the theme), not plan data, with the date it was given; "Privacy choices" in `AppFooter` and Settings opens the same dialog to change it. Nothing it guards loads before the answer. |
+
+Rules: legal text is in `$t()` like every text, so it is translated; a policy page works offline and before a plan
+exists; consent is asked at the moment it matters (turning Drive sync on), not as a wall on first start, unless a
+later feature needs it there.
 
 ---
 

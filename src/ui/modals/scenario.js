@@ -34,7 +34,7 @@ export function scenarioModal(current, created) {
   const s = current
     ? JSON.parse(JSON.stringify(current))
     : { id: uid(), name: '', changes: [{ kind: 'income', amount: 0, percent: -10, from: M.key(nowK()), goal: null }] };
-  const err = h('div', { class: 'form-err', role: 'alert' });
+  const err = h('div', { class: 'rw-form__error', role: 'alert' });
   const rows = h('div', { class: 'sim-changes' });
   const name = h('input', {
     class: 'rw-input',
@@ -155,7 +155,7 @@ export function scenarioModal(current, created) {
     err,
     body: h(
       'div',
-      { class: 'form' },
+      { class: 'rw-form' },
       h('label', { class: 'rw-field' }, h('span', { class: 'rw-field__label', text: $t('Name') }), name),
       h(
         'div',

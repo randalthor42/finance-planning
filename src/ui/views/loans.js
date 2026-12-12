@@ -11,7 +11,7 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
-import { bar, card, cardDel, chip, designPage, empty, keep, tile } from '../components/layout.js';
+import { bar, card, cardDel, chip, designPage, empty, keep, noteClass, tile } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
@@ -197,10 +197,10 @@ V.loans = () => {
       });
     return h(
       'section',
-      { class: 'card' },
+      { class: 'rw-card' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           null,
@@ -240,7 +240,7 @@ V.loans = () => {
       ),
       h(
         'div',
-        { class: 'tiles' },
+        { class: 'rw-tiles' },
         tile($t('Monthly payment'), money(c.pay)),
         tile($t('Left to pay, {0}', M.label(currentMonth)), money(owed)),
         tile($t('Paid off'), M.label(c.end)),
@@ -251,7 +251,7 @@ V.loans = () => {
       c.saved > 0
         ? h(
             'div',
-            { class: 'note good', style: 'margin-top:12px' },
+            { ...noteClass('note good'), style: 'margin-top:12px' },
             icon('check'),
             h('div', {
               class: 'grow',
