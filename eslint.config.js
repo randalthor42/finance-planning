@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import runway from './build/eslintRules.js';
 
 /** Lint rules: catch real mistakes (undefined names, unused code), leave formatting to Prettier. */
 export default [
@@ -28,7 +29,13 @@ export default [
   },
   {
     // in JSX files h and Fragment are used by every tag, which the compiler turns into h() calls (vite.config.js)
+    // readable views: at most three levels of nesting in one component (DESIGN_SYSTEM.md §7.5)
     files: ['src/**/*.jsx'],
-    rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(h|Fragment)$' }] },
+    plugins: { runway },
+    rules: {
+      'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(h|Fragment)$' }],
+      'runway/jsx-max-depth': 'error',
+      'no-nested-ternary': 'error',
+    },
   },
 ];

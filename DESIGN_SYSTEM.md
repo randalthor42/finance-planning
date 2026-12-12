@@ -1257,7 +1257,7 @@ delete it. Never leave two components doing one job.
 | Only named breakpoints | same | A `@media` width that isn't `sm`, `md`, `lg`, `xl` (in `em`). |
 | Tokens exist | same | `var(--x)` names a token that isn't defined. |
 | No hand-built UI in pages | same | `style`, a raw `<button>`, a spacing class or a page's own grid in `src/ui/views/` or `src/ui/modals/`. |
-| Readable views | ESLint | Nesting deeper than three levels in one component; nested ternaries. |
+| Readable views | ESLint (`runway/jsx-max-depth`, `build/eslintRules.js`) and the guard-rail test | Nesting deeper than three levels in one component; nested ternaries. |
 | Texts collected | `npm run build` | A `$t()` text in a `.jsx` file missing from the translator export. |
 | Spec and code agree | same | `DESIGN.md` front-matter colours differ from the generated palette. |
 | Looks unchanged | `tests/regression/visual.ui.cjs` | A screenshot differs (pages and dialogs × light/dark × desktop 1280×800 / phone 390×844). |

@@ -1,16 +1,18 @@
 /**
  * @file Guard rails of the design system (DESIGN_SYSTEM.md §14, docs/design-system-plan.md). Counts what is not yet
  * tokenised or componentised: literal colours and scale values in the CSS, media query widths, undefined tokens, inline
- * styles and hand-built buttons in views and dialogs, and CSS classes that no code writes (dead styles). Each rule starts in report mode (prints its count, never fails)
+ * styles and hand-built buttons in views and dialogs, JSX nested deeper than three levels, and CSS classes that no code writes (dead styles). Each rule starts in report mode (prints its count, never fails)
  * and is switched to strict, by adding its name to STRICT, in the migration phase that clears it. Run with: npm test
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { Linter } from 'eslint';
+import runway from '../../build/eslintRules.js';
 
 /** Rules that fail the test when their count is above zero. Grows phase by phase (see the plan). */
-const STRICT = new Set(['undefined tokens', 'unused CSS classes']);
+const STRICT = new Set(['undefined tokens', 'unused CSS classes', 'deep JSX nesting']);
 
 const SRC = path.resolve(import.meta.dirname, '../../src');
 const STYLES = path.join(SRC, 'styles');
@@ -123,7 +125,26 @@ function rules() {
     }
   }
   out['unused CSS classes'] = unusedClasses();
+  out['deep JSX nesting'] = deepJsx();
   return out;
+}
+
+/** JSX nested deeper than three levels in one component, found with the same rule ESLint runs (build/eslintRules.js). */
+function deepJsx() {
+  const linter = new Linter();
+  const config = {
+    files: ['**/*.jsx'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', parserOptions: { ecmaFeatures: { jsx: true } } },
+    plugins: { runway },
+    rules: { 'runway/jsx-max-depth': 'error' },
+  };
+  return uiFiles
+    .filter(file => file.endsWith('.jsx'))
+    .flatMap(file => {
+      const name = path.relative(SRC, file);
+      const messages = linter.verify(fs.readFileSync(file, 'utf8'), config, { filename: file });
+      return messages.map(message => `${name}:${message.line}: ${message.message}`);
+    });
 }
 
 /**

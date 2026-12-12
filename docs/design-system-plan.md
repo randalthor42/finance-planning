@@ -181,7 +181,8 @@ Goal: the two build pieces the system needs, with no visible change.
       `dist/i18n-texts.json` before and after.
 - [x] `tests/unit/migrations.test.js` ("only services/storage.js touches the browser storage"): walk `.jsx` files too.
 - [x] `eslint.config.js`: include `src/**/*.jsx` with `parserOptions.ecmaFeatures.jsx`; decide how nesting depth is
-      checked (open question) without adding a plugin unless agreed. *(Linting done; the nesting check stays open.)*
+      checked (open question) without adding a plugin unless agreed. *(Our own rule `runway/jsx-max-depth` in
+      `build/eslintRules.js`, plus ESLint's `no-nested-ternary`, for `.jsx`; the guard-rail test runs the same rule.)*
 - [x] `npm run format` and `npm run lint` globs cover `.jsx`.
 - [x] Prove it on one small file with no visible change (`components/info.js`, 39 lines, or `views/subs.js`,
       143 lines). *(`components/info.jsx`.)*
@@ -599,6 +600,7 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 | 2026-12-11 | Every design system component gets its own tests (`tests/regression/ds.ui.cjs`) against the real code: variants, token use, change-once-applies-everywhere, touch size, accessibility, keyboard, no errors. | [Testing the migration](#testing-the-migration) |
 | 2026-12-11 | No dead code: unused CSS classes and undefined tokens fail `npm test` from now on; unused components, orphaned wrappers and old classes in tests will too. | `tests/unit/designTokens.test.js` |
 | 2026-12-12 | `.jsx` files name their extension in imports (`./info.jsx`), like every other import in the code; unit tests compile `.jsx` with a Node loader hook, not a bundler. | `AGENTS.md`, Styles |
+| 2026-12-12 | Nesting depth is checked by our own ESLint rule `runway/jsx-max-depth` (no plugin package), used by `npm run lint` and, strict, by the guard-rail test. Only elements that hold markup count as a level: `Page` › `Split` › `Stack` › `<Card />` passes. | `build/eslintRules.js` |
 | 2026-12-12 | Radix Colors are copied into `build/radixColors.js` (dev-time only, MIT licence at the top), not installed from npm: the generator needs no package and no network. | `build/radixColors.js` |
 
 ---
@@ -609,7 +611,8 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 - [ ] Phone editing: full-height dialog (the spec's default) or bottom sheet?
 - [ ] Light canvas: Radix Slate 2 (`#f9f9fb`) is lighter than today's `#f5f6f8`. Keep it, or override `gray-2`?
 - [ ] A density setting for the person (compact / comfortable), or automatic only?
-- [ ] JSX nesting check: a custom ESLint rule in `build/`, or a check in the guard-rail test?
+- [x] JSX nesting check: both, from one rule. `runway/jsx-max-depth` (`build/eslintRules.js`) runs in ESLint and in the
+      guard-rail test (strict).
 
 ---
 
