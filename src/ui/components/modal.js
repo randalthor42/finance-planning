@@ -4,7 +4,7 @@
 import { $t } from '../../core/i18n.js';
 import { uid } from '../../core/util.js';
 import { Store } from '../../state/store.js';
-import { btn } from './button.js';
+import { btn, btnClass } from './button.js';
 import { POP, closePop } from './popover.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
@@ -48,7 +48,7 @@ export function modal({ title, body, foot, wide, onClose, guard, err }) {
         h('h2', { id: titleId, text: title }),
         h(
           'button',
-          { type: 'button', class: 'btn ghost icon', 'aria-label': $t('Close'), onclick: tryClose },
+          { type: 'button', ...btnClass('ghost icon'), 'aria-label': $t('Close'), onclick: tryClose },
           icon('x'),
         ),
       ),

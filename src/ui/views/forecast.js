@@ -173,7 +173,7 @@ function scenarioTable(result, now) {
 /** A small whole-number input for the scenario settings. */
 function numberInput(label, value, min, max, onChange) {
   const input = h('input', {
-    class: 'inp sm',
+    class: 'rw-input',
     type: 'number',
     min,
     max,

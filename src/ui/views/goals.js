@@ -15,6 +15,7 @@ import { icon } from '../icons.js';
 import { goalModal } from '../modals/goal.js';
 import { curK, monthAt } from '../state.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /** The same switch as on trips, loans and the wishlist: count this goal in the plan, or keep it as an idea. */
 function planSwitch(goal) {
@@ -24,7 +25,7 @@ function planSwitch(goal) {
     'aria-label': $t('Count in my plan'),
     onchange: () => Actions.toggle('goals', goal.id, input.checked),
   });
-  return h('label', { class: 'switch', title: $t('Count in my plan') }, input);
+  return h(Switch, { input, title: $t('Count in my plan') });
 }
 
 V.goals = () => {

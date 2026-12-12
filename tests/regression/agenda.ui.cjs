@@ -190,7 +190,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await pg.evaluate(() => Store.proj.summary.end)) === endNow, 'which counts for nothing yet');
   ok((await pg.locator('.agenda-drafts').textContent()).includes('3 drafts'), 'and is listed with the drafts');
   await physio.click();
-  await dialog().locator('.switch', { hasText: 'Count in my plan' }).click();
+  await dialog().locator('.rw-switch', { hasText: 'Count in my plan' }).click();
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   await dialog().waitFor({ state: 'detached' }).catch(() => {});
   ok((await pg.evaluate(() => Store.proj.summary.end)) === endNow - 45, 'switched on, it counts in the plan');

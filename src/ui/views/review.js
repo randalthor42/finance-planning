@@ -19,6 +19,7 @@ import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { UI, monthAt, nowK, selK } from '../state.js';
 import { V } from './registry.js';
+import { ProgressBar } from '../ds/Progress.jsx';
 
 const percent = share => Math.round(share * 100) + '%';
 const categoryName = cat => CAT_NAME[cat] || $t('Other');
@@ -131,7 +132,7 @@ function periodPicker(monthIndex, yearly, summary, years) {
       ? h(
           'select',
           {
-            class: 'inp',
+            class: 'rw-input',
             style: 'width:auto',
             'aria-label': $t('Year to review'),
             onchange: event =>
@@ -188,7 +189,7 @@ V.review = () => {
         'div',
         { class: 'catrow' },
         h('span', { text: categoryName(category.cat) }),
-        h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(2, (category.amount / topAmount) * 100)}%` })),
+        h(ProgressBar, { value: (category.amount / topAmount) * 100, min: 2 }),
         h('span', { class: 'num muted', text: `${money(category.amount)} · ${percent(category.share)}` }),
       ),
     );

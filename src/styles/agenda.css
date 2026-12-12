@@ -26,7 +26,7 @@
   cursor: pointer;
   gap: var(--space-2);
 }
-.agenda-apply-r .check {
+.agenda-apply-r .rw-checkbox {
   flex: none;
 }
 .agenda-impact {
@@ -81,7 +81,7 @@
   gap: var(--space-2);
   flex-wrap: wrap;
 }
-.agenda-cal-r > .inp {
+.agenda-cal-r > .rw-input {
   flex: 1 1 160px;
   min-width: 0;
 }
@@ -123,7 +123,7 @@
   display: grid;
   gap: var(--space-2);
 }
-.agenda-pick .inp[type='search'] {
+.agenda-pick .rw-input[type='search'] {
   width: 100%;
 }
 .agenda-pick-r {
@@ -135,8 +135,8 @@
   display: none;
 }
 /* a button under a list of the form (Add a calendar, Every category) sits at the start, like the form's own */
-.agenda-set .fld > .btn,
-.agenda-cats > .btn {
+.agenda-set .rw-field > .rw-btn,
+.agenda-cats > .rw-btn {
   align-self: flex-start;
   justify-self: start;
 }

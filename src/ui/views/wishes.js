@@ -25,6 +25,7 @@ import { applyQuery, isFiltered } from '../../logic/listQuery.js';
 import { designable } from '../components/designPages.js';
 import { isDesigning } from '../components/designGrid.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /** This page offers Design mode (see components/designPages.js). */
 const DESIGN = designable('wishes', $t('Wishlist'));
@@ -228,12 +229,7 @@ V.wishes = () => {
           { class: 'acts' },
           Wd.flex
             ? null
-            : h(
-                'label',
-                { class: 'switch inplan', title: $t('Count it in my plan') },
-                sw,
-                h('span', { text: $t('In plan') }),
-              ),
+            : h(Switch, { input: sw, label: $t('In plan'), class: 'inplan', title: $t('Count it in my plan') }),
           moreMenu([
             [$t('Edit'), () => wishModal(Wd.id)],
             [$t('Delete'), () => remove('wishes', Wd.id), 'danger'],
@@ -298,7 +294,7 @@ V.wishes = () => {
             return h(
               'div',
               { class: 'acts', style: 'justify-content:flex-end' },
-              Wd.flex ? null : h('label', { class: 'switch', title: $t('Count it in my plan') }, box),
+              Wd.flex ? null : h(Switch, { input: box, title: $t('Count it in my plan') }),
               ibtn($t('Edit'), () => wishModal(Wd.id), 'sm', 'edit'),
               cardDel('wishes', Wd.id),
             );

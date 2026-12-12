@@ -9,7 +9,7 @@ import { CAT_NAME } from '../../models/categories.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
-import { btn, ibtn } from '../components/button.js';
+import { btn, btnClass, ibtn } from '../components/button.js';
 import { calendar } from '../components/calendar.js';
 import { dayBalances, quiet } from '../../logic/calendar.js';
 import { planCalendar } from '../components/calendarData.js';
@@ -186,7 +186,7 @@ V.months = () => {
             h(
               'select',
               {
-                class: 'inp sm mp-auto',
+                class: 'rw-input mp-auto',
                 'aria-label': $t('Forecast to show'),
                 onchange: event => {
                   UI.overlay = event.target.value;
@@ -301,7 +301,7 @@ V.months = () => {
       'button',
       {
         type: 'button',
-        class: 'btn icon ghost sm',
+        ...btnClass('icon ghost sm'),
         'aria-label': $t('Actions for {0}', e.label),
         'aria-haspopup': 'menu',
         title: $t('More actions'),
@@ -331,7 +331,7 @@ V.months = () => {
         ? null
         : h('input', {
             type: 'checkbox',
-            class: 'check',
+            class: 'rw-checkbox',
             checked: e.paid,
             disabled: !!e.of,
             'aria-label': e.amount > 0 ? $t('Received: {0}', e.label) : $t('Paid: {0}', e.label),
@@ -654,7 +654,7 @@ V.months = () => {
   const position = monthPosition(m, Store.day);
   const endCls = m.status === 'neg' ? 'bad' : m.status === 'tight' ? 'warn' : '';
   const note = h('textarea', {
-    class: 'inp',
+    class: 'rw-input',
     maxlength: 600,
     placeholder: $t('Anything to remember about this month…'),
     'aria-label': $t('Notes'),
@@ -865,13 +865,13 @@ V.months = () => {
                 return h(
                   'div',
                   {
-                    class: 'prow click',
+                    class: 'rw-progress-row click',
                     title: open ? $t('Log a spend') : $t('Adjust this month'),
                     oncontextmenu: event => ctxMenu(event, budgetActions(e)),
                   },
                   h(
                     'div',
-                    { class: 'top' },
+                    { class: 'rw-progress-row__top' },
                     h(
                       'span',
                       null,

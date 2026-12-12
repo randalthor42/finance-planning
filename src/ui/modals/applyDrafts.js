@@ -138,7 +138,7 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
   const rows = drafts.map(draft => {
     const input = h('input', {
       type: 'checkbox',
-      class: 'check',
+      class: 'rw-checkbox',
       checked: chosen.has(draft.rec.id),
       onchange: () => {
         if (input.checked) {
@@ -152,7 +152,7 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
     const amount = draftAmount(draft);
     let amountTag = null;
     if (amount) {
-      amountTag = h('span', { class: 'amt' + (amount > 0 ? ' good' : ''), text: signed(amount) });
+      amountTag = h('span', { class: 'rw-amount', 'data-tone': amount > 0 ? 'good' : null, text: signed(amount) });
     }
     return h(
       'label',

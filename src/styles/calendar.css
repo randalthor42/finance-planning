@@ -848,7 +848,7 @@ html.sheet-lock {
   background: var(--surface-2);
 }
 .sheet-ev.done .sheet-ev-h b,
-.sheet-ev.done .sheet-ev-h .amt {
+.sheet-ev.done .sheet-ev-h .rw-amount {
   color: var(--muted);
   font-weight: var(--fw-semibold);
 }

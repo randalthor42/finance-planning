@@ -3,12 +3,17 @@
  */
 import { $t } from '../../core/i18n.js';
 import { uid } from '../../core/util.js';
-import { btn, ibtn } from './button.js';
+import { btn, btnClass, ibtn } from './button.js';
 import { info } from './info.jsx';
 import { autosaver, modal } from './modal.js';
 import { moneyInp } from './moneyInput.js';
 import { monthField } from './pickers.js';
 import { h } from '../dom.js';
+import { Field } from '../ds/Field.jsx';
+import { NumberInput, PasswordInput, TextArea, TextInput, TimeInput } from '../ds/Input.jsx';
+import { Select } from '../ds/Select.jsx';
+import { Segmented } from '../ds/Segmented.jsx';
+import { Switch } from '../ds/Switch.jsx';
 
 export const NOTE = {
   k: 'note',
@@ -47,18 +52,16 @@ function fieldEl(f, v, ctx) {
   let extra = null;
   if (f.type === 'text' || f.type === 'pass') {
     const lid = f.list && f.list.length ? 'l' + uid() : null;
-    c = h('input', {
-      class: 'inp',
-      type: f.type === 'pass' ? 'password' : 'text',
+    c = h(f.type === 'pass' ? PasswordInput : TextInput, {
       value: v[f.k] || '',
       maxlength: f.max || 80,
       placeholder: f.ph || '',
       autocomplete: f.type === 'pass' ? 'new-password' : 'off',
-      list: lid,
-    });
-    c.addEventListener('input', () => {
-      v[f.k] = c.value;
-      changed();
+      attrs: { list: lid },
+      onInput: text => {
+        v[f.k] = text;
+        changed();
+      },
     });
     if (lid) {
       extra = h(
@@ -68,11 +71,14 @@ function fieldEl(f, v, ctx) {
       );
     }
   } else if (f.type === 'area') {
-    c = h('textarea', { class: 'inp', rows: 2, maxlength: f.max || 400, placeholder: f.ph || '' });
-    c.value = v[f.k] || '';
-    c.addEventListener('input', () => {
-      v[f.k] = c.value;
-      changed();
+    c = h(TextArea, {
+      value: v[f.k] || '',
+      maxlength: f.max || 400,
+      placeholder: f.ph || '',
+      onInput: text => {
+        v[f.k] = text;
+        changed();
+      },
     });
   } else if (f.type === 'money') {
     c = moneyInp({
@@ -91,34 +97,32 @@ function fieldEl(f, v, ctx) {
       c.dataset.first = '';
     }
   } else if (f.type === 'num') {
-    c = h('input', {
-      class: 'inp num',
-      type: 'number',
+    c = h(NumberInput, {
       value: v[f.k] == null || (f.blank && !v[f.k]) ? '' : v[f.k],
       min: f.min,
       max: f.max,
       step: f.step || 'any',
       placeholder: f.ph || '',
-    });
-    c.addEventListener('input', () => {
-      const x = parseFloat(c.value);
-      v[f.k] = isFinite(x) ? x : f.blank ? null : 0;
-      changed();
+      onInput: text => {
+        const x = parseFloat(text);
+        v[f.k] = isFinite(x) ? x : f.blank ? null : 0;
+        changed();
+      },
     });
   } else if (f.type === 'time') {
     // a time of day, 'HH:MM', or '' when left empty (the browser's own time picker)
-    c = h('input', { class: 'inp num', type: 'time', value: v[f.k] || '', step: 60 });
-    c.addEventListener('input', () => {
-      v[f.k] = c.value;
-      changed();
+    c = h(TimeInput, {
+      value: v[f.k] || '',
+      onInput: text => {
+        v[f.k] = text;
+        changed();
+      },
     });
   } else if (f.type === 'select') {
-    c = h(
-      'select',
-      { class: 'inp' },
-      f.options.map(o => h('option', { value: String(o[0]), text: o[1] })),
-    );
-    c.value = String(v[f.k] == null ? '' : v[f.k]);
+    c = h(Select, {
+      options: f.options.map(([value, label]) => ({ value, label })),
+      value: String(v[f.k] == null ? '' : v[f.k]),
+    });
     if (c.selectedIndex < 0) {
       c.selectedIndex = 0;
       v[f.k] = f.numeric ? +c.value : c.value;
@@ -141,25 +145,18 @@ function fieldEl(f, v, ctx) {
     ctx.refs[f.k] = () => c.setValue(v[f.k] || null);
   } else if (f.type === 'seg') {
     tag = 'div';
-    c = h(
-      'div',
-      { class: 'seg' },
-      f.options.map(o =>
-        h('button', {
-          type: 'button',
-          'aria-pressed': String(v[f.k] === o[0]),
-          text: o[1],
-          onclick: () => {
-            v[f.k] = o[0];
-            if (f.then) {
-              f.then(v);
-            }
-            ctx.touch();
-            ctx.redraw();
-          },
-        }),
-      ),
-    );
+    c = h(Segmented, {
+      options: f.options.map(([value, label]) => ({ value, label })),
+      value: v[f.k],
+      onChange: value => {
+        v[f.k] = value;
+        if (f.then) {
+          f.then(v);
+        }
+        ctx.touch();
+        ctx.redraw();
+      },
+    });
   } else if (f.type === 'lines') {
     // a short list of rows (name, optional category, amount) that can grow: v[f.k] is an array of { name, cat, amount }
     tag = 'div';
@@ -173,7 +170,7 @@ function fieldEl(f, v, ctx) {
           { class: 'lines-row' + (f.cats ? ' with-cat' : '') },
           (() => {
             const name = h('input', {
-              class: 'inp',
+              class: 'rw-input',
               type: 'text',
               value: row.name,
               maxlength: 60,
@@ -190,7 +187,7 @@ function fieldEl(f, v, ctx) {
             ? (() => {
                 const cat = h(
                   'select',
-                  { class: 'inp', 'aria-label': $t('Category') },
+                  { class: 'rw-input', 'aria-label': $t('Category') },
                   f.cats.map(o => h('option', { value: o[0], text: o[1], selected: o[0] === row.cat })),
                 );
                 cat.addEventListener('change', () => {
@@ -238,16 +235,14 @@ function fieldEl(f, v, ctx) {
       v[f.k] = cb.checked;
       changed();
     });
-    c = h('label', { class: 'switch' }, cb, h('span', { text: f.text || '' }));
+    c = h(Switch, { input: cb, label: f.text || '' });
   }
   const hint = typeof f.hint === 'function' ? f.hint(v) : f.hint;
   return h(
-    tag,
-    { class: 'fld' + (f.half ? ' half' : '') },
-    h('span', { class: 'fld-l' }, f.label, f.info ? info(f.info) : null),
+    Field,
+    { label: [f.label, f.info ? info(f.info) : null], hint, span: f.half ? 'half' : 'full', group: tag === 'div' },
     c,
     extra,
-    hint ? h('span', { class: 'fld-h', text: hint }) : null,
   );
 }
 /**
@@ -348,7 +343,7 @@ export function formModal({ title, fields, values, onSave, onDelete, saveLabel, 
       h('button', {
         type: 'submit',
         form: fid,
-        class: 'btn primary',
+        ...btnClass('primary'),
         text: isAuto ? $t('Done') : saveLabel || $t('Save'),
       }),
     ],

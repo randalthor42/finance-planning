@@ -149,7 +149,7 @@ function controls(plan, sim, scenarioId) {
   const runs = h(
     'select',
     {
-      class: 'inp sm',
+      class: 'rw-input',
       style: 'width:auto',
       'aria-label': $t('Runs'),
       onchange: e => Actions.setSim({ runs: Number(e.target.value) }),
@@ -176,7 +176,7 @@ function controls(plan, sim, scenarioId) {
   const what = h(
     'select',
     {
-      class: 'inp sm',
+      class: 'rw-input',
       style: 'width:auto',
       'aria-label': $t('What if'),
       onchange: e => {
@@ -353,7 +353,7 @@ function compareCard(result, compare, scenario) {
             h('span', { class: 'muted', text: a, title: $t('Without') }),
             h('span', { class: 'arrow', 'aria-hidden': 'true', text: '→' }),
             h('b', { text: b, title: scenario.name }),
-            h('span', { class: 'chip', text: d, title: $t('Difference') }),
+            h('span', { class: 'rw-chip', text: d, title: $t('Difference') }),
           ),
         ),
       ),

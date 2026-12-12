@@ -10,7 +10,7 @@ import { $t, plural } from '../../core/i18n.js';
 import { draftCount, draftIds, draftImpact } from '../../logic/agenda.js';
 import { Store } from '../../state/store.js';
 import { AGENDA_CAL, agendaCalendar, dayForNew, draftChoices, draftsTitle } from '../components/agendaData.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { calendar, calendarState } from '../components/calendar.js';
 import { page } from '../components/layout.js';
 import { modal } from '../components/modal.js';
@@ -89,7 +89,7 @@ V.agenda = () => {
       btn($t('Add from your plan'), () => pinPicker(), 'ghost', 'list'),
       h(
         'button',
-        { type: 'button', class: 'btn', 'aria-haspopup': 'menu', onclick: addDraftMenu },
+        { type: 'button', ...btnClass(''), 'aria-haspopup': 'menu', onclick: addDraftMenu },
         icon('plus'),
         h('span', { text: $t('Add a draft') }),
       ),

@@ -16,6 +16,7 @@ import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { UI } from '../state.js';
 import { ctxMenu, popover } from './popover.js';
+import { chipClass } from './layout.js';
 
 /** The query of one list for this visit, created with `defaults` the first time. */
 export function listState(id, defaults = {}) {
@@ -75,7 +76,7 @@ function filterChip(id, query, field, values) {
     'button',
     {
       type: 'button',
-      class: 'chip listchip' + (picked.length ? ' acc' : ''),
+      ...chipClass('listchip' + (picked.length ? ' acc' : '')),
       'data-focus': 'filter:' + field.key,
       'aria-haspopup': 'dialog',
       onclick: event => open(event.currentTarget),

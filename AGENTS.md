@@ -64,7 +64,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | An editing window (goal, loan, trip, bill, account, …) | `src/ui/modals/<name>.js` |
 | The menu, routing, rendering | `src/ui/app.js` |
 | Page addresses (`#/months/2026-12/days`), Back and Forward, Android's back button | `src/core/route.js` (pure: address ↔ view state), `src/ui/router.js` (history; `App.go` adds a step), `src/ui/overlayHistory.js` (windows, the bottom sheet and the phone menu close first) |
-| A shared widget (button, modal, form, picker, chart, toast) | `src/ui/components/<name>.js` |
+| A shared widget (modal, form, chart, toast) | `src/ui/components/<name>.js`; buttons, chips, fields and pickers are design system components (`src/ui/ds/`) |
 | How a month is calculated | `src/logic/projection.js` |
 | Loan schedule, payoff planner | `src/logic/loans.js` |
 | Trip costs across a payday | `src/logic/trips.js` |
@@ -115,7 +115,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | Translation machinery | `src/core/i18n.js` |
 | Colours, spacing, themes | `design/palette.json` (colours, then `npm run palette`) and `src/styles/tokens/` (scale, semantic colours, density; old names in `legacy.css`) |
 | The design system (tokens, palette, components, page layout, JSX): the target every UI change moves towards | `DESIGN_SYSTEM.md`; migration steps in `docs/design-system-plan.md` |
-| Design system components (`Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, `Text`, `Icon`) | `src/ui/ds/` (one `.jsx` per component, exported from `index.js`; wrong props refused in dev and test by `assert.js`); styles in `src/styles/ds/`, base styles in `src/styles/base/` |
+| Design system components (`Page` and the layout primitives, `Text`, `Icon`, `Button`, `IconButton`, `Chip`, `Amount`, `ProgressBar`, `StatusDot`, `Switch`, `Checkbox`, `Segmented`, the inputs, `MoneyInput`, `Select`, `MonthPicker`, `Field`) | `src/ui/ds/` (one `.jsx` per component, exported from `index.js`; wrong props refused in dev and test by `assert.js`); styles in `src/styles/ds/`, base styles in `src/styles/base/`. The old helpers (`btn`, `chip`, `amt`, `bar`, `prow`, `segc`, `moneyInp`, `monthField`, `formModal`'s fields) call them; a button or chip still built with `h()` takes `btnClass()` / `chipClass()` |
 | The design system catalogue (`#/ds`, development and test builds only) | `src/ui/ds/catalogue.jsx` |
 | Styles of a component | `src/styles/` (see `main.css` for the list and order) |
 | Data shapes for editor hints | `src/types.js` |

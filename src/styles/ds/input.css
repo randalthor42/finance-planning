@@ -1,0 +1,28 @@
+/* Text inputs, Select and MoneyInput (DESIGN_SYSTEM.md §8.11–8.13): surface fill, strong border, the focus ring; 16px
+   text on touch screens is in a11y.css. A number keeps tabular digits (.num). */
+.rw-input {
+  --input-pad: var(--space-2);
+  --input-radius: var(--radius-md);
+  --input-border: var(--color-border-strong);
+  width: 100%;
+  padding: var(--input-pad) var(--input-pad);
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.rw-input:hover {
+  border-color: var(--color-text-muted);
+}
+.rw-input[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+/* placeholders are hints people read: the quietest text colour that still passes AA (the browser grey did not) */
+.rw-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+textarea.rw-input {
+  resize: vertical;
+  min-height: 64px;
+}

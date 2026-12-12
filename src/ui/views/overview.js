@@ -15,7 +15,7 @@ import { Actions } from '../../state/actions.js';
 import { tickOverdue } from '../helpers.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { calendar } from '../components/calendar.js';
 import { planCalendar } from '../components/calendarData.js';
 import { nextDays } from '../../logic/calendar.js';
@@ -40,6 +40,7 @@ import { V } from './registry.js';
 import { reviewPeriod } from '../../logic/review.js';
 import { forecastScenario } from '../../logic/forecast.js';
 import { goodText, watchText } from './review.js';
+import { ProgressBar } from '../ds/Progress.jsx';
 
 /** The extra a month the loan tip tries, and the payoff planner starts with (UI.payExtra). */
 const LOAN_TIP_EXTRA = 50;
@@ -483,7 +484,7 @@ function nowCard() {
         'button',
         {
           type: 'button',
-          class: 'btn sm',
+          ...btnClass('sm'),
           'aria-haspopup': 'menu',
           onclick: event =>
             ctxMenu(event, [
@@ -968,7 +969,7 @@ V.overview = () => {
                   'div',
                   { class: 'catrow' },
                   h('span', { text: CAT_NAME[c] || $t('Other') }),
-                  h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(2, (v / catMax) * 100)}%` })),
+                  h(ProgressBar, { value: (v / catMax) * 100, min: 2 }),
                   h('span', {
                     class: 'num muted',
                     text: $t('{0} · {1}%', money(v), Math.round((v / catTotal) * 100)),

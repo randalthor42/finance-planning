@@ -152,13 +152,13 @@
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
-.monthnav .btn {
+.monthnav .rw-btn {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
-.monthnav .btn:disabled,
-.monthnav .btn:disabled:hover {
+.monthnav .rw-btn:disabled,
+.monthnav .rw-btn:disabled:hover {
   background: none;
   color: var(--disabled);
   cursor: default;
@@ -216,14 +216,14 @@
   transform: rotate(90deg);
 }
 /* a budget in the side card: the whole row logs a spend, the ⋯ button holds the rest */
-.prow.click {
+.rw-progress-row.click {
   cursor: pointer;
   border-radius: var(--r-sm);
   padding: var(--space-2);
   margin: 0 calc(-1 * var(--space-2));
 }
-.prow.click:hover,
-.prow.click:focus-visible {
+.rw-progress-row.click:hover,
+.rw-progress-row.click:focus-visible {
   background: var(--surface-2);
 }
 .prow-r {
@@ -273,10 +273,10 @@
   color: var(--muted);
 }
 /* a paid line steps back: its amount goes quiet too, and the tick stops being the loudest mark on the page */
-.row.done .amt {
+.row.done .rw-amount {
   color: var(--muted);
 }
-.row.done .check {
+.row.done .rw-checkbox {
   accent-color: var(--muted);
 }
 
@@ -371,10 +371,10 @@
 }
 @media (max-width: 32.5em) {
   /* a budget's "€87 spent of €360 · €273 left" gets a line of its own instead of being cut off */
-  .prow .top {
+  .rw-progress-row__top {
     flex-wrap: wrap;
   }
-  .prow .top > .prow-r {
+  .rw-progress-row__top > .prow-r {
     margin-left: auto;
   }
 }

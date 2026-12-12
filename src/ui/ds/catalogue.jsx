@@ -9,18 +9,42 @@ import { h, Fragment } from '../dom.js';
 import { ICON_NAMES } from '../icons.js';
 import { V } from '../views/registry.js';
 import {
+  Amount,
+  BUTTON_VARIANTS,
+  Button,
+  CHIP_TONES,
   COLUMN_COUNTS,
+  Checkbox,
+  Chip,
   Columns,
+  DOT_TONES,
+  Field,
   Grid,
   ICON_SIZES,
   Icon,
+  IconButton,
   Inline,
+  MoneyInput,
+  MonthPicker,
+  NumberInput,
+  PROGRESS_TONES,
   Page,
+  PasswordInput,
+  ProgressBar,
+  ProgressRow,
+  Segmented,
+  Select,
   Spacer,
   Split,
   Stack,
+  StatusDot,
+  Switch,
   TEXT_ROLES,
   Text,
+  TextArea,
+  TextInput,
+  Tick,
+  TimeInput,
 } from './index.js';
 
 /** The interface colours (DESIGN_SYSTEM.md §4.2), as their token names. */
@@ -296,6 +320,121 @@ function LayoutColumns({ count }) {
   );
 }
 
+/** @returns {HTMLElement} Buttons in every variant and size, disabled, pressed and with danger text. */
+function Buttons() {
+  const nothing = () => {};
+  return (
+    <Section title="Buttons">
+      <Inline>
+        {BUTTON_VARIANTS.map(variant => (
+          <Button label={variant} variant={variant} icon="plus" onClick={nothing} />
+        ))}
+        <Button label="danger" danger onClick={nothing} />
+        <Button label="pressed" pressed onClick={nothing} />
+        <Button label="disabled" disabled />
+        <Button label="primary disabled" variant="primary" disabled />
+      </Inline>
+      <Inline>
+        {BUTTON_VARIANTS.map(variant => (
+          <Button label={`${variant} sm`} variant={variant} size="sm" onClick={nothing} />
+        ))}
+        <IconButton label="Edit" icon="edit" onClick={nothing} />
+        <IconButton label="Delete" icon="trash" size="sm" danger onClick={nothing} />
+        <IconButton label="Add" icon="plus" variant="default" onClick={nothing} />
+      </Inline>
+    </Section>
+  );
+}
+
+/** @returns {HTMLElement} Chips, amounts, progress and status dots. */
+function Status() {
+  return (
+    <Section title="Status">
+      <Inline>
+        {CHIP_TONES.map(tone => (
+          <Chip text={tone} tone={tone} />
+        ))}
+        <Chip text="with an action" onClick={() => {}} />
+      </Inline>
+      <Inline gap={4}>
+        <Amount value={1250} />
+        <Amount value={1250} format="signed" tone="auto" />
+        <Amount value={-80} format="signed" tone="auto" />
+      </Inline>
+      <Stack gap={2}>
+        {PROGRESS_TONES.map((tone, index) => (
+          <ProgressBar value={25 * (index + 1)} tone={tone} label={tone} />
+        ))}
+        <ProgressRow name="Holiday" right="€600 of €1,000" value={60} tone="good" />
+      </Stack>
+      <Inline gap={4}>
+        {DOT_TONES.map(tone => (
+          <Inline gap={1}>
+            <StatusDot tone={tone} />
+            <span>{tone}</span>
+          </Inline>
+        ))}
+      </Inline>
+    </Section>
+  );
+}
+
+/** @returns {HTMLElement} Switches, ticks, a segmented control and every field. */
+function Forms() {
+  const nothing = () => {};
+  const kinds = [
+    { value: 'bill', label: 'Bill' },
+    { value: 'budget', label: 'Budget' },
+    { value: 'income', label: 'Income' },
+  ];
+  return (
+    <Section title="Forms">
+      <Inline gap={4}>
+        <Switch label="On" checked />
+        <Switch label="Off" />
+        <Switch label="Disabled" disabled />
+        <label>
+          <Checkbox checked /> Checkbox
+        </label>
+        <Tick label="Mark Rent as paid" />
+      </Inline>
+      <Segmented options={kinds} value="budget" onChange={nothing} label="Kind" />
+      <form class="form">
+        <Field label="Name" hint="As it appears on the statement">
+          <TextInput placeholder="Rent, groceries…" />
+        </Field>
+        <Field label="Amount" span="half">
+          <MoneyInput value={1250} onChange={nothing} />
+        </Field>
+        <Field label="Month" span="half" group>
+          <MonthPicker value="2026-11" onChange={nothing} />
+        </Field>
+        <Field label="Every" span="half">
+          <NumberInput value={2} min={1} />
+        </Field>
+        <Field label="Starts at" span="half">
+          <TimeInput value="09:30" />
+        </Field>
+        <Field label="Account" span="half">
+          <Select
+            options={[
+              { value: 'main', label: 'Main account' },
+              { value: 'card', label: 'Credit card' },
+            ]}
+            value="main"
+          />
+        </Field>
+        <Field label="PIN" span="half" error="Four digits or more.">
+          <PasswordInput />
+        </Field>
+        <Field label="Notes">
+          <TextArea placeholder="Optional." />
+        </Field>
+      </form>
+    </Section>
+  );
+}
+
 /**
  * Sets the theme until the app next draws itself (Settings keeps the real choice).
  * @param {'light'|'dark'} theme
@@ -320,6 +459,9 @@ function Catalogue() {
       <Type />
       <Icons />
       <Layouts />
+      <Buttons />
+      <Status />
+      <Forms />
     </Page>
   );
 }

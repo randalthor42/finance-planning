@@ -61,7 +61,7 @@ function accountCard(account, plan, projection, monthPosition, allAccounts) {
       ? ibtn(
           account.main ? $t('Main account') : $t('Make it the main account'),
           () => (account.main ? null : Actions.setMain(account.id)),
-          'sm ghost' + (account.main ? ' on' : ''),
+          'sm ghost' + (account.main ? ' acct-main' : ''),
           'star',
         )
       : null,
@@ -165,7 +165,7 @@ function accountTable(accounts, projection, monthPosition) {
               ? ibtn(
                   account.main ? $t('Main account') : $t('Make it the main account'),
                   () => (account.main ? null : Actions.setMain(account.id)),
-                  'sm ghost' + (account.main ? ' on' : ''),
+                  'sm ghost' + (account.main ? ' acct-main' : ''),
                   'star',
                 )
               : null,

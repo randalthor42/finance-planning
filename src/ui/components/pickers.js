@@ -3,21 +3,26 @@
  */
 import { D, M } from '../../core/dates.js';
 import { $t } from '../../core/i18n.js';
-import { btn } from './button.js';
-import { POP, closePop, popover } from './popover.js';
+import { btn, btnClass } from './button.js';
+import { closePop, popover } from './popover.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { nowK } from '../state.js';
+import { MonthPicker } from '../ds/MonthPicker.jsx';
 
 const navRow = (title, prev, next) =>
   h(
     'div',
     { class: 'mpop-h' },
-    h('button', { type: 'button', class: 'btn ghost icon', 'aria-label': $t('Earlier'), onclick: prev }, icon('left')),
+    h(
+      'button',
+      { type: 'button', ...btnClass('ghost icon'), 'aria-label': $t('Earlier'), onclick: prev },
+      icon('left'),
+    ),
     h('span', { text: title }),
-    h('button', { type: 'button', class: 'btn ghost icon', 'aria-label': $t('Later'), onclick: next }, icon('right')),
+    h('button', { type: 'button', ...btnClass('ghost icon'), 'aria-label': $t('Later'), onclick: next }, icon('right')),
   );
-function monthPop(anchor, value, empty, pick) {
+export function monthPop(anchor, value, empty, pick) {
   popover(anchor, $t('Choose a month'), pop => {
     const sel = M.parse(value);
     const now = nowK();
@@ -63,7 +68,7 @@ function monthPop(anchor, value, empty, pick) {
     draw();
   });
 }
-function dayPop(anchor, value, empty, pick, min) {
+export function dayPop(anchor, value, empty, pick, min) {
   popover(anchor, $t('Choose a day'), pop => {
     const sel = D.parse(value);
     const today = D.today();
@@ -119,42 +124,15 @@ function dayPop(anchor, value, empty, pick, min) {
     draw();
   });
 }
-/** A button that shows a month (or a day, with day:true) and opens the picker. `empty` labels "no value" and enables clearing. */
-export function monthField({ value, onChange, empty, sm, day, min }) {
-  const lab = h('span');
-  const b = h(
-    'button',
-    { type: 'button', class: 'mbtn' + (sm ? ' sm' : ''), 'aria-haspopup': 'dialog' },
-    lab,
-    icon('calendar'),
-  );
-  const set = v => {
-    value = v;
-    lab.textContent = v
-      ? day
-        ? D.label(D.parse(v), { weekday: 'short', year: 'numeric' })
-        : M.label(M.parse(v), true)
-      : empty || (day ? $t('Pick a day') : $t('Pick a month'));
-    b.classList.toggle('unset', !v);
-  };
-  set(value || null);
-  b.setValue = set;
-  b.addEventListener('click', () =>
-    POP && POP.anchor === b
-      ? closePop()
-      : (day ? dayPop : monthPop)(
-          b,
-          value,
-          empty,
-          v => {
-            set(v);
-            onChange(v);
-          },
-          typeof min === 'function' ? min() : min,
-        ),
-  );
-  return b;
-}
+/**
+ * A button that shows a month (or a day) and opens the picker: the old helper, through MonthPicker
+ * (ui/ds/MonthPicker.jsx).
+ * @param {{ value?: string|null, onChange: function(string|null): void, empty?: string, sm?: boolean, day?: boolean,
+ *   min?: string|function(): string }} options
+ * @returns {HTMLButtonElement & { setValue: function(string|null): void }}
+ */
+export const monthField = ({ value, onChange, empty, sm, day, min }) =>
+  h(MonthPicker, { value, onChange, empty, size: sm ? 'sm' : 'md', day, min });
 
 /* --- 6.4 money input with a live number mask ---
    Shows 1.234,56 or 1,234.56 while typing (per the plan's number style). The value handed to the app is always a plain number.

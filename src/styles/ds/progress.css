@@ -1,0 +1,44 @@
+/* ProgressBar and ProgressRow (DESIGN_SYSTEM.md §8.6): a pill track and its fill; the fill's width is set by code. */
+.rw-progress {
+  --progress-h: var(--size-dot);
+  --progress-radius: var(--radius-pill);
+  --progress-track: var(--color-sunken);
+  --progress-fill: var(--color-accent);
+  height: var(--progress-h);
+  border-radius: var(--progress-radius);
+  background: var(--progress-track);
+  overflow: hidden;
+}
+.rw-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--progress-radius);
+  background: var(--progress-fill);
+}
+.rw-progress[data-tone='good'] {
+  --progress-fill: var(--color-good);
+}
+.rw-progress[data-tone='warn'] {
+  --progress-fill: var(--color-warn);
+}
+.rw-progress[data-tone='bad'] {
+  --progress-fill: var(--color-bad);
+}
+.rw-progress-row {
+  padding: var(--space-2) 0;
+}
+.rw-progress-row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--fs-body);
+  margin-bottom: var(--space-1);
+}
+.rw-progress-row__top > span:last-child {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.rw-progress-row[data-clickable] {
+  cursor: pointer;
+}

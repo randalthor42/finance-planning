@@ -1,5 +1,5 @@
 /**
- * @file Unit tests for the design system's foundation and layout components (src/ui/ds): what each one renders for
+ * @file Unit tests for the design system's components (src/ui/ds): what each one renders for
  * its props and defaults, that page() is Page, and the variant check. Their looks are tested in the browser
  * (tests/regression/ds.ui.cjs). Run with: npm test
  */
@@ -10,7 +10,10 @@ import { installFakeDom } from './helpers/fakeDom.js';
 installFakeDom();
 const { h } = await import('../../src/ui/dom.js');
 const ds = await import('../../src/ui/ds/index.js');
-const { page, tabbedPage } = await import('../../src/ui/components/layout.js');
+const { amt, bar, chip, page, segc, tabbedPage } = await import('../../src/ui/components/layout.js');
+const { btn, btnClass, buttonProps, ibtn } = await import('../../src/ui/components/button.js');
+const { setFmt } = await import('../../src/core/format.js');
+setFmt({ currency: 'EUR', numFmt: 'us', dateFmt: 'dmy', cents: true });
 
 test('checkVariant accepts an allowed value and names the component, prop and choices otherwise', () => {
   assert.equal(ds.checkVariant('Stack', 'gap', 3, ds.GAPS), null);
@@ -118,4 +121,116 @@ test('page() and tabbedPage() give what Page gives', () => {
   const tabs = h('nav', { class: 'subnav' });
   const [tabbedHead] = tabbedPage('Tools', null, null, tabs, 'tab');
   assert.equal(tabbedHead.attributes['data-tabs'], 'true');
+});
+
+test('Button: rw-btn with only what differs from the default written as data attributes', () => {
+  const plain = h(ds.Button, { label: 'Save' });
+  assert.equal(plain.tagName, 'BUTTON');
+  assert.equal(plain.className, 'rw-btn');
+  assert.equal(plain.attributes.type, 'button');
+  assert.deepEqual(plain.childNodes, ['Save']);
+  const set = h(ds.Button, { label: 'Delete', variant: 'ghost', size: 'sm', danger: true, pressed: false });
+  assert.equal(set.attributes['data-variant'], 'ghost');
+  assert.equal(set.attributes['data-size'], 'sm');
+  assert.equal(set.attributes['data-danger'], '');
+  assert.equal(set.attributes['aria-pressed'], 'false');
+});
+
+test('IconButton: square, ghost by default, its label read aloud and shown as a tooltip', () => {
+  const el = h(ds.IconButton, { label: 'Edit', icon: 'edit' });
+  assert.equal(el.className, 'rw-btn rw-iconbtn');
+  assert.equal(el.attributes['data-variant'], 'ghost');
+  assert.equal(el.attributes['aria-label'], 'Edit');
+  assert.equal(el.attributes.title, 'Edit');
+});
+
+test('btn and ibtn read the old class words as props and keep the rest as classes', () => {
+  assert.deepEqual(buttonProps('sm danger ghost wizard-adv'), {
+    variant: 'ghost',
+    size: 'sm',
+    danger: true,
+    class: 'wizard-adv',
+  });
+  const old = btn('Save', null, 'primary sm', 'plus');
+  assert.equal(old.attributes['data-variant'], 'primary');
+  assert.equal(old.attributes['data-size'], 'sm');
+  assert.equal(ibtn('Edit', null, 'sm', 'edit').attributes['data-variant'], undefined);
+  assert.deepEqual(btnClass('ghost icon navx'), { class: 'rw-btn rw-iconbtn navx', 'data-variant': 'ghost' });
+});
+
+test('Chip: a span, a button with an action; old tone names map to the new ones', () => {
+  assert.equal(h(ds.Chip, { text: 'Paid', tone: 'good' }).attributes['data-tone'], 'good');
+  assert.equal(h(ds.Chip, { text: 'x', onClick: () => {} }).tagName, 'BUTTON');
+  assert.equal(chip('tracked', 'acc').attributes['data-tone'], 'accent');
+  assert.equal(chip('over', 'over').attributes['data-tone'], 'bad');
+  assert.equal(chip('plain').attributes['data-tone'], undefined);
+});
+
+test('Amount: coloured only with tone auto and above zero; amt keeps its two old forms', () => {
+  assert.equal(h(ds.Amount, { value: 5, tone: 'auto' }).attributes['data-tone'], 'good');
+  assert.equal(h(ds.Amount, { value: -5, tone: 'auto' }).attributes['data-tone'], undefined);
+  assert.equal(amt(5).attributes['data-tone'], 'good');
+  assert.equal(amt(5, true).attributes['data-tone'], undefined);
+  assert.equal(amt(5).className, 'rw-amount');
+  assert.match(h(ds.Amount, { value: 1250 }).childNodes[0], /1,250\.00/);
+});
+
+test('ProgressBar: the fill is clamped to 0–100%; a labelled bar is a progressbar', () => {
+  const full = h(ds.ProgressBar, { value: 150 });
+  assert.equal(full.childNodes[0].attributes.style, 'width:100%');
+  assert.equal(full.attributes.role, undefined);
+  const named = h(ds.ProgressBar, { value: 3, max: 4, label: 'Saved', tone: 'good' });
+  assert.equal(named.attributes.role, 'progressbar');
+  assert.equal(named.attributes['aria-valuemax'], '4');
+  assert.equal(named.childNodes[0].attributes.style, 'width:75%');
+  assert.equal(h(ds.ProgressBar, { value: 0, min: 2 }).childNodes[0].attributes.style, 'width:2%');
+  assert.equal(bar(50, 'over').attributes['data-tone'], 'bad');
+});
+
+test('Switch: a checkbox announced as a switch, inside its label', () => {
+  const sw = h(ds.Switch, { label: 'Autosave', checked: true });
+  assert.equal(sw.tagName, 'LABEL');
+  assert.equal(sw.className, 'rw-switch');
+  const box = sw.childNodes[0];
+  assert.equal(box.attributes.role, 'switch');
+  assert.equal(box.checked, true);
+  const own = h('input', { type: 'checkbox' });
+  assert.equal(h(ds.Switch, { input: own }).childNodes[0], own);
+});
+
+test('Segmented: the chosen option is pressed, the others not', () => {
+  const seg = h(ds.Segmented, {
+    options: [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+    ],
+    value: 'b',
+    onChange: () => {},
+    label: 'Pick',
+  });
+  assert.deepEqual(
+    seg.childNodes.map(button => button.attributes['aria-pressed']),
+    ['false', 'true'],
+  );
+  assert.equal(seg.attributes.role, 'group');
+  assert.equal(segc([[1, 'One']], 1, () => {}).className, 'rw-segmented');
+});
+
+test('Field: a label around its control, half width when asked, the hint linked to the control', () => {
+  const input = h(ds.TextInput, { value: 'x' });
+  const field = h(ds.Field, { label: 'Name', hint: 'As on the bill', span: 'half' }, input);
+  assert.equal(field.tagName, 'LABEL');
+  assert.equal(field.attributes['data-span'], 'half');
+  const hint = field.childNodes[2];
+  assert.equal(hint.className, 'rw-field__hint');
+  assert.equal(input.attributes['aria-describedby'], hint.attributes.id);
+  assert.equal(h(ds.Field, { label: 'Kind', group: true }, h('div')).tagName, 'DIV');
+});
+
+test('inputs: one class, tabular digits for numbers and times', () => {
+  assert.equal(h(ds.TextInput, {}).className, 'rw-input');
+  assert.equal(h(ds.NumberInput, { value: 3 }).className, 'rw-input num');
+  assert.equal(h(ds.TimeInput, {}).attributes.type, 'time');
+  assert.equal(h(ds.PasswordInput, {}).attributes.autocomplete, 'new-password');
+  assert.equal(h(ds.Select, { options: [{ value: 1, label: 'One' }], value: 1 }).value, '1');
 });

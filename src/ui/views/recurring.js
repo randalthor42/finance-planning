@@ -160,7 +160,7 @@ V.recurring = () => {
           .join(' · '),
         right: h(
           'div',
-          { class: 'amt' },
+          { class: 'rw-amount' },
           money(r.amount),
           notCounted
             ? h('div', { class: 'd', text: $t('tracked, not counted') })
@@ -207,7 +207,7 @@ V.recurring = () => {
               { class: 'row', style: 'font-weight:650' },
               h('span', { class: 'grow', text: inc ? $t('Total income per month') : $t('Total bills per month') }),
               tracked ? h('span', { class: 'muted', text: $t('without tracked budgets') }) : null,
-              h('span', { class: 'amt', text: money(total) }),
+              h('span', { class: 'rw-amount', text: money(total) }),
             ),
           ]
         : empty(

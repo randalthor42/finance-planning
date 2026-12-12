@@ -149,7 +149,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
       ...(await phone.evaluate(v => {
         const out = [];
         const size = el => el.getBoundingClientRect();
-        for (const el of document.querySelectorAll('.btn.icon, .logobtn')) {
+        for (const el of document.querySelectorAll('.rw-iconbtn, .logobtn')) {
           const r = size(el);
           if (r.width && (r.width < 44 || r.height < 44)) out.push(`${v}: ${el.getAttribute('aria-label')} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }

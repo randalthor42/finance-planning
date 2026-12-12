@@ -1,17 +1,20 @@
 /**
  * @file Page building blocks: page, card, row, tile, chip, bar, segmented control, empty state.
  */
-import { money, signed } from '../../core/format.js';
+import { money } from '../../core/format.js';
 import { $t } from '../../core/i18n.js';
-import { clamp } from '../../core/util.js';
-import { btn, ibtn } from './button.js';
+import { btn, btnClass, ibtn } from './button.js';
 import { designGrid, designToggle } from './designGrid.js';
 import { ctxMenu } from './popover.js';
 import { h } from '../dom.js';
 import { remove } from '../helpers.js';
 import { icon } from '../icons.js';
 import { UI } from '../state.js';
+import { Amount } from '../ds/Amount.jsx';
+import { Chip } from '../ds/Chip.jsx';
 import { Page } from '../ds/Page.jsx';
+import { ProgressBar, ProgressRow } from '../ds/Progress.jsx';
+import { Segmented } from '../ds/Segmented.jsx';
 
 /* --- 6.8 shared view pieces --- */
 /**
@@ -67,9 +70,55 @@ export const empty = (title, text, label, fn) =>
     text,
     label ? h('div', null, btn(label, fn, 'primary', 'plus')) : null,
   );
-export const amt = (n, plain) =>
-  h('span', { class: 'amt' + (n > 0 && !plain ? ' good' : ''), text: plain ? money(n) : signed(n) });
-export const chip = (text, tone) => h('span', { class: 'chip ' + (tone || ''), text });
+/**
+ * An amount of money, through Amount (ui/ds/Amount.jsx).
+ * @param {number} n
+ * @param {boolean} [plain] Written without a sign and never coloured; otherwise signed, money coming in in green.
+ * @returns {HTMLSpanElement}
+ */
+export const amt = (n, plain) => h(Amount, plain ? { value: n } : { value: n, format: 'signed', tone: 'auto' });
+
+/** The old tone names of chips and bars, and the tone each is now (`over` is a budget gone past its amount). */
+const TONES = { good: 'good', bad: 'bad', warn: 'warn', acc: 'accent', over: 'bad' };
+
+/**
+ * Reads an old class string (`'acc'`, `'warn qpick'`) as a tone and the classes left for the page.
+ * @param {string} [className]
+ * @returns {{ tone?: string, class?: string }}
+ */
+export function toneProps(className) {
+  const props = {};
+  const rest = [];
+  for (const word of String(className || '').split(/\s+/)) {
+    if (TONES[word]) {
+      props.tone = TONES[word];
+    } else if (word && word !== 'chip' && word !== 'bar') {
+      rest.push(word);
+    }
+  }
+  if (rest.length) {
+    props.class = rest.join(' ');
+  }
+  return props;
+}
+
+/**
+ * The class and tone of a chip still built with `h(…)` (a filter chip that is a button with its own children).
+ * @param {string} [className] Old classes: a tone (`good`, `bad`, `warn`, `acc`, `over`) and any page class.
+ * @returns {{ class: string, 'data-tone'?: string }}
+ */
+export function chipClass(className) {
+  const props = toneProps(className);
+  return { class: props.class ? `rw-chip ${props.class}` : 'rw-chip', 'data-tone': props.tone || null };
+}
+
+/**
+ * A chip, through Chip (ui/ds/Chip.jsx).
+ * @param {string} text
+ * @param {string} [tone] An old tone name, or a class.
+ * @returns {HTMLSpanElement}
+ */
+export const chip = (text, tone) => h(Chip, { text, ...toneProps(tone) });
 export const tile = (l, v, className, s) =>
   h(
     'div',
@@ -78,29 +127,34 @@ export const tile = (l, v, className, s) =>
     h('div', { class: 'v ' + (className || ''), text: v }),
     s ? h('div', { class: 's', text: s }) : null,
   );
-export const bar = (pct, className) =>
-  h('div', { class: 'bar ' + (className || '') }, h('i', { style: `width:${clamp(pct, 0, 100)}%` }));
-export const prow = (name, right, pct, className, onclick) => {
-  const r = h(
-    'div',
-    { class: 'prow' },
-    h('div', { class: 'top' }, h('span', { text: name }), h('span', { text: right })),
-    bar(pct, className),
-  );
-  if (onclick) {
-    r.style.cursor = 'pointer';
-    r.addEventListener('click', onclick);
-  }
-  return r;
-};
+/**
+ * A progress bar, through ProgressBar (ui/ds/Progress.jsx).
+ * @param {number} pct How full, in percent.
+ * @param {string} [className] An old tone (`good`, `warn`, `over`) or a class.
+ * @returns {HTMLDivElement}
+ */
+export const bar = (pct, className) => h(ProgressBar, { value: pct, ...toneProps(className) });
+
+/**
+ * A name and a figure over a bar, through ProgressRow (ui/ds/Progress.jsx).
+ * @param {string|Node} name
+ * @param {string|Node} right
+ * @param {number} pct
+ * @param {string} [className] The bar's old tone.
+ * @param {function(MouseEvent): void} [onclick] Makes the row clickable.
+ * @returns {HTMLDivElement}
+ */
+export const prow = (name, right, pct, className, onclick) =>
+  h(ProgressRow, { name, right, value: pct, onClick: onclick, ...toneProps(className) });
+/**
+ * A segmented control, through Segmented (ui/ds/Segmented.jsx).
+ * @param {Array<[*, string]>} opts Pairs of value and label.
+ * @param {*} current The chosen value.
+ * @param {function(*): void} fn Called with the value picked.
+ * @returns {HTMLDivElement}
+ */
 export const segc = (opts, current, fn) =>
-  h(
-    'div',
-    { class: 'seg' },
-    opts.map(o =>
-      h('button', { type: 'button', 'aria-pressed': String(current === o[0]), text: o[1], onclick: () => fn(o[0]) }),
-    ),
-  );
+  h(Segmented, { options: opts.map(([value, label]) => ({ value, label })), value: current, onChange: fn });
 /**
  * One line of a list. With `onclick`, the title is a real button whose click area covers the whole row (a "stretched"
  * button, see .row-go): a click anywhere on the row opens it, the keyboard reaches it with Tab, and the buttons and
@@ -179,7 +233,7 @@ export const moreMenu = items =>
     'button',
     {
       type: 'button',
-      class: 'btn icon ghost sm',
+      ...btnClass('icon ghost sm'),
       'aria-label': $t('More actions'),
       title: $t('More actions'),
       'aria-haspopup': 'menu',

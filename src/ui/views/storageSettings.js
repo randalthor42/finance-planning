@@ -13,6 +13,7 @@ import { bar, card, chip } from '../components/layout.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { driveCard, qrCard } from './syncSettings.js';
+import { Switch } from '../ds/Switch.jsx';
 
 const option = (label, hint, control) =>
   h(
@@ -27,10 +28,8 @@ const option = (label, hint, control) =>
     control,
   );
 const toggle = (id, label, checked, onChange, disabled) =>
-  h(
-    'label',
-    { class: 'switch' },
-    h('input', {
+  h(Switch, {
+    input: h('input', {
       type: 'checkbox',
       checked,
       disabled,
@@ -38,7 +37,7 @@ const toggle = (id, label, checked, onChange, disabled) =>
       'data-focus': id,
       onchange: event => onChange(event.target.checked),
     }),
-  );
+  });
 const kv = (label, value) => h('div', { class: 'row' }, h('span', { class: 'grow muted', text: label }), value);
 const note = (tone, ic, text) =>
   h('div', { class: 'note ' + tone, style: 'margin-top:12px' }, icon(ic), h('div', { class: 'grow', text }));
@@ -122,7 +121,7 @@ function fileCard() {
       h(
         'div',
         { class: 'rows', 'data-file-status': status },
-        kv($t('File'), h('span', { class: 'amt', text: Sync.name || $t('Not chosen yet') })),
+        kv($t('File'), h('span', { class: 'rw-amount', text: Sync.name || $t('Not chosen yet') })),
         kv($t('Status'), chip(label, tone)),
         Sync.savedAt && Sync.name ? kv($t('Last saved'), h('span', { text: `${when(Sync.savedAt)} · ${by}` })) : null,
       ),

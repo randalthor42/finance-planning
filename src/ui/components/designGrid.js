@@ -31,6 +31,7 @@ import { btn } from './button.js';
 import { isDesignable, pageName } from './designPages.js';
 import { confirmModal } from './modal.js';
 import { closePop, popover } from './popover.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /**
  * One card of a design grid.
@@ -143,12 +144,13 @@ export function designToggle(key) {
       }
     },
   });
-  return h(
-    'label',
-    { class: 'switch dg-toggle', 'data-design-toggle': key, title: $t('Move the cards and change their size') },
-    box,
-    h('span', { text: $t('Design mode') }),
-  );
+  return h(Switch, {
+    input: box,
+    label: $t('Design mode'),
+    class: 'dg-toggle',
+    title: $t('Move the cards and change their size'),
+    attrs: { 'data-design-toggle': key },
+  });
 }
 
 /** Saves the layout `key` of page `page` and draws the page again. Written down in the log, like every change. */

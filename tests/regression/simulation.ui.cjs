@@ -161,7 +161,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   /* ---------- backtest ---------- */
   const bt = pg.locator('.card').filter({ has: pg.locator('h2', { hasText: 'Checked against reality' }) });
   ok((await bt.locator('tbody tr').count()) === 3, 'the last 3 months are predicted from the months before them');
-  ok(/Trustworthy|Roughly right|Not trustworthy|Too little history/.test(await bt.locator('.card-h').textContent()), 'with a verdict: ' + (await bt.locator('.chip').first().textContent()));
+  ok(/Trustworthy|Roughly right|Not trustworthy|Too little history/.test(await bt.locator('.card-h').textContent()), 'with a verdict: ' + (await bt.locator('.rw-chip').first().textContent()));
   ok(/inside the middle half \d+% of the time/.test(await bt.textContent()), 'and how often reality fell inside the bands');
 
   /* ---------- the month planner can show it ---------- */

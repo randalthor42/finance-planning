@@ -27,93 +27,6 @@ main .card {
   font-size: var(--fs-small);
   font-weight: var(--fw-regular);
 }
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  font-weight: var(--fw-medium);
-  white-space: nowrap;
-}
-.btn:hover {
-  background: var(--surface-2);
-}
-.btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.btn.primary:hover {
-  filter: brightness(1.08);
-}
-.btn.ghost {
-  border-color: transparent;
-  background: none;
-  color: var(--muted);
-}
-.btn.ghost:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.btn.danger {
-  color: var(--bad);
-}
-.btn.sm {
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--fs-small);
-}
-.btn.icon {
-  padding: var(--space-2);
-}
-/* disabled is quieter by colour, not opacity (see Accessibility in README.md); its icons follow currentColor */
-.btn:disabled {
-  color: var(--disabled);
-  cursor: default;
-}
-.btn:disabled:hover {
-  background: var(--surface);
-}
-.btn.ghost:disabled:hover {
-  background: none;
-}
-.btn.primary:disabled,
-.btn.primary:disabled:hover {
-  background: var(--surface-3);
-  border-color: var(--surface-3);
-  color: var(--disabled);
-  filter: none;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 1px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: var(--fs-label);
-  white-space: nowrap;
-}
-.chip.good {
-  background: var(--good-soft);
-  color: var(--good-12);
-}
-.chip.bad {
-  background: var(--bad-soft);
-  color: var(--bad-12);
-}
-.chip.warn {
-  background: var(--warn-soft);
-  color: var(--warn-12);
-}
-.chip.acc {
-  background: var(--accent-soft);
-  color: var(--accent-12);
-}
 
 .kpis {
   display: grid;
@@ -183,7 +96,7 @@ main .card {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row .amt {
+.row .rw-amount {
   font-variant-numeric: tabular-nums;
   font-weight: var(--fw-semibold);
   white-space: nowrap;
@@ -219,13 +132,6 @@ main .card {
 .grp-h:first-child {
   margin-top: 0;
 }
-.check {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--good);
-  flex: none;
-  cursor: pointer;
-}
 
 .empty {
   padding: var(--space-5) var(--space-4);
@@ -237,7 +143,7 @@ main .card {
   color: var(--text);
   margin-bottom: var(--space-half);
 }
-.empty .btn {
+.empty .rw-btn {
   margin-top: var(--space-3);
 }
 
@@ -284,21 +190,6 @@ main .card {
   gap: var(--space-2);
 }
 
-.bar {
-  height: var(--size-dot);
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  overflow: hidden;
-}
-.bar > i {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-}
-.bar.good > i {
-  background: var(--good);
-}
 .catrow {
   display: grid;
   /* a fixed value column so every bar track has the same length; in a narrow card every column may shrink (the
@@ -368,7 +259,7 @@ tr.tight td {
 tr.sel td {
   font-weight: var(--fw-bold);
 }
-td .inp {
+td .rw-input {
   width: 92px;
   padding: var(--space-half) var(--space-2);
   text-align: right;
@@ -439,7 +330,7 @@ td .inp {
   margin-top: var(--space-half);
 }
 /* a chip under a term (the balance check) wraps inside the tile instead of running under the next one */
-.meq-t .chip {
+.meq-t .rw-chip {
   max-width: 100%;
   white-space: normal;
   margin-top: var(--space-1);

@@ -599,7 +599,7 @@ Views ask for an overlay by **purpose**; the component picks the form.
 
 | Purpose | API | Desktop | Phone |
 |---|---|---|---|
-| Edit or create a record | `Dialog` | Centred, `--size-dialog`. | Full height, sticky footer, safe areas. |
+| Edit or create a record | `Dialog` | Centred, `--size-dialog`. | Bottom sheet sized to the form (a short one as tall as it needs, a long one nearly full height), sticky footer, safe areas. |
 | Details of a day or item | `Sheet` / `Popover` | Popover or side panel. | Bottom sheet, swipe down to close. |
 | Actions of a row or card | `Menu` | Popover menu at the "more" button. | Action sheet from the bottom. |
 | Confirm a destructive step | `ConfirmDialog` | Small dialog. | Same, buttons full width. |
@@ -764,7 +764,7 @@ The one button of the app.
 - **Anatomy**: `[icon] label` inside `<button type="button" class="rw-btn">`.
 - **API**:
   ```js
-  Button({ label, onClick, variant = 'default', size = 'md', icon, iconEnd, disabled, pressed, type = 'button', attrs })
+  Button({ label, onClick, variant = 'default', size = 'md', danger, icon, disabled, pressed, type = 'button', attrs })
   ```
 - **Variants**
 
@@ -773,24 +773,27 @@ The one button of the app.
   | `default` | Surface fill, strong border, text colour. | Most actions. |
   | `primary` | Accent fill, on-accent text. | The one main action of an area. At most one per card, dialog or page head. |
   | `ghost` | No fill, no border, muted text. | Secondary actions in card heads, footers, toolbars. |
-  | `danger` | Default look, bad text. | Delete, reset. Always behind `ConfirmDialog` when it can't be undone. |
-  | `link` | Text only, accent, underline on hover. | Inline actions inside a sentence ("Undo"). |
 
-- **Sizes**: `md` (`--size-control`, padding `0 var(--space-3)` [7px 13px]), `sm` (`--size-control-sm`,
-  `0 var(--space-2)`, `--fs-small`), `lg` (`--size-hit`, phones' primary action). Under `pointer: coarse` every size is ≥ 44px.
+  `danger` (a flag, not a variant, so a ghost button can be one too) writes the text in the bad colour: Delete,
+  reset; always behind `ConfirmDialog` when it can't be undone. A `link` variant, `lg` size, `iconEnd` and `data-busy`
+  are added with the first screen that needs them.
+
+- **Sizes**: `md` (padding `var(--space-2) var(--space-3)`), `sm` (`var(--space-1) var(--space-2)`, `--fs-small`).
+  The height comes from the padding and the line height (36px and 30px today). Under `pointer: coarse` every size is
+  ≥ 44px (`a11y.css`).
 - **States**: hover (`--color-recessed`; primary uses `--accent-10`), `:focus-visible` (focus ring), `:active`,
   `aria-pressed="true"` (accent-soft fill, accent text), `:disabled` (disabled text; primary becomes sunken fill —
   never opacity), `data-busy` (spinner replaces icon, keeps width).
-- **Tokens**: `--btn-h`, `--btn-h-sm`, `--btn-pad-x`, `--btn-pad-x-sm`, `--btn-gap`, `--btn-radius`, `--btn-fw`,
-  `--btn-bg`, `--btn-fg`, `--btn-border`, `--btn-primary-bg`, `--btn-primary-fg`, `--btn-ghost-fg`, `--btn-danger-fg`.
+- **Tokens** (`src/styles/ds/button.css`): `--btn-pad-y`, `--btn-pad-x`, `--btn-gap`, `--btn-radius`, `--btn-fw`,
+  `--btn-bg`, `--btn-bg-hover`, `--btn-fg`, `--btn-border`; each variant sets these, and nothing else.
 - **Use**: verbs ("Save", "Add bill"). **Don't**: two primaries side by side; build a button with `h('button')`.
 - **Today**: `btn(label, fn, 'primary sm', icon)` and `.btn` classes.
 
 ### 8.3 IconButton
 
-- **API**: `IconButton({ label, icon, onClick, variant = 'ghost', size = 'md', pressed, attrs })`. `label` is
+- **API**: `IconButton({ label, icon, onClick, variant = 'ghost', size = 'md', danger, pressed, attrs })`. `label` is
   required: it becomes `aria-label` and the tooltip.
-- **Look**: square, `--btn-h` × `--btn-h`, icon centred.
+- **Look**: square, padding `--space-2` on every side, icon centred (`.rw-btn.rw-iconbtn`).
 - **Use**: toolbars, card heads, the "more" button (`icon: 'more'`, three dots; never ≡ outside the page menu).
 - **Today**: `ibtn(label, fn, className, icon)`.
 
@@ -809,31 +812,35 @@ Small status or category label.
 
 Displays money. Every amount on screen goes through it.
 
-- **API**: `Amount({ value, format = 'plain' | 'signed', tone = 'auto' | 'none', size = 'body' | 'figure' | 'figure-sm' })`.
-- **Behaviour**: formats with `money()` / `signed()` from `core/format.js`; always tabular; never wraps. `tone:
-  'auto'` colours positive good and negative bad only where the sign carries meaning (net, safe to spend).
+- **API**: `Amount({ value, format = 'plain' | 'signed', tone = 'none' | 'auto' })`. Size comes from the text role
+  around it (`.rw-t-figure`).
+- **Behaviour**: formats with `money()` / `signed()` from `core/format.js`. `tone: 'auto'` writes money coming in
+  (above zero) in the good colour, only where the sign carries meaning; a negative keeps the text colour, its minus
+  says "out". In a row it is semibold, tabular and right-aligned (the row's rule).
 - **Use**: amounts in rows, tiles, tables. **Don't**: format money in a view; colour every positive number green.
 - **Today**: `amt(n, plain)`, `.amt`.
 
 ### 8.6 ProgressBar
 
-- **API**: `ProgressBar({ value, max = 100, tone = 'accent', label })` → `role="progressbar"` with
-  `aria-valuenow/min/max` and an accessible `label`.
+- **API**: `ProgressBar({ value, max = 100, tone = 'accent', label, min })` → with a `label`, `role="progressbar"`
+  with `aria-valuenow/min/max`; without one it is decoration beside a figure that says the same. `min` is the
+  smallest width drawn, in percent (category bars show 2% for a tiny share).
 - **Tones**: `accent`, `good`, `warn`, `bad`.
 - **Tokens**: `--progress-h` (`--size-dot`), `--progress-track` (`--color-sunken`), `--progress-radius` (pill).
-- **Variant** `ProgressRow({ name, right, value })`: name and figure above the bar (goal and budget lists).
+- **Variant** `ProgressRow({ name, right, value, max, tone, onClick })`: name and figure above the bar (goal and
+  budget lists); `.rw-progress-row__top`.
 - **Today**: `bar(pct)`, `prow(...)`.
 
 ### 8.7 StatusDot
 
-- **API**: `StatusDot({ tone, label })`. A `--size-dot` circle; `label` is the visible or hidden text (colour never
-  carries meaning alone).
-- **Use**: the save state, sync state.
+- **API**: `StatusDot({ tone = 'good' | 'warn' | 'bad', label })`. A 7px circle; `label` is read aloud when no text
+  beside it says the same (colour never carries meaning alone).
+- **Use**: the save state at the foot of the menu. (The sync state is an icon button whose icon takes the tone.)
 
 ### 8.8 Switch
 
-- **API**: `Switch({ label, checked, onChange, description, disabled })` → `<label>` + `<input type="checkbox"
-  role="switch">`.
+- **API**: `Switch({ label, checked, onChange, disabled, ariaLabel, input, title })` → `<label class="rw-switch">` +
+  `<input type="checkbox" role="switch">`. `input` takes a checkbox the caller keeps (with its own listeners).
 - **Look**: `--size-switch-w` × `--size-switch-h` pill; off = strong border colour, on = accent; knob slides in
   `--dur-fast`.
 - **Use**: settings that apply at once ("In plan"). **Don't**: use for an action ("Delete"), or inside a form that
@@ -842,16 +849,19 @@ Displays money. Every amount on screen goes through it.
 
 ### 8.9 Checkbox and Tick
 
-- **API**: `Checkbox({ label, checked, onChange })`; `Tick({ checked, onChange, label })` is the round "paid" tick
-  in money rows (label is read aloud: "Mark Rent as paid").
-- **States**: checked tick turns slate (paid lines step back, never struck through).
+- **API**: `Checkbox({ label, checked, onChange, disabled })`; `Tick({ checked, onChange, label })` is the "paid"
+  tick in money rows (label is read aloud: "Mark Rent as paid").
+- **Look**: the browser's own box, ticked in the good colour (`accent-color`), 22px (26px on touch, `a11y.css`). A
+  paid row's tick turns muted (paid lines step back, never struck through). A round tick of our own is a later
+  change, with screenshots.
 
 ### 8.10 Segmented
 
 One choice among 2–5 short options.
 
-- **API**: `Segmented({ options: [{ value, label, icon }], value, onChange, size = 'md', label })` → `role="radiogroup"`,
-  arrow keys move.
+- **API**: `Segmented({ options: [{ value, label, title }], value, onChange, label })` → a `group` of buttons, the
+  chosen one `aria-pressed="true"`; Tab reaches each. (A `radiogroup` with arrow keys would change how every form is
+  read and tested; it is a later step.)
 - **Look**: recessed track with `--space-half` padding [3px]; selected segment surface + whisper shadow.
 - **Phone**: wraps to two lines rather than scrolling. More than 5 options → `Select`.
 - **Today**: `segc(opts, current, fn)`, `seg` field, `.seg`.
@@ -860,29 +870,34 @@ One choice among 2–5 short options.
 
 `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput`.
 
-- **API**: `TextInput({ value, onInput, placeholder, invalid, disabled, autocomplete, inputmode, prefix, suffix, attrs })`.
-- **Look**: surface fill, strong border, `--radius-md`, height `--size-control`, padding `0 var(--space-3)` [10px]; hover border
-  faint; focus ring; `aria-invalid="true"` → bad border.
+- **API**: `TextInput({ value, onInput, onChange, placeholder, type, invalid, disabled, autocomplete, inputmode,
+  maxlength, attrs })`; `PasswordInput`, `NumberInput({ min, max, step })`, `TextArea({ rows })`, `TimeInput`. Days
+  are picked with `MonthPicker` (`day`), so there is no `DateInput`.
+- **Look**: surface fill, strong border, `--radius-md`, padding `--space-2`; hover border muted; focus ring;
+  `aria-invalid="true"` → bad border; placeholder in the muted text colour (AA).
 - **Phone**: 16px text, height ≥ 44px.
 - **Use** inside `Field` for a label and hint. **Don't** use placeholder as the label.
 - **Today**: `.inp`, `fieldEl` text, num, pass, area, date, time branches.
 
 ### 8.12 MoneyInput
 
-- **API**: `MoneyInput({ value, onChange, currency, allowNegative = false })`. Parses with `core/format.js`,
-  `inputmode="decimal"`, right-aligned tabular digits, shows the currency symbol as a prefix.
+- **API**: `MoneyInput({ value, onChange, allowNegative = false, blank = false, placeholder, label })`. Writes the
+  number in the plan's format as it is typed (grouping, the decimal mark), keeps the cursor in place, adds up `12+8`,
+  reports a number (or `null` when `blank` and empty); `inputmode="decimal"`, tabular digits. The element has
+  `setNum(n)` for a value set from outside. A currency prefix is a later change, with screenshots.
 - **Today**: `moneyInp`.
 
 ### 8.13 Select
 
-- **API**: `Select({ options: [{ value, label }], value, onChange, size = 'md' | 'sm' | 'pill' })`. Native `<select>`
-  (best on phones).
-- `pill` is the compact rounded style used in toolbars.
+- **API**: `Select({ options: [{ value, label }], value, onChange, label, disabled })`. Native `<select>` (best on
+  phones), in the input's look. The toolbar pills keep their own style until the Toolbar moves (Phase 5).
 
 ### 8.14 MonthPicker
 
-- **API**: `MonthPicker({ value, min, max, onChange })`. Arrows for previous / next month, the month name opens a
-  year grid in a `Popover` (desktop) or `Sheet` (phone). Disabled months use disabled text.
+- **API**: `MonthPicker({ value, onChange, empty, size = 'md' | 'sm', day, min })`. A field-like button with the month
+  (or the day) and a calendar icon; it opens a year of months, or a month of days, in a pop-up. `empty` names "no
+  value" and allows clearing; `min` is the first day that may be picked. The element has `setValue(v)`. Previous /
+  next arrows and a `Sheet` on phones come with `Popover` and `Sheet` (Phase 5).
 - **Today**: `monthField`, `pickers.js`.
 
 ### 8.15 Field
@@ -890,8 +905,9 @@ One choice among 2–5 short options.
 Wraps any control with its label, hint and error.
 
 - **Anatomy**: label (caption, semibold, muted) · control · hint (caption, faint) · error (small, bad).
-- **API**: `Field({ label, hint, error, required, span = 'full' | 'half', control })`. Connects `for`/`id`,
-  `aria-describedby` (hint, error) and `aria-invalid`.
+- **API**: `<Field label hint error span="full" | "half" group>{control}</Field>`. The label wraps the control (so it
+  names it and a click reaches it); `group` makes it a `div` for a control made of several (Segmented, MonthPicker,
+  Switch). Connects `aria-describedby` (hint, error) and `aria-invalid` on an input, select or textarea.
 - **Phone**: `half` fields stack under `sm`.
 - **Today**: `.fld`, `.fld-l`, `.fld-h`, `.half`.
 
@@ -1025,7 +1041,11 @@ Inline message in a card or form.
   close (`overlayHistory.js`); focus returns to the opener.
 - **Look**: surface, `--radius-xl`, `--shadow-float`, `--size-dialog` / `--size-dialog-wide`, footer with
   hairline above.
-- **Phone**: full height, footer sticky above the safe area, buttons full width when two or fewer.
+- **Phone**: a bottom sheet that sizes itself to the form: a short one (log a spend, a confirmation) is as tall as
+  its content, a long one (bill, loan, trip, goal, account) opens nearly full height with a strip of the page left
+  above it. The footer stays above the keyboard and the safe area; buttons full width when two or fewer. Swipe down,
+  the scrim and Back close it at once only while nothing was changed; with changes it asks first, or keeps the draft
+  (`autosave`). Same look and gestures as `Sheet` (`sheet.js`).
 - **Today**: `modal`, `confirmModal`, `.modal-h|b|f|e`.
 
 ### 8.30 Sheet
@@ -1066,6 +1086,8 @@ welcome page).
 
 - `Spinner({ label })`: a 16px ring turning over `--dur-pulse`; label read aloud. Static under reduced motion.
 - `Skeleton({ lines, height })`: recessed blocks for content loaded on demand (simulation, QR tools).
+- Not built yet: no screen waits long enough today to show one ("Preparing the codes…" in a QR transfer is the only
+  loading text, and it lasts a moment). They come with the first that does.
 
 ### 8.35 Shell components
 

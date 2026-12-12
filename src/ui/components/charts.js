@@ -105,7 +105,7 @@ function rangeSwitch() {
   const title = value => (value === 'all' ? $t('The whole plan') : $t('The next {0}', plural(Number(value), 'month')));
   return h(
     'div',
-    { class: 'seg chart-range', role: 'group', 'aria-label': $t('Months shown') },
+    { class: 'rw-segmented chart-range', role: 'group', 'aria-label': $t('Months shown') },
     CHART_RANGES.map(value =>
       h('button', {
         type: 'button',

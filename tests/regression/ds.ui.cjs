@@ -142,6 +142,11 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
       () => h(DS.Icon, { name: 'nope' }),
       () => h(DS.Text, { role: 'huge' }),
       () => h(DS.Split, null, h('div')),
+      () => h(DS.Button, { label: 'x', variant: 'link' }),
+      () => h(DS.Chip, { text: 'x', tone: 'acc' }),
+      () => h(DS.ProgressBar, { value: 1, tone: 'over' }),
+      () => h(DS.Field, { span: 'third' }, h('input')),
+      () => h(DS.MonthPicker, { onChange() {}, size: 'lg' }),
     ].map(make => {
       try {
         make();
@@ -151,7 +156,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
       }
     }),
   );
-  ok(refused.every(Boolean), 'a gap, justify, icon, role or child count a component does not have is refused');
+  ok(refused.every(Boolean), 'a gap, justify, icon, role, child count, variant, tone, span or size a component does not have is refused: ' + refused.join());
 
   /* ---------- Page on a real page ---------- */
   await page.evaluate(() => App.go('goals'));
@@ -189,6 +194,103 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   });
   ok(hidden.size && hidden.text === 'this month', '"this month" is read aloud and not shown (rw-visually-hidden)');
 
+  /* ---------- primitives: look from their tokens, behaviour, accessibility ---------- */
+  /**
+   * Renders components into a fixture and reads computed styles from them.
+   * @param {string} code The body of a function of (DS, h, host) that appends what to measure and returns a result.
+   * @returns {Promise<*>}
+   */
+  const probe = code =>
+    page.evaluate(body => {
+      document.getElementById('ds-fixture')?.remove();
+      const host = h('div', { id: 'ds-fixture', style: 'width: 40rem' });
+      document.getElementById('main').append(host);
+      return new Function('DS', 'h', 'host', body)(DS, h, host);
+    }, code);
+  const buttons = await probe(`
+    const read = props => {
+      const element = h(DS.Button, { label: 'Go', ...props });
+      host.append(element);
+      const style = getComputedStyle(element);
+      return { pad: style.padding, bg: style.backgroundColor, fg: style.color, border: style.borderColor, fs: style.fontSize };
+    };
+    const token = name => {
+      const probe = h('i', { style: 'color: var(' + name + ')' });
+      host.append(probe);
+      return getComputedStyle(probe).color;
+    };
+    return {
+      md: read({}), sm: read({ size: 'sm' }), primary: read({ variant: 'primary' }), ghost: read({ variant: 'ghost' }),
+      danger: read({ danger: true }), disabled: read({ disabled: true }),
+      accent: token('--color-accent'), bad: token('--color-bad'), off: token('--color-text-disabled'),
+      icon: getComputedStyle(host.appendChild(h(DS.IconButton, { label: 'Edit', icon: 'edit' }))).padding,
+    };
+  `);
+  ok(buttons.md.pad === '8px 12px' && buttons.sm.pad === '4px 8px', `Button: padding from --space-2/3, smaller when sm (${buttons.md.pad}, ${buttons.sm.pad})`);
+  ok(buttons.primary.bg === buttons.accent && buttons.primary.border === buttons.accent, 'Button primary: the accent fill and border');
+  ok(buttons.ghost.border === 'rgba(0, 0, 0, 0)' && buttons.ghost.bg === 'rgba(0, 0, 0, 0)', 'Button ghost: no fill, no border');
+  ok(buttons.danger.fg === buttons.bad && buttons.disabled.fg === buttons.off, 'Button: danger text in the bad colour, disabled quieter by colour');
+  ok(buttons.icon === '8px', 'IconButton: square padding (--space-2)');
+  const spaced = await probe(`
+    document.documentElement.style.setProperty('--space-3', '1rem');
+    const element = h(DS.Button, { label: 'Go' });
+    host.append(element);
+    const pad = getComputedStyle(element).paddingLeft;
+    document.documentElement.style.removeProperty('--space-3');
+    return pad;
+  `);
+  ok(spaced === '16px', 'a spacing token changed once changes the button too: ' + spaced);
+  const status = await probe(`
+    const chip = tone => { const element = h(DS.Chip, { text: 'x', tone }); host.append(element); return getComputedStyle(element).backgroundColor; };
+    const bar = h(DS.ProgressBar, { value: 1, max: 4, label: 'Saved' });
+    host.append(bar);
+    const amount = h(DS.Amount, { value: 5, format: 'signed', tone: 'auto' });
+    host.append(amount);
+    const good = h('i', { style: 'color: var(--color-good)' });
+    host.append(good);
+    return {
+      tones: new Set(['neutral', 'good', 'bad', 'warn', 'accent'].map(chip)).size,
+      fill: bar.firstChild.getBoundingClientRect().width / bar.getBoundingClientRect().width,
+      bar: [bar.getAttribute('role'), bar.getAttribute('aria-valuenow'), bar.getAttribute('aria-label')].join(),
+      amount: getComputedStyle(amount).color === getComputedStyle(good).color,
+    };
+  `);
+  ok(status.tones === 5, 'Chip: five tones, five fills');
+  ok(Math.abs(status.fill - 0.25) < 0.01 && status.bar === 'progressbar,1,Saved', 'ProgressBar: a quarter full, read aloud with its label');
+  ok(status.amount, 'Amount: money coming in is green where the sign means something');
+  await probe(`
+    window.dsChanges = [];
+    host.append(
+      h(DS.Switch, { label: 'Autosave', onChange: on => dsChanges.push('switch ' + on) }),
+      h(DS.Segmented, {
+        label: 'Kind',
+        value: 'a',
+        options: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }],
+        onChange: value => dsChanges.push('seg ' + value),
+      }),
+      h(DS.Field, { label: 'Amount', hint: 'What it costs' }, h(DS.MoneyInput, { onChange: n => dsChanges.push('money ' + n) })),
+      h(DS.Field, { label: 'Month', group: true }, h(DS.MonthPicker, { value: '2026-11', onChange() {} })),
+    );
+  `);
+  const fixture = page.locator('#ds-fixture');
+  await fixture.getByRole('switch', { name: 'Autosave' }).focus();
+  await page.keyboard.press('Space');
+  await fixture.getByRole('button', { name: 'Beta' }).click();
+  await fixture.getByRole('textbox', { name: 'Amount' }).click();
+  await page.keyboard.type('1234+6');
+  const changes = await page.evaluate(() => dsChanges.join('|'));
+  ok(/^switch true\|seg b\|money 1\|.*money 1240$/.test(changes), 'Switch toggles with Space, Segmented reports the pick, MoneyInput adds 1234+6: ' + changes.slice(-40));
+  const knob = await fixture.locator('.rw-switch input').evaluate(input => getComputedStyle(input, '::after').transform);
+  ok(knob !== 'none', 'Switch: the knob slides when on');
+  const described = await fixture.getByRole('textbox', { name: 'Amount' }).evaluate(input =>
+    document.getElementById(input.getAttribute('aria-describedby'))?.textContent,
+  );
+  ok(described === 'What it costs', 'Field: the hint describes its control');
+  ok(/1[.,]234/.test(await fixture.getByRole('textbox', { name: 'Amount' }).inputValue()), 'MoneyInput: thousands separated as it is typed');
+  await fixture.locator('.rw-monthpicker').click();
+  ok((await page.locator('.mpop .mpop-g button').count()) === 12, 'MonthPicker: opens a year of months');
+  await page.keyboard.press('Escape');
+
   /* ---------- the catalogue ---------- */
   await page.evaluate(() => App.go('ds'));
   await page.waitForFunction(() => location.hash.startsWith('#/ds'));
@@ -198,7 +300,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
     icons: document.querySelectorAll('#main .rw-icon').length,
   }));
   ok(catalogue.title === 'Design system', 'the catalogue opens at #/ds in a test build');
-  ok(catalogue.sections.join() === 'Colours,Space and radius,Type,Icons,Layout', 'the catalogue shows colours, scales, type, icons and layouts');
+  ok(catalogue.sections.join() === 'Colours,Space and radius,Type,Icons,Layout,Buttons,Status,Forms', 'the catalogue shows colours, scales, type, icons, layouts, buttons, status and forms: ' + catalogue.sections.join());
   ok(catalogue.icons >= 41, `the catalogue shows every icon (${catalogue.icons})`);
   const truncated = await page.evaluate(() => {
     const element = document.querySelector('[data-ds-truncate]');
@@ -208,6 +310,25 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   await page.getByRole('button', { name: 'Dark', exact: true }).click();
   const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   ok(dark === 'rgb(17, 17, 19)', 'the catalogue switches to the dark theme (Slate 1): ' + dark);
+
+  /* ---------- touch: every control is at least 44px to tap ---------- */
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const touchPage = await phone.newPage();
+  await touchPage.clock.setFixedTime(new Date('2026-11-05T10:00:00'));
+  await touchPage.goto(PAGE);
+  await touchPage.getByText('Look around with a sample plan').click();
+  await touchPage.waitForSelector('#main h1');
+  await touchPage.evaluate(() => App.go('ds'));
+  await touchPage.waitForSelector('[data-ds="Forms"]');
+  const small = await touchPage.evaluate(() =>
+    [...document.querySelectorAll('#main :is(.rw-btn, .rw-segmented button, .rw-switch, .rw-input, .rw-monthpicker)')]
+      .filter(element => element.getBoundingClientRect().height < 44)
+      .map(element => element.className || element.textContent),
+  );
+  ok(small.length === 0, 'touch: buttons, segments, switches and fields are 44px or taller' + (small.length ? ': ' + small.slice(0, 4).join(' | ') : ''));
+  const inputText = await touchPage.evaluate(() => getComputedStyle(document.querySelector('#main .rw-input')).fontSize);
+  ok(inputText === '16px', 'touch: fields use 16px text, so iOS does not zoom: ' + inputText);
+  await phone.close();
 
   await browser.close();
   const failed = problems.filter(problem => problem.startsWith('FAIL') || problem.startsWith('PAGE') || problem.startsWith('CONSOLE'));

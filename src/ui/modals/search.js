@@ -115,7 +115,7 @@ export function searchModal() {
   }
   const list = h('div', { class: 'rows searchres' });
   const input = h('input', {
-    class: 'inp',
+    class: 'rw-input',
     type: 'search',
     placeholder: $t('Rent, Lisbon, Loans, Backup…'),
     'aria-label': $t('Search your plan'),
@@ -138,7 +138,7 @@ export function searchModal() {
         whenOf(result) ? h('span', { class: 'd', text: whenOf(result) }) : null,
       ),
       chip(typeLabel(result.type)),
-      result.amount !== null ? h('span', { class: 'amt', text: money(result.amount) }) : null,
+      result.amount !== null ? h('span', { class: 'rw-amount', text: money(result.amount) }) : null,
     );
   const pageRow = page =>
     h(

@@ -6,7 +6,7 @@ import { APP } from '../../config.js';
 import { FMT } from '../../core/format.js';
 import { $t } from '../../core/i18n.js';
 import { Drive } from '../../state/driveSync.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { card, chip } from '../components/layout.js';
 import { confirmModal } from '../components/modal.js';
 import { formModal } from '../components/form.js';
@@ -100,7 +100,7 @@ export function syncIcon(go) {
     'button',
     {
       type: 'button',
-      class: 'btn ghost icon sync-state ' + tone + (Drive.status === 'syncing' ? ' spin' : ''),
+      ...btnClass('ghost icon sync-state ' + tone + (Drive.status === 'syncing' ? ' spin' : '')),
       title,
       'aria-label': $t('Google Drive: {0}', label),
       'data-sync-status': Drive.status,

@@ -45,6 +45,21 @@ export class FakeElement {
   }
 
   /**
+   * @param {string} name
+   * @param {boolean} [force] Sets the attribute when true, removes it when false; flips it when left out.
+   * @returns {boolean} Whether the attribute is there now.
+   */
+  toggleAttribute(name, force) {
+    const on = force === undefined ? !(name in this.attributes) : Boolean(force);
+    if (on) {
+      this.attributes[name] = '';
+    } else {
+      delete this.attributes[name];
+    }
+    return on;
+  }
+
+  /**
    * @param {string} type
    * @param {Function} fn
    * @returns {void}

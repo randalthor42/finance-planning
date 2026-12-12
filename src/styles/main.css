@@ -11,6 +11,17 @@
 @import './base/focus.css' layer(base);
 @import './base/utilities.css' layer(base);
 @import './ds/icon.css' layer(ds);
+@import './ds/button.css' layer(ds);
+@import './ds/chip.css' layer(ds);
+@import './ds/amount.css' layer(ds);
+@import './ds/progress.css' layer(ds);
+@import './ds/dot.css' layer(ds);
+@import './ds/switch.css' layer(ds);
+@import './ds/checkbox.css' layer(ds);
+@import './ds/segmented.css' layer(ds);
+@import './ds/input.css' layer(ds);
+@import './ds/monthpicker.css' layer(ds);
+@import './ds/field.css' layer(ds);
 @import './ds/layout.css' layer(ds);
 @import './ds/page.css' layer(ds);
 @import './helpers.css' layer(pages);

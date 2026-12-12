@@ -19,6 +19,7 @@ import { loanModal } from '../modals/loan.js';
 import { UI, curK } from '../state.js';
 import { designable } from '../components/designPages.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 function payoffCard() {
   const plan = Store.plan;
@@ -93,8 +94,8 @@ function payoffCard() {
     null,
     h(
       'label',
-      { class: 'fld', style: 'max-width:240px;margin-bottom:10px' },
-      h('span', { class: 'fld-l', text: $t('Extra per month') }),
+      { class: 'rw-field', style: 'max-width:240px;margin-bottom:10px' },
+      h('span', { class: 'rw-field__label', text: $t('Extra per month') }),
       moneyInp({
         value: UI.payExtra,
         onInput: n => {
@@ -232,7 +233,7 @@ V.loans = () => {
         h(
           'div',
           { class: 'acts' },
-          h('label', { class: 'switch' }, sw),
+          h(Switch, { input: sw }),
           btn($t('Edit'), () => loanModal(L.id), 'sm', 'edit'),
           cardDel('loans', L.id),
         ),

@@ -18,10 +18,10 @@ export function pinModal({ mode, title, text = '', check, save }) {
   const field = (label, id) =>
     h(
       'label',
-      { class: 'fld half' },
-      h('span', { class: 'fld-l', text: label }),
+      { class: 'rw-field', 'data-span': 'half' },
+      h('span', { class: 'rw-field__label', text: label }),
       h('input', {
-        class: 'inp pin-inp',
+        class: 'rw-input pin-inp',
         id,
         type: 'password',
         inputmode: 'numeric',

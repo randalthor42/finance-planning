@@ -10,7 +10,7 @@ import { CAT_NAME } from '../../models/categories.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { info } from '../components/info.jsx';
 import { amt, card, chip, empty, page, row, segc } from '../components/layout.js';
 import { h } from '../dom.js';
@@ -213,7 +213,7 @@ V.items = () => {
         { class: 'tblmore' },
         h('button', {
           type: 'button',
-          class: 'btn sm ghost',
+          ...btnClass('sm ghost'),
           text: $t('Show {0} more', Math.min(linesHidden, LOG_PAGE)),
           onclick: () => {
             UI.logLimit += LOG_PAGE;

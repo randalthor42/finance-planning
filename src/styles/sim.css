@@ -127,11 +127,11 @@
   align-items: center;
   gap: var(--space-2);
 }
-.sim-change > select.inp {
+.sim-change > select.rw-input {
   width: auto;
   flex: 1 1 200px;
 }
-.sim-change .inp.num {
+.sim-change .rw-input.num {
   width: 120px;
 }
 .sim-pct {
@@ -139,7 +139,7 @@
   align-items: center;
   gap: var(--space-1);
 }
-.sim-pct .inp {
+.sim-pct .rw-input {
   width: 90px;
 }
 .sim-cmp-v {

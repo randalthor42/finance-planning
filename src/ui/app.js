@@ -22,8 +22,13 @@ import { addMenu } from './addMenu.js';
 import { startRouter, syncRoute, willNavigate } from './router.js';
 import { closed, opened } from './overlayHistory.js';
 import { syncIcon } from './views/syncSettings.js';
+import { btnClass } from './components/button.js';
+import { StatusDot } from './ds/StatusDot.jsx';
 
 /* --- 6.10 shell --- */
+/** The save badge's tone, as the tone of its dot. */
+const DOT_TONE = { warn: 'warn', err: 'bad' };
+
 /**
  * Where the changes went, at the foot of the menu: the browser storage and, when it is on, the data file
  * (state/fileSync.js). When something needs the person (permission for the file, no file chosen, an error) it is a
@@ -36,7 +41,7 @@ function saveState() {
     h(
       onclick ? 'button' : 'div',
       { type: onclick ? 'button' : null, class: 'save-state' + (tone ? ' ' + tone : ''), title, onclick },
-      h('i'),
+      h(StatusDot, { tone: DOT_TONE[tone] || 'good' }),
       h('span', { text }),
     );
   const status = Sync.status;
@@ -108,7 +113,7 @@ function renderSide() {
       ? h(
           'select',
           {
-            class: 'inp plan-pick',
+            class: 'rw-input plan-pick',
             'aria-label': $t('Plan'),
             onchange: e => {
               UI.month = null;
@@ -123,7 +128,7 @@ function renderSide() {
       'button',
       {
         type: 'button',
-        class: 'btn ghost icon',
+        ...btnClass('ghost icon'),
         'aria-label': $t('Undo'),
         title: $t('Undo (Ctrl+Z)'),
         disabled: !Store.undoS.length,
@@ -136,7 +141,7 @@ function renderSide() {
       'button',
       {
         type: 'button',
-        class: 'btn ghost icon',
+        ...btnClass('ghost icon'),
         'aria-label': $t('Redo'),
         title: $t('Redo (Ctrl+Y)'),
         disabled: !Store.redoS.length,
@@ -153,7 +158,7 @@ function renderSide() {
       'button',
       {
         type: 'button',
-        class: 'btn ghost icon',
+        ...btnClass('ghost icon'),
         'aria-label': UI.revealed ? $t('Hide amounts') : $t('Show amounts'),
         'aria-pressed': String(!!UI.revealed),
         title: UI.revealed ? $t('Hide amounts') : $t('Show amounts'),
@@ -171,7 +176,7 @@ function renderSide() {
           'button',
           {
             type: 'button',
-            class: 'btn ghost icon',
+            ...btnClass('ghost icon'),
             'aria-label': $t('Lock now'),
             title: $t('Lock now'),
             onclick: () => Lock.lock(),
@@ -230,7 +235,7 @@ function renderSide() {
         'button',
         {
           type: 'button',
-          class: 'btn ghost icon navx',
+          ...btnClass('ghost icon navx'),
           'aria-label': $t('Close menu'),
           onclick: () => App.menu(false),
         },
@@ -253,7 +258,7 @@ function renderSide() {
         'button',
         {
           type: 'button',
-          class: 'btn icon addbtn',
+          ...btnClass('icon addbtn'),
           'aria-label': $t('Add'),
           'aria-haspopup': 'menu',
           title: $t('Add'),
@@ -282,7 +287,7 @@ function renderSide() {
       'button',
       {
         type: 'button',
-        class: 'btn ghost icon',
+        ...btnClass('ghost icon'),
         'aria-label': $t('Open menu'),
         'aria-expanded': String(document.body.classList.contains('nav-open')),
         onclick: () => App.menu(true),
@@ -297,7 +302,7 @@ function renderSide() {
       'button',
       {
         type: 'button',
-        class: 'btn ghost icon',
+        ...btnClass('ghost icon'),
         'aria-label': $t('Add'),
         'aria-haspopup': 'menu',
         title: $t('Add'),

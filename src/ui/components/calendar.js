@@ -92,8 +92,8 @@ import {
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { UI } from '../state.js';
-import { btn, ibtn } from './button.js';
-import { amt, chip, row } from './layout.js';
+import { btn, btnClass, ibtn } from './button.js';
+import { amt, chip, chipClass, row } from './layout.js';
 import { gridGestures } from './gestures.js';
 import { closePop, ctxMenu, popover } from './popover.js';
 import { closeSheet, setSheet, sheetFollow, sheetRelease, sheetState, sheetToggleLabel, showSheet } from './sheet.js';
@@ -595,7 +595,7 @@ export function calendar(options) {
         ? null
         : h('button', {
             type: 'button',
-            class: 'btn',
+            ...btnClass(''),
             text: $t('Today'),
             'data-focus': 'today',
             disabled: !inBounds(todayK),
@@ -604,7 +604,7 @@ export function calendar(options) {
     const switcher = o.modes
       ? h(
           'div',
-          { class: 'seg cal-modes', role: 'group', 'aria-label': $t('Calendar layout') },
+          { class: 'rw-segmented cal-modes', role: 'group', 'aria-label': $t('Calendar layout') },
           o.modes
             .filter(m => CAL_MODES.includes(m))
             .map(m =>
@@ -756,7 +756,7 @@ export function calendar(options) {
           ),
           h('button', {
             type: 'button',
-            class: 'btn sm ghost',
+            ...btnClass('sm ghost'),
             text: $t('Show this day'),
             onclick: () => {
               closePop();
@@ -986,7 +986,7 @@ export function calendar(options) {
                 'button',
                 {
                   type: 'button',
-                  class: 'btn icon ghost sm cal-mbtn',
+                  ...btnClass('icon ghost sm cal-mbtn'),
                   'aria-label': $t('Actions for {0}', ev.title),
                   'aria-haspopup': 'menu',
                   title: $t('More actions'),
@@ -1019,7 +1019,7 @@ export function calendar(options) {
           { class: 'cal-ph' },
           h('b', { text: longDay(n) }),
           info && info.text && info.panel !== false
-            ? h('span', { class: 'chip ' + (info.tone || ''), text: info.text, title: info.title })
+            ? h('span', { ...chipClass(info.tone), text: info.text, title: info.title })
             : null,
           h('span', { class: 'grow' }),
           t.in || t.out ? h('span', { class: 'num', text: signed(t.net) }) : null,
@@ -1103,9 +1103,7 @@ export function calendar(options) {
           { class: 'sheet-h' },
           // short enough for a phone ("Tuesday 10 Nov"); the sheet's name says it in full
           h('b', { class: 'sheet-t', text: D.label(n, { weekday: 'long' }) }),
-          info && info.text
-            ? h('span', { class: 'chip ' + (info.tone || ''), text: info.text, title: info.title })
-            : null,
+          info && info.text ? h('span', { ...chipClass(info.tone), text: info.text, title: info.title }) : null,
           h('span', { class: 'grow' }),
           ibtn($t('Previous day'), () => select(n - 1), 'ghost sm', 'left'),
           ibtn($t('Next day'), () => select(n + 1), 'ghost sm', 'right'),
@@ -1121,7 +1119,7 @@ export function calendar(options) {
           canAdd(n) ? btn($t('Add'), e => addOn(e, n), 'sm', 'plus') : null,
           h('button', {
             type: 'button',
-            class: 'btn sm ghost',
+            ...btnClass('sm ghost'),
             'aria-expanded': String(view === 'full'),
             text: sheetToggleLabel(view),
             onclick: () => setSheet(view === 'full' ? 'peek' : 'full'),
@@ -1136,7 +1134,7 @@ export function calendar(options) {
         if (more > 0) {
           moreButton = h('button', {
             type: 'button',
-            class: 'btn sm ghost sheet-more',
+            ...btnClass('sm ghost sheet-more'),
             text: $t('{0} more · every detail', more),
             onclick: () => setSheet('full'),
           });
@@ -1241,7 +1239,7 @@ export function calendar(options) {
               { class: 'tblmore' },
               h('button', {
                 type: 'button',
-                class: 'btn sm ghost',
+                ...btnClass('sm ghost'),
                 'data-focus': 'more',
                 text: $t('Show {0} more', Math.min(hidden, o.listPage)),
                 onclick: () => {

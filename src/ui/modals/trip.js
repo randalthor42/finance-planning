@@ -7,7 +7,7 @@ import { $t } from '../../core/i18n.js';
 import { uid } from '../../core/util.js';
 import { tripSpan } from '../../logic/trips.js';
 import { Store } from '../../state/store.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { info } from '../components/info.jsx';
 import { autosaver, modal } from '../components/modal.js';
 import { moneyInp } from '../components/moneyInput.js';
@@ -17,6 +17,7 @@ import { h } from '../dom.js';
 import { inPlan } from '../helpers.js';
 import { icon } from '../icons.js';
 import { selK } from '../state.js';
+import { Switch } from '../ds/Switch.jsx';
 
 const TRIP_KINDS = [
   ['trip', $t('Trip')],
@@ -88,7 +89,7 @@ export function tripModal(id, preset, target = inPlan) {
   };
   const A = autosaver(save, true, () => t);
   const name = h('input', {
-    class: 'inp',
+    class: 'rw-input',
     type: 'text',
     value: t.name,
     maxlength: 80,
@@ -138,7 +139,7 @@ export function tripModal(id, preset, target = inPlan) {
     rows.replaceChildren(
       ...t.items.map((item, i) => {
         const n = h('input', {
-          class: 'inp',
+          class: 'rw-input',
           type: 'text',
           value: item.name,
           maxlength: 80,
@@ -150,7 +151,7 @@ export function tripModal(id, preset, target = inPlan) {
           },
         });
         const nt = h('textarea', {
-          class: 'inp tnote',
+          class: 'rw-input tnote',
           rows: 2,
           maxlength: 400,
           placeholder: $t('Details: prices, opening times, a link…'),
@@ -189,7 +190,7 @@ export function tripModal(id, preset, target = inPlan) {
             'button',
             {
               type: 'button',
-              class: 'btn ghost icon' + (item.note ? ' has' : ''),
+              ...btnClass('ghost icon' + (item.note ? ' has' : '')),
               'aria-label': $t('Details and links'),
               title: $t('Details and links'),
               onclick: () => {
@@ -206,7 +207,7 @@ export function tripModal(id, preset, target = inPlan) {
             'button',
             {
               type: 'button',
-              class: 'btn ghost icon',
+              ...btnClass('ghost icon'),
               'aria-label': $t('Remove cost'),
               onclick: () => {
                 t.items.splice(i, 1);
@@ -246,7 +247,7 @@ export function tripModal(id, preset, target = inPlan) {
     },
   });
   const note = h('textarea', {
-    class: 'inp',
+    class: 'rw-input',
     rows: 2,
     maxlength: 400,
     placeholder: $t('Who is coming, what to book, links…'),
@@ -296,8 +297,10 @@ export function tripModal(id, preset, target = inPlan) {
   const dates = [
     [$t('First day'), fromF],
     [$t('Last day'), toF],
-  ].map(([l, f]) => h('div', { class: 'fld half' }, h('span', { class: 'fld-l', text: l }), f));
-  const kindSeg = h('div', { class: 'seg' });
+  ].map(([l, f]) =>
+    h('div', { class: 'rw-field', 'data-span': 'half' }, h('span', { class: 'rw-field__label', text: l }), f),
+  );
+  const kindSeg = h('div', { class: 'rw-segmented' });
   const drawKind = () => {
     kindSeg.replaceChildren(
       ...TRIP_KINDS.map(o =>
@@ -323,15 +326,15 @@ export function tripModal(id, preset, target = inPlan) {
           ? $t('A concert, a day out, a visit: anything with a date and costs.')
           : '';
   };
-  const kindHint = h('span', { class: 'fld-h' });
+  const kindHint = h('span', { class: 'rw-field__hint' });
   opt.append(
     ...dates,
     h(
       'div',
-      { class: 'fld half' },
+      { class: 'rw-field', 'data-span': 'half' },
       h(
         'span',
-        { class: 'fld-l' },
+        { class: 'rw-field__label' },
         $t('Budget month'),
         info($t('Whose salary pays for it. Costs booked earlier can have their own month.')),
       ),
@@ -339,8 +342,8 @@ export function tripModal(id, preset, target = inPlan) {
     ),
     h(
       'label',
-      { class: 'fld half' },
-      h('span', { class: 'fld-l', text: $t('Budget (optional)') }),
+      { class: 'rw-field', 'data-span': 'half' },
+      h('span', { class: 'rw-field__label', text: $t('Budget (optional)') }),
       moneyInp({
         value: t.budget,
         ph: $t('No budget'),
@@ -362,13 +365,18 @@ export function tripModal(id, preset, target = inPlan) {
           text: $t('A draft: your plan does not change until you apply it on your calendar.'),
         })
       : null,
-    h('label', { class: 'fld' }, h('span', { class: 'fld-l', text: $t('Name') }), name),
-    h('div', { class: 'fld' }, h('span', { class: 'fld-l', text: $t('Type') }), kindSeg, kindHint),
+    h('label', { class: 'rw-field' }, h('span', { class: 'rw-field__label', text: $t('Name') }), name),
+    h('div', { class: 'rw-field' }, h('span', { class: 'rw-field__label', text: $t('Type') }), kindSeg, kindHint),
     opt,
     h(
       'div',
-      { class: 'fld' },
-      h('span', { class: 'fld-l' }, $t('Costs'), info($t('One line per cost. Set a month on costs you pay earlier.'))),
+      { class: 'rw-field' },
+      h(
+        'span',
+        { class: 'rw-field__label' },
+        $t('Costs'),
+        info($t('One line per cost. Set a month on costs you pay earlier.')),
+      ),
       rows,
       h(
         'div',
@@ -390,15 +398,13 @@ export function tripModal(id, preset, target = inPlan) {
     ),
     splitNote,
     left,
-    h('label', { class: 'fld' }, h('span', { class: 'fld-l', text: $t('Notes') }), note),
+    h('label', { class: 'rw-field' }, h('span', { class: 'rw-field__label', text: $t('Notes') }), note),
     h(
       'div',
-      { class: 'fld half' },
+      { class: 'rw-field', 'data-span': 'half' },
       h(
-        'label',
-        { class: 'switch' },
-        rs,
-        h('span', { text: $t('Reserve unplanned budget') }),
+        Switch,
+        { input: rs, label: $t('Reserve unplanned budget') },
         info(
           $t(
             'Keeps the part of the budget you have not planned yet set aside in the budget month, so it is not spent elsewhere.',
@@ -406,7 +412,7 @@ export function tripModal(id, preset, target = inPlan) {
         ),
       ),
     ),
-    h('div', { class: 'fld half' }, h('label', { class: 'switch' }, on, h('span', { text: $t('Count in my plan') }))),
+    h('div', { class: 'rw-field', 'data-span': 'half' }, h(Switch, { input: on, label: $t('Count in my plan') })),
   );
   drawKind();
   const d = modal({

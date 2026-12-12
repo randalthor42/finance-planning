@@ -91,8 +91,8 @@ V.tools = () => {
   const fld = (label, k, ph, o) =>
     h(
       'label',
-      { class: 'fld half' },
-      h('span', { class: 'fld-l', text: label }),
+      { class: 'rw-field', 'data-span': 'half' },
+      h('span', { class: 'rw-field__label', text: label }),
       moneyInp({
         value: T[k],
         ph: ph || '0',
@@ -117,7 +117,7 @@ V.tools = () => {
           .map(b => [$t('{0} (a year)', b.name), (b.amount / b.every) * 12, $t('Subscription')]),
       ].filter(x => x[1] > 0);
       const hm = h('input', {
-        class: 'inp num',
+        class: 'rw-input num',
         type: 'number',
         min: 1,
         max: 744,
@@ -127,7 +127,7 @@ V.tools = () => {
         onchange: () => Actions.settings(plan.name, { hoursMonth: parseFloat(hm.value) || 160 }),
       });
       const nm = h('input', {
-        class: 'inp',
+        class: 'rw-input',
         type: 'text',
         maxlength: 60,
         placeholder: $t('What'),
@@ -148,12 +148,17 @@ V.tools = () => {
         $t('{0} a month ÷ {1} hours = {2} an hour.', money(inc), fmtNum(plan.settings.hoursMonth), money(rate)),
         h(
           'label',
-          { class: 'fld', style: 'width:120px' },
-          h('span', { class: 'fld-l', text: $t('Hours a month') }),
+          { class: 'rw-field', style: 'width:120px' },
+          h('span', { class: 'rw-field__label', text: $t('Hours a month') }),
           hm,
         ),
         two(
-          h('label', { class: 'fld half' }, h('span', { class: 'fld-l', text: $t('What') }), nm),
+          h(
+            'label',
+            { class: 'rw-field', 'data-span': 'half' },
+            h('span', { class: 'rw-field__label', text: $t('What') }),
+            nm,
+          ),
           fld($t('Price'), 'price'),
         ),
         out,

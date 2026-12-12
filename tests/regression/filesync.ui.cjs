@@ -161,7 +161,7 @@ function serve() {
     ok((await badge(A).textContent()) === 'Choose a file', 'A: the menu asks to choose a file');
     await badge(A).click();
     ok((await A.page.locator('[role=tab][aria-selected=true]').textContent()) === 'Storage', 'A: it leads to Settings › Storage');
-    ok(await A.page.getByRole('checkbox', { name: 'Save to a file you choose' }).isChecked(), 'A: the switch is on');
+    ok(await A.page.getByRole('switch', { name: 'Save to a file you choose' }).isChecked(), 'A: the switch is on');
     ok((await A.page.locator('[data-file-status]').getAttribute('data-file-status')) === 'unlinked', 'A: no file chosen yet');
     await A.page.screenshot({ path: path.join(__dirname, 'shots', 'file-1-unlinked.png') });
 
@@ -179,7 +179,7 @@ function serve() {
     ok((await state(A)).status === 'ok', 'A: status ok');
     ok((await badge(A).textContent()) === 'Saved', 'A: the menu says Saved');
     ok((await A.page.locator('[data-file-status]').getAttribute('data-file-status')) === 'ok', 'A: settings shows Saving');
-    ok((await A.page.locator('.rows .amt', { hasText: FILE }).count()) === 1, 'A: settings shows the file name');
+    ok((await A.page.locator('.rows .rw-amount', { hasText: FILE }).count()) === 1, 'A: settings shows the file name');
     await A.page.screenshot({ path: path.join(__dirname, 'shots', 'file-2-linked.png') });
     const first = JSON.parse(await readDisk(A));
     ok(first.app === 'runway' && first.kind === 'data' && first.by === (await A.page.evaluate(() => Sync.device)), 'A: the file says what it is and who saved it');
@@ -335,27 +335,27 @@ function serve() {
 
     // ------------------------------------------------------------------------------------ the switch
     await goStorage(A);
-    await A.page.getByRole('checkbox', { name: 'Save to a file you choose' }).uncheck();
+    await A.page.getByRole('switch', { name: 'Save to a file you choose' }).uncheck();
     ok((await A.page.evaluate(() => [Sync.status, Store.db.fileSync].join())) === 'off,false', 'A: turned off');
     ok((await A.page.locator('[data-file-status]').count()) === 0, 'A: no file details while off');
     const offBefore = await readDisk(A);
     await A.page.evaluate(() => Actions.save('bills', { id: 'whileoff1', name: 'Made while off', amount: 8 }));
     await A.page.waitForTimeout(450);
     ok((await readDisk(A)) === offBefore, 'A: off: the file is not written');
-    await A.page.getByRole('checkbox', { name: 'Save to a file you choose' }).check();
+    await A.page.getByRole('switch', { name: 'Save to a file you choose' }).check();
     await A.page.waitForFunction(() => Sync.status === 'ok');
     ok((await synced(A)) && (await readDisk(A)).includes('Made while off'), 'A: on again: it catches up with the same file');
 
     // following other devices can be turned off (and back on)
     await B.page.evaluate(() => App.go('settings', { stab: 'storage' }));
-    await B.page.getByRole('checkbox', { name: 'Load changes from other devices' }).uncheck();
+    await B.page.getByRole('switch', { name: 'Load changes from other devices' }).uncheck();
     await A.page.evaluate(() => Actions.save('bills', { id: 'notwatched', name: 'Not followed', amount: 9 }));
     await synced(A);
     await cloud(A, B);
     await focus(B);
     await B.page.waitForTimeout(600);
     ok(!(await bills(B)).includes('Not followed'), 'B: not following: the change is not loaded');
-    await B.page.getByRole('checkbox', { name: 'Load changes from other devices' }).check();
+    await B.page.getByRole('switch', { name: 'Load changes from other devices' }).check();
     await focus(B);
     await B.page.waitForFunction(() => Store.plan.bills.some(b => b.name === 'Not followed'));
     ok(await same(A, B), 'B: following again: it is loaded');

@@ -1,0 +1,36 @@
+/* Chip (DESIGN_SYSTEM.md §8.4): a pill label; data-tone gives the soft fill of good, bad, warn or accent, with its
+   text in step 12 of the same scale. */
+.rw-chip {
+  --chip-pad-y: 1px;
+  --chip-pad-x: var(--space-2);
+  --chip-gap: var(--space-1);
+  --chip-radius: var(--radius-pill);
+  --chip-fs: var(--fs-label);
+  --chip-bg: var(--color-recessed);
+  --chip-fg: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--chip-gap);
+  padding: var(--chip-pad-y) var(--chip-pad-x);
+  border-radius: var(--chip-radius);
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  font-size: var(--chip-fs);
+  white-space: nowrap;
+}
+.rw-chip[data-tone='good'] {
+  --chip-bg: var(--color-good-soft);
+  --chip-fg: var(--good-12);
+}
+.rw-chip[data-tone='bad'] {
+  --chip-bg: var(--color-bad-soft);
+  --chip-fg: var(--bad-12);
+}
+.rw-chip[data-tone='warn'] {
+  --chip-bg: var(--color-warn-soft);
+  --chip-fg: var(--warn-12);
+}
+.rw-chip[data-tone='accent'] {
+  --chip-bg: var(--color-accent-soft);
+  --chip-fg: var(--accent-12);
+}

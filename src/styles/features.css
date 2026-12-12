@@ -93,13 +93,6 @@
   border: 0;
   border-top: 1px solid var(--line);
 }
-.bar.warn > i {
-  background: var(--warn);
-}
-.chip.over {
-  background: var(--bad-soft);
-  color: var(--bad-12);
-}
 .dpop-g {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -164,12 +157,12 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.day-h .btn {
+.day-h .rw-btn {
   padding: 1px var(--space-2);
   color: var(--muted); /* quiet by colour, readable (WCAG AA); it used to fade to 55% until pointed at */
 }
-.day:hover .day-h .btn,
-.day-h .btn:focus-visible {
+.day:hover .day-h .rw-btn,
+.day-h .rw-btn:focus-visible {
   color: var(--text);
 }
 .day.we .day-h b {
@@ -194,24 +187,6 @@
   padding-bottom: var(--space-2);
   padding-left: var(--space-4);
 }
-.prow {
-  padding: var(--space-2) 0;
-}
-.prow .top {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--fs-body);
-  margin-bottom: var(--space-1);
-}
-.prow .top > span:last-child {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.bar.over > i {
-  background: var(--bad);
-}
 .spark {
   display: block;
   width: 100%;
@@ -226,7 +201,7 @@
 }
 
 /* v4 */
-.fld-l {
+.rw-field__label {
   display: flex;
   align-items: center;
 }
@@ -386,7 +361,7 @@ tr.dim td {
 .titem .tnote {
   grid-column: 2/-1;
 }
-.titem .btn.has {
+.titem .rw-btn.has {
   color: var(--color-accent-text);
 }
 .subnav {
@@ -544,10 +519,10 @@ tr.dim td {
   h1 {
     font-size: var(--fs-headline-sm);
   }
-  .btn {
+  .rw-btn {
     min-height: 38px;
   }
-  .btn.sm {
+  .rw-btn[data-size='sm'] {
     min-height: 34px;
   }
   /* a control reached with Tab or by a screen reader scrolls clear of the sticky top bar (WCAG 2.4.11) */
@@ -601,7 +576,7 @@ tr.dim td {
   .titem {
     grid-template-columns: auto minmax(0, 1fr) 92px;
   }
-  .titem .mbtn {
+  .titem .rw-monthpicker {
     grid-column: 2/4;
   }
   .titem .tnote {
@@ -813,7 +788,7 @@ tr.dim td {
   padding-top: var(--space-2);
   margin-top: var(--space-half);
 }
-.btn.icon.on {
+.rw-btn.acct-main {
   color: var(--color-accent-text);
 }
 
@@ -841,7 +816,7 @@ tr.dim td {
 .lines-row.with-cat {
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 120px auto;
 }
-.lines > .btn {
+.lines > .rw-btn {
   justify-self: start;
 }
 @media (max-width: 32.5em) {
@@ -863,7 +838,7 @@ tr.dim td {
     grid-template-columns: auto minmax(0, 1fr);
     row-gap: var(--space-2);
   }
-  .ov-side .note > .btn {
+  .ov-side .note > .rw-btn {
     grid-column: 2;
     justify-self: start;
   }
@@ -901,7 +876,7 @@ tr.dim td {
   margin-top: var(--space-2);
 }
 /* the "In plan" switch on trip and wish cards says what it does */
-.switch.inplan span {
+.rw-switch.inplan span {
   font-size: var(--fs-caption);
   color: var(--muted);
 }
@@ -914,7 +889,7 @@ tr.dim td {
 }
 /* a long value on the right of a settings row ("on the 26th, or the working day before") wraps on a phone instead of
    running out of its card; amounts keep to one line where there is room */
-.settings-cols .row > .amt {
+.settings-cols .row > .rw-amount {
   white-space: normal;
   min-width: 0;
   overflow-wrap: anywhere;

@@ -37,6 +37,7 @@ import { applyQuery, isFiltered } from '../../logic/listQuery.js';
 import { designable } from '../components/designPages.js';
 import { isDesigning } from '../components/designGrid.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /**
  * How the plan copes with one trip: compares the plan with and without it.
@@ -233,7 +234,7 @@ V.trips = () => {
     });
     return t.kind === 'idea'
       ? null
-      : h('label', { class: 'switch inplan', title: $t('Count in my plan') }, c, h('span', { text: $t('In plan') }));
+      : h(Switch, { input: c, label: $t('In plan'), class: 'inplan', title: $t('Count in my plan') });
   };
   const details = (t, I) => () =>
     h(

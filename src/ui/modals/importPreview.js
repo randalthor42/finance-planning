@@ -10,7 +10,7 @@ import { normDB } from '../../models/db.js';
 import { normPlan } from '../../models/plan.js';
 import { backup } from '../../services/storage.js';
 import { Store } from '../../state/store.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { chip } from '../components/layout.js';
 import { modal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
@@ -130,7 +130,7 @@ export function importPreview(read, from = 'file') {
       ),
       h('button', {
         type: 'button',
-        class: 'btn primary',
+        ...btnClass('primary'),
         text: $t('Merge'),
         disabled: !merged.localChanged,
         onclick: () => {

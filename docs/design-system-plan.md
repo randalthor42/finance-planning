@@ -56,7 +56,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 | 1 | Tooling: JSX build, palette generator | No | ✅ | `feature/design-system` |
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ✅ | `feature/design-system` |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ✅ | `feature/design-system` |
-| 4 | Primitives: `Button` … `Field` | No | ⬜ | |
+| 4 | Primitives: `Button` … `Field` | Small (phone budget rows, 44px fields on touch) | ✅ | `feature/design-system` |
 | 5 | Composites: `Card` … `Toast` | Small (phone dialogs) | ⬜ | |
 | 6 | App shell | No | ⬜ | |
 | 7 | Views and modals to JSX and components | Small | ⬜ | |
@@ -315,20 +315,20 @@ Each uses the [component checklist](#component-done). The old helper becomes a w
 
 | Component | Replaces | Notes | Done |
 |---|---|---|---|
-| `Button`, `IconButton` | `btn`, `ibtn`, `.btn*` | the 161 calls keep working through the wrappers | ⬜ |
-| `Chip` | `chip`, `.chip*` | `acc` → `accent` | ⬜ |
-| `Amount` | `amt`, `.amt` | formatting stays in `core/format.js` | ⬜ |
-| `ProgressBar`, `ProgressRow` | `bar`, `prow` | the width is an allowed runtime style | ⬜ |
-| `StatusDot` | save and sync dots | | ⬜ |
-| `Switch` | `.switch`, `toggle` field | includes "In plan" on trips and wishes | ⬜ |
-| `Checkbox`, `Tick` | ticks in rows | | ⬜ |
-| `Segmented` | `segc`, `seg` field | | ⬜ |
-| `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput` | `.inp`, `fieldEl` branches in `form.js` | 16px text on touch | ⬜ |
-| `MoneyInput` | `moneyInp` | | ⬜ |
-| `Select` | `select` field, toolbar pills | | ⬜ |
-| `MonthPicker` | `monthField`, `pickers.js` (4 raw buttons) | | ⬜ |
-| `Field` | `.fld`, `.fld-l`, `.fld-h` | | ⬜ |
-| `Spinner`, `Skeleton` | loading texts | | ⬜ |
+| `Button`, `IconButton` | `btn`, `ibtn`, `.btn*` | the 188 calls keep working through the wrappers; 35 hand-built buttons use `btnClass()` until Phase 7 | ✅ |
+| `Chip` | `chip`, `.chip*` | `acc` → `accent`, `over` → `bad`; filter chips use `chipClass()` | ✅ |
+| `Amount` | `amt`, `.amt` | formatting stays in `core/format.js` | ✅ |
+| `ProgressBar`, `ProgressRow` | `bar`, `prow` | the width is an allowed runtime style; fixes `.prow .top` taking the phone top bar's rules | ✅ |
+| `StatusDot` | save and sync dots | the save dot; the sync state is an icon | ✅ |
+| `Switch` | `.switch`, `toggle` field | includes "In plan" on trips and wishes; announced as `switch` | ✅ |
+| `Checkbox`, `Tick` | ticks in rows | today's box kept | ✅ |
+| `Segmented` | `segc`, `seg` field | `aria-pressed` kept | ✅ |
+| `TextInput`, `NumberInput`, `PasswordInput`, `TextArea`, `DateInput`, `TimeInput` | `.inp`, `fieldEl` branches in `form.js` | 16px text and 44px on touch; no `DateInput` (days use `MonthPicker`) | ✅ |
+| `MoneyInput` | `moneyInp` | | ✅ |
+| `Select` | `select` field, toolbar pills | the field; toolbar pills move with Toolbar (Phase 5) | ✅ |
+| `MonthPicker` | `monthField`, `pickers.js` (4 raw buttons) | arrows and phone sheet come with Popover and Sheet (Phase 5) | ✅ |
+| `Field` | `.fld`, `.fld-l`, `.fld-h` | | ✅ |
+| `Spinner`, `Skeleton` | loading texts | not built: no screen waits long enough today (§8.34) | ⏭ |
 
 ---
 
@@ -580,7 +580,7 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 
 | Risk | Mitigation |
 |---|---|
-| Visual regressions | Screenshot matrix on every step; visible changes only in their own PRs (2c, 2d, phone dialogs). |
+| Visual regressions | Screenshot matrix once at the end of each phase, diffs checked by the agent; the owner audits the look when the plan is done. |
 | Browser tests break when classes are renamed | Tests are rewritten in the same branch as the code; a guard rail flags selectors of classes that no longer exist ([Testing the migration](#testing-the-migration)). |
 | `@layer` changes which rule wins | Introduced in 2a with a zero-difference exit. |
 | Contrast regressions with the new palette | Palette test (both themes) and `a11y.ui.cjs`. |
@@ -623,6 +623,8 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 | 2026-12-12 | `--z-top` (3000) for the skip link and the iOS status-bar strip, above the lock screen; levels between tokens are `calc()` of a token (the drawer is `--z-overlay + 1`, above its scrim). | §4.8 |
 | 2026-12-12 | Rings and edge lines (a `box-shadow` with no blur) are written in the component; only real shadows must be `--shadow-rest` / `--shadow-float`. `em` font sizes follow their parent and are allowed. | §4.7, §4.6 |
 | 2026-12-12 | Phase 2 screenshots reviewed: the palette and the rounding accepted as they are (no overrides; light canvas Slate 2). | §4.1 |
+| 2026-12-12 | No screenshot approval per phase: visible changes are checked by the agent (one screenshot run at the end of each phase, diffs looked at, intended ones noted here) and committed; the owner audits the look once the plan is done and lists changes to apply. | This plan |
+| 2026-12-12 | Phone editing windows are bottom sheets sized to the form, with a sticky footer above the keyboard; swipe, scrim and Back close at once only without changes (a stray swipe must never lose typed amounts). | §6, §8.29 |
 | 2026-12-12 | App icon, Android splash and APK config move to the palette's accent: Indigo 9 `#3e63dd` (dark loader Indigo 11 `#9eb1ff`). | `build/icons.js`, `build/apkConfig.js` |
 | 2026-12-12 | Text that used `--accent` now uses `--color-accent-text` (step 11): step 9 is a fill colour, 3.38:1 on a dark card. Chips and calendar marks write their text in step 12 on the soft fill. | §4.2 |
 
@@ -631,7 +633,7 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 ## Open questions
 
 - [x] Test approach: decided, tests move with the code and components get their own tests.
-- [ ] Phone editing: full-height dialog (the spec's default) or bottom sheet?
+- [x] Phone editing: a bottom sheet sized to the form (short ones as tall as they need, long ones nearly full height); never closed by accident with changes. §8.29.
 - [x] Light canvas: Radix Slate 2 (`#f9f9fb`), as generated; no override.
 - [x] App icon and Android splash: Indigo 9 (`#3e63dd`), the splash loader in dark Indigo 11 (`#9eb1ff`), like the app.
 - [ ] A density setting for the person (compact / comfortable), or automatic only?
@@ -731,3 +733,19 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
   - Browser suites, compared with the Phase 2 commit (both built fresh): `a11y`, `qr`, `drive` pass; `ui.test`,
     `storage`, `pwa`, `filesync`, `overview` fail with the same failures on both.
   - Phase 3 done.
+- **2026-12-12**: Phase 4 work on `feature/design-system`.
+  - Each component's CSS reproduces the old rule it replaces, then the old CSS was deleted; the old helpers call the
+    components. Buttons and chips still built with `h()` take `btnClass()` / `chipClass()` until their views move.
+  - Moving rules into the `ds` layer turned some page rules around: `.legend button` (a page rule) now beat the
+    chosen chart range's look; restored in `charts.css`.
+  - Found and fixed: `.prow .top` shared its class with the phone top bar, so on phones every goal, loan and budget
+    row head took the bar's rules (57px tall, sticky, a line under it). Now `.rw-progress-row__top`. Visible on
+    phones (month planner budgets, Overview goals and loans).
+  - On touch screens, fields and the month picker are now at least 44px tall, as the spec says (they were 42px).
+  - Switches are announced as `switch` (they were `checkbox`); tests updated.
+  - Not built, with the reason in DESIGN_SYSTEM.md: `DateInput` (days use `MonthPicker`), `Spinner` and `Skeleton`
+    (no screen waits long enough), Button `link`/`lg`/`busy`. Segmented keeps `aria-pressed` buttons.
+  - Screenshots per step: buttons 170/170 same; display, choice and input steps 164 same, 6 changed (the month
+    planner on phones, the row fix). `npm run check`: 570 unit tests pass; `ds.ui.cjs` 44 checks pass.
+  - Committed at the owner's request while the final screenshot run and browser suites were still running; their
+    results, and any fix, follow in a separate commit.

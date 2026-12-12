@@ -22,6 +22,7 @@ import { PIN_ITER, dataKey, hashPin, newSalt, sealedKeyInfo, verifyPin } from '.
 import { Store } from '../state/store.js';
 import { h, sv } from './dom.js';
 import { UI } from './state.js';
+import { btnClass } from './components/button.js';
 
 export const Lock = {
   cfg: readLock(),
@@ -328,7 +329,7 @@ function lockScreen({ sealed, broken, done }) {
     return d;
   }
   const pin = h('input', {
-    class: 'inp lock-pin',
+    class: 'rw-input lock-pin',
     type: 'password',
     inputmode: 'numeric',
     autocomplete: 'off',
@@ -336,7 +337,7 @@ function lockScreen({ sealed, broken, done }) {
     'aria-label': $t('PIN'),
     placeholder: $t('PIN'),
   });
-  const submit = h('button', { type: 'submit', class: 'btn primary', text: $t('Unlock') });
+  const submit = h('button', { type: 'submit', ...btnClass('primary'), text: $t('Unlock') });
   let timer = 0;
   /** A pause after too many wrong PINs: the field waits and says for how long. */
   const pause = () => {
@@ -388,7 +389,7 @@ function lockScreen({ sealed, broken, done }) {
     Lock.cfg.bio && !Lock.cfg.encrypt
       ? h('button', {
           type: 'button',
-          class: 'btn',
+          ...btnClass(''),
           text: $t('Use fingerprint or face'),
           hidden: !bioAllowed(Lock.cfg),
           onclick: async () => {
@@ -457,10 +458,10 @@ function lockScreen({ sealed, broken, done }) {
 
 /** "Erase everything in this browser", behind a tick box that says what it means. */
 function eraseBlock() {
-  const sure = h('input', { type: 'checkbox', class: 'check' });
+  const sure = h('input', { type: 'checkbox', class: 'rw-checkbox' });
   const erase = h('button', {
     type: 'button',
-    class: 'btn danger',
+    ...btnClass('danger'),
     text: $t('Erase the data in this browser'),
     disabled: true,
     onclick: () => Lock.erase(),

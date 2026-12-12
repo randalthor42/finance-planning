@@ -21,6 +21,7 @@ import { compareValues } from '../../logic/listQuery.js';
 import { App } from '../app.js';
 import { h } from '../dom.js';
 import { UI } from '../state.js';
+import { btnClass } from './button.js';
 
 /** The rows in the order chosen for this table. Pure: the input array is not changed. */
 export function sortRows(rows, columns, sort) {
@@ -109,7 +110,7 @@ export function dataTable({ id, rows, columns, rowProps, foot, maxHeight, pageSi
           { class: 'tblmore' },
           h('button', {
             type: 'button',
-            class: 'btn sm ghost',
+            ...btnClass('sm ghost'),
             text: $t('Show {0} more', Math.min(hidden, pageSize)),
             onclick: () => {
               UI.tableLimit[id] = limit + pageSize;

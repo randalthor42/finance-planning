@@ -82,15 +82,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-.save-state i {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-round);
-  background: var(--good);
-}
-.save-state.err i {
-  background: var(--bad);
-}
 /* the badge is a button when the data file needs the person (reconnect, choose a file, an error) */
 button.save-state {
   border: 0;
@@ -110,9 +101,6 @@ button.save-state:focus-visible {
 }
 .save-state.warn {
   color: var(--warn);
-}
-.save-state.warn i {
-  background: var(--warn);
 }
 .save-state.err {
   color: var(--bad);
@@ -156,15 +144,12 @@ main[data-view='forecast'] {
 .cols.lead {
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 }
-.btn.hide {
-  visibility: hidden;
-}
 /* switched off (not counted in the plan): greyed by colour, so its text stays readable (WCAG AA) */
 .card.off {
   background: var(--surface-2);
   color: var(--muted);
 }
-.card.off :is(canvas, svg, .bar) {
+.card.off :is(canvas, svg, .rw-progress) {
   opacity: 0.55;
   filter: grayscale(1);
 }
@@ -275,7 +260,7 @@ main[data-view='forecast'] {
 .searchbox {
   display: block;
 }
-.searchbox .inp {
+.searchbox .rw-input {
   width: 100%;
   font-size: var(--fs-title);
   padding: var(--space-2) var(--space-3);

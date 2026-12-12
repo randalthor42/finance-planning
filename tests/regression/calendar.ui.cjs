@@ -273,11 +273,11 @@ fs.mkdirSync(SHOTS, { recursive: true });
   // a trip: the cell sets its first day and month; the last day is chosen in the window's date picker
   await mc.locator(`.cal-d[data-day="${addDay}"] .cal-n`).click({ button: 'right' });
   await pick('Plan a trip');
-  const dates = await dialog.locator('.fld.half .mbtn').allTextContents();
+  const dates = await dialog.locator('.fld.half .rw-monthpicker').allTextContents();
   ok(dates[0] === await pg.evaluate(d => D.label(d, { weekday: 'short', year: 'numeric' }), addDay) && dates[1] === 'Same day', 'trip window: first day set from the cell, last day left to choose: ' + JSON.stringify(dates));
-  ok(await dialog.locator('.seg button[aria-pressed="true"]', { hasText: 'Trip' }).count() === 1, 'and its type is Trip');
+  ok(await dialog.locator('.rw-segmented button[aria-pressed="true"]', { hasText: 'Trip' }).count() === 1, 'and its type is Trip');
   await pg.getByPlaceholder('Weekend in Lisbon, concert in Barcelona…').fill('Cal trip');
-  await dialog.locator('.fld.half .mbtn').nth(1).click();
+  await dialog.locator('.fld.half .rw-monthpicker').nth(1).click();
   ok(await pg.locator('.dpop-g button:disabled').count() > 0, 'the last-day picker does not allow days before the first day');
   await pg.locator('.dpop-g button:not(:disabled)', { hasText: new RegExp('^' + (await pg.evaluate(d => D.js(d + 3).getUTCDate(), addDay)) + '$') }).first().click();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
@@ -315,7 +315,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await mc.locator(`.cal-d[data-day="${addDay}"] .cal-n`).click({ button: 'right' });
   await pick('Start a savings goal');
-  ok(await dialog.locator('h2').first().textContent() === 'Add a savings goal' && (await dialog.locator('.mbtn').allTextContents()).includes('November 2026'), 'Start a savings goal starts that month');
+  ok(await dialog.locator('h2').first().textContent() === 'Add a savings goal' && (await dialog.locator('.rw-monthpicker').allTextContents()).includes('November 2026'), 'Start a savings goal starts that month');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await mc.locator(`.cal-d[data-day="${addDay}"] .cal-n`).click({ button: 'right' });
   await pick('Log a spend');
@@ -441,7 +441,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
   /* ================= Settings › Calendar ================= */
   const settings = () => pg.evaluate(() => App.go('settings', { stab: 'calendar' }));
-  const sw = label => pg.getByRole('checkbox', { name: label, exact: true });
+  const sw = label => pg.getByRole('switch', { name: label, exact: true });
   const segBtn = (group, label) => pg.getByRole('group', { name: group }).getByRole('button', { name: label, exact: true });
   const prefs = () => pg.evaluate(() => Store.db.calendar);
   const toPlanner = () => pg.evaluate(() => { UI.mview = 'calendar'; App.go('months', { month: null }); });

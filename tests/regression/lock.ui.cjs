@@ -165,7 +165,7 @@ const FILE = path.resolve(__dirname, '../../dist-test/index.html');
 
   /* ---------- encryption at rest ---------- */
   await pg.evaluate(() => App.go('settings', { stab: 'security' }));
-  await pg.locator('.row', { hasText: 'Encrypt the data on this device' }).locator('.switch').click();
+  await pg.locator('.row', { hasText: 'Encrypt the data on this device' }).locator('.rw-switch').click();
   await dialog().locator('#pin-now').fill('1111');
   await dialog().getByRole('button', { name: 'Confirm' }).click();
   await dialog().locator('.form-err', { hasText: /./ }).waitFor();
@@ -185,7 +185,7 @@ const FILE = path.resolve(__dirname, '../../dist-test/index.html');
   await pg.waitForSelector('#main h1');
   ok((await pg.evaluate(() => Store.plan.name)) === 'Encrypted plan', 'and the last change is there');
   await pg.evaluate(() => App.go('settings', { stab: 'security' }));
-  await pg.locator('.row', { hasText: 'Encrypt the data on this device' }).locator('.switch').click();
+  await pg.locator('.row', { hasText: 'Encrypt the data on this device' }).locator('.rw-switch').click();
   await dialog().locator('#pin-now').fill('4821');
   await dialog().getByRole('button', { name: 'Confirm' }).click();
   await pg.waitForFunction(() => !Store.adapter.sealed(), null, { timeout: 10000 });
@@ -194,8 +194,8 @@ const FILE = path.resolve(__dirname, '../../dist-test/index.html');
   /* ---------- bill reminders ---------- */
   await pg.evaluate(() => App.go('settings', { stab: 'reminders' }));
   ok((await main()).includes('Reminders come while it is open in a browser tab'), 'the settings say when reminders can come');
-  await pg.locator('.row', { hasText: 'Remind me of payments' }).locator('.switch').click();
-  await pg.locator('.row', { hasText: 'Also as system notifications' }).locator('.switch').click();
+  await pg.locator('.row', { hasText: 'Remind me of payments' }).locator('.rw-switch').click();
+  await pg.locator('.row', { hasText: 'Also as system notifications' }).locator('.rw-switch').click();
   await pg.waitForFunction(() => Store.db.reminders.notify);
   ok((await lastLog()) === 'System notifications: on', 'turning them on is written down');
   await pg.evaluate(() => {
@@ -258,7 +258,7 @@ const FILE = path.resolve(__dirname, '../../dist-test/index.html');
   const bio = p2.locator('.row', { hasText: 'Fingerprint or face' });
   await p2.waitForFunction(() => !document.querySelector('main').textContent.includes('Checking this device'));
   ok(!(await bio.locator('input').isDisabled()), 'from a web address, with a fingerprint reader, biometric unlock can be turned on');
-  await bio.locator('.switch').click();
+  await bio.locator('.rw-switch').click();
   await p2.waitForFunction(() => !!Lock.cfg.bio, null, { timeout: 10000 });
   ok((await p2.evaluate(() => Lock.cfg.bio.alg)) === -7, 'a credential is made on the device, its public key kept');
   await p2.evaluate(() => Lock.lock());

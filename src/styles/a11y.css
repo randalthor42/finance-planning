@@ -4,7 +4,7 @@
 
 /* --- a row whose title is its button, stretched over the row (components/layout.js row, the budgets card) --- */
 .row.click,
-.prow.click {
+.rw-progress-row.click {
   position: relative;
 }
 .row-go {
@@ -33,14 +33,14 @@
   outline: none;
 }
 .row.click:has(.row-go:focus-visible),
-.prow.click:has(.row-go:focus-visible) {
+.rw-progress-row.click:has(.row-go:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
   background: var(--surface-2);
 }
 /* the controls inside a row stay above its click area: separate buttons, tick boxes, menus */
 .row.click :is(button:not(.row-go), a, input, select, textarea, label, summary, [tabindex]),
-.prow.click :is(button:not(.row-go), a, input, select, textarea, label, summary, [tabindex]) {
+.rw-progress-row.click :is(button:not(.row-go), a, input, select, textarea, label, summary, [tabindex]) {
   position: relative;
   z-index: var(--z-raised);
 }
@@ -51,7 +51,7 @@
 }
 
 /* --- targets of at least 24 px everywhere (WCAG 2.2, 2.5.8) --- */
-.check {
+.rw-checkbox {
   width: 22px;
   height: 22px;
   margin: 1px;
@@ -76,24 +76,25 @@
   input,
   select,
   textarea,
-  .inp {
+  .rw-input {
     font-size: var(--fs-input-touch);
   }
-  .btn.icon,
+  .rw-iconbtn,
   .logobtn {
     min-width: var(--size-hit);
     min-height: var(--size-hit);
   }
-  /* .btn.sm and the segmented and list-bar controls are named here too: phone rules elsewhere (features.css) set
-     .btn.sm to 34 px with more specificity than .btn, which beat this rule */
-  .btn,
-  .btn.sm,
-  .seg button,
+  /* this layer comes after the pages', so these win over the phone sizes in features.css (38 and 34 px) */
+  .rw-btn,
+  .rw-segmented button,
   .subnav button,
   .nav .subitems button,
   .lbar-btn,
   .lbar .listchip,
-  .listchip {
+  .listchip,
+  input.rw-input,
+  select.rw-input,
+  .rw-monthpicker {
     min-height: var(--size-hit);
   }
   /* a legend's switches stay pill-sized to the eye (36 px); what reacts to a tap is 44 px, and the wrapped rows are
@@ -126,11 +127,11 @@
     /* 22 x 26 grows to 44 x 44 */
     inset: -9px -11px;
   }
-  .check {
+  .rw-checkbox {
     width: 26px;
     height: 26px;
   }
-  .switch {
+  .rw-switch {
     min-height: var(--size-hit);
   }
   .grp-toggle,

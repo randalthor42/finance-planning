@@ -1,0 +1,30 @@
+/* Field (DESIGN_SYSTEM.md §8.15): label above the control, hint and error under it. In a two-column form a field
+   takes the whole row, or half of it (data-span='half'), which stacks on a narrow screen. */
+.rw-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.rw-field[data-span='half'] {
+  grid-column: auto;
+}
+.rw-field__label {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+}
+.rw-field__hint {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+.rw-field__error {
+  font-size: var(--fs-small);
+  color: var(--color-bad);
+}
+@media (max-width: 32.5em) {
+  .rw-field[data-span='half'] {
+    grid-column: 1/-1;
+  }
+}

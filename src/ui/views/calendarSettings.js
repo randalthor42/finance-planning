@@ -13,6 +13,7 @@ import { card, segc } from '../components/layout.js';
 import { confirmModal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { h } from '../dom.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /** The name of each setting, for the activity log. */
 const NAMES = () => ({
@@ -64,17 +65,15 @@ const option = (label, hint, control) =>
 
 /** An on/off switch. */
 const toggle = (focusKey, label, checked, onChange) =>
-  h(
-    'label',
-    { class: 'switch' },
-    h('input', {
+  h(Switch, {
+    input: h('input', {
       type: 'checkbox',
       checked,
       'aria-label': label,
       'data-focus': focusKey,
       onchange: event => onChange(event.target.checked),
     }),
-  );
+  });
 
 /** A tick box with its name, one tile of a grid of choices (the day menu). */
 const pick = (focusKey, label, checked, onChange) =>
@@ -83,7 +82,7 @@ const pick = (focusKey, label, checked, onChange) =>
     { class: 'cal-pick' },
     h('input', {
       type: 'checkbox',
-      class: 'check',
+      class: 'rw-checkbox',
       checked,
       'data-focus': focusKey,
       onchange: event => onChange(event.target.checked),
@@ -294,7 +293,7 @@ export function calendarSettingsCards() {
           h(
             'div',
             { class: 'rows' },
-            option($t('Edit'), $t('Always there.'), h('span', { class: 'chip', text: $t('Always') })),
+            option($t('Edit'), $t('Always there.'), h('span', { class: 'rw-chip', text: $t('Always') })),
             lineChoices().map(([key, label, hint]) =>
               option(
                 label,

@@ -108,7 +108,7 @@ export function pinPicker() {
             { class: 'row agenda-pick-r', 'data-name': r.name.toLowerCase() },
             h('input', {
               type: 'checkbox',
-              class: 'check',
+              class: 'rw-checkbox',
               checked: pinned.has(list + ':' + r.id),
               onchange: e => toggle(list, r.id, e.target.checked),
             }),
@@ -125,7 +125,7 @@ export function pinPicker() {
   );
   const none = h('p', { class: 'muted', hidden: true, text: $t('Nothing matches.') });
   const search = h('input', {
-    class: 'inp',
+    class: 'rw-input',
     type: 'search',
     placeholder: $t('Search…'),
     'aria-label': $t('Search your plan'),

@@ -10,7 +10,7 @@ import { Drive } from '../../state/driveSync.js';
 import { Sync } from '../../state/fileSync.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
-import { btn, ibtn } from '../components/button.js';
+import { btn, btnClass, ibtn } from '../components/button.js';
 import { info } from '../components/info.jsx';
 import { card, chip, row, segc, tabbedPage } from '../components/layout.js';
 import { designPages } from '../components/designPages.js';
@@ -26,6 +26,7 @@ import { reminderCards, securityCards } from './security.js';
 import { languageCard } from './language.js';
 import { storageCards } from './storageSettings.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /** Choices of the Appearance card, with the words the activity log uses for them. */
 const THEMES = () => [
@@ -123,7 +124,7 @@ V.settings = () => {
   const tab = STABS.some(t => t[0] === UI.stab) ? UI.stab : 'general';
   const full = plans.length >= APP.maxPlans;
   const kv = (l, v) =>
-    h('div', { class: 'row' }, h('span', { class: 'grow muted', text: l }), h('span', { class: 'amt', text: v }));
+    h('div', { class: 'row' }, h('span', { class: 'grow muted', text: l }), h('span', { class: 'rw-amount', text: v }));
   const opt = (label, hint, control) =>
     h(
       'div',
@@ -215,7 +216,7 @@ V.settings = () => {
           opt(
             $t('Autosave'),
             $t('Save changes in pop-ups as you type, with no Save button.'),
-            h('label', { class: 'switch' }, auto),
+            h(Switch, { input: auto }),
           ),
           // only when some page offers it (components/designPages.js); which ones is not spelled out, so new pages
           // can offer it without this text going out of date
@@ -225,7 +226,7 @@ V.settings = () => {
                 $t(
                   'Show the Design mode switch on pages whose cards can be arranged, to move the cards and change their size. Layouts you made stay as they are when it is off.',
                 ),
-                h('label', { class: 'switch' }, design),
+                h(Switch, { input: design }),
               )
             : null,
         ),
@@ -312,14 +313,14 @@ V.settings = () => {
           { class: 'acts', style: 'margin-top:12px' },
           h('button', {
             type: 'button',
-            class: 'btn sm',
+            ...btnClass('sm'),
             disabled: full,
             text: $t('New plan'),
             onclick: newPlanModal,
           }),
           h('button', {
             type: 'button',
-            class: 'btn sm',
+            ...btnClass('sm'),
             disabled: full,
             text: $t('Add the sample plan'),
             onclick: () => {

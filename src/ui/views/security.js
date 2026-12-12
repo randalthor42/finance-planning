@@ -16,6 +16,7 @@ import { icon } from '../icons.js';
 import { Lock } from '../lock.js';
 import { pinModal } from '../modals/pin.js';
 import { askNotifications, checkReminders, systemNotifications } from '../reminders.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /** One setting: its name and what it does on the left, the control on the right. */
 const option = (label, hint, control) =>
@@ -31,17 +32,7 @@ const option = (label, hint, control) =>
     control,
   );
 const toggle = (label, checked, onChange, disabled = false) =>
-  h(
-    'label',
-    { class: 'switch' },
-    h('input', {
-      type: 'checkbox',
-      checked,
-      disabled,
-      'aria-label': label,
-      onchange: e => onChange(e.target.checked, e.target),
-    }),
-  );
+  h(Switch, { checked, disabled, ariaLabel: label, onChange });
 /** A choice out of a few, named for screen readers. */
 function choice(label, options, current, onPick) {
   const control = segc(options, current, onPick);
