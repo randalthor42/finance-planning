@@ -53,7 +53,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 | Phase | What | Visible change? | Status | Branch / PR |
 |---|---|---|---|---|
 | 0 | Safety net: failing test, screenshots, guard-rail test, perf baseline, test approach | No | ✅ | `feature/design-system` |
-| 1 | Tooling: JSX build, palette generator | No | 🔵 | `feature/design-system` |
+| 1 | Tooling: JSX build, palette generator | No | ✅ | `feature/design-system` |
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ⬜ | |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
 | 4 | Primitives: `Button` … `Field` | No | ⬜ | |
@@ -646,3 +646,19 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
     styled but written by no code. Deleted; screenshots 170/170 unchanged. `AGENTS.md` used `.nowgrid` as an example
     of a specific class name; now `.lbar-search`.
   - Phase 0 done.
+- **2026-12-12**: Phase 1 work on `feature/design-system`.
+  - JSX: `h()` renders function components (props plus flattened `children`, `null`/`false` dropped) and `Fragment`.
+    The built file holds only `h()` calls, no React and no JSX runtime. `components/info.js` became `info.jsx`
+    (13 imports updated): screenshots 170/170 unchanged, `i18n-texts.json` the same 2,081 texts (only their order moved).
+  - Unit tests reach `.jsx` through view imports (`dataTable.test.js`), so `npm test` now runs with
+    `--import ./tests/unit/helpers/jsx.js`, a Node loader hook that compiles `.jsx` with esbuild (same settings as Vite).
+  - ESLint 10 already counts components used in JSX; only `h` and `Fragment` (used by the compiled output) needed
+    `varsIgnorePattern` in `.jsx` files.
+  - Palette: `npm run palette` writes `palette.css`; `node build/palette.js --check` says whether it is current, and
+    `tests/unit/palette.test.js` fails when it is not. Closest contrast pairs: light chart orange on cards 3.33 (needs
+    3), dark focus ring 3.38 (needs 3), light amber text on cards 4.61 (needs 4.5). Not imported yet (step 2c).
+  - `npm run check`: 548 unit tests pass, lint and build pass.
+  - Browser suites in this container: 12 of 14 already fail on master (only `drive` and `a11y` pass; the rest stop on
+    container issues such as a 404 and timing). Compared failure by failure with the branch, both built fresh
+    (`dist` and `dist-test`) and run one at a time: the same failures, none added by Phase 1.
+  - Phase 1 done.
