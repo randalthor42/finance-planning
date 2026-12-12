@@ -372,6 +372,9 @@ Components use only these (plus the step table above inside domain components, s
 Text on a soft status fill (chips, notes) uses step 12 of its scale (`--good-12` …), because step 11 on step 3 is just
 under 4.5:1 in the light theme. The icon in a note stays step 11.
 
+Two colours are the same in every theme, outside the 19: `--color-white` and `--color-black` (a QR code's light and
+dark modules, a camera picture's letterbox, text on an avatar coloured from a name).
+
 What was removed and why: `--faint` (indistinguishable from `--muted`), the four calendar tint and edge colours
 (now `--bad-2`, `--bad-6`, `--warn-2`, `--warn-6`), `--knob` (white / gray-12), `--accent-ink` (now
 `--accent-contrast` from the palette), and the series colours (now `--chart-*` from the palette).
@@ -423,7 +426,7 @@ values move as follows: **6px → 4 or 8**, **10px → 8 or 12**, chosen per pla
 | `--size-hit` | 2.75rem | 44 | Minimum touch target; every control under `pointer: coarse`. |
 | `--size-chip` | 1.25rem | 20 | Chip height. |
 | `--size-dot` | 0.5rem | 8 | Status dots, progress bar height. |
-| `--size-switch` | 2.25rem × 1.25rem | 36 × 20 | Switch track. |
+| `--size-switch-w`, `--size-switch-h` | 2.25rem × 1.25rem | 36 × 20 | Switch track. |
 | `--size-sidebar` | 14.75rem | 236 | Desktop sidebar. |
 | `--size-topbar` | `calc(var(--size-hit) + var(--space-3) + 1px)` | 57 | Phone top bar (button, padding, hairline). |
 | `--size-minibar` | 2.875rem | 46 | Phone month bar under the top bar. |
@@ -513,6 +516,10 @@ component.
 | `--z-modal` | 90 | Dialogs. |
 | `--z-toast` | 1000 | Toasts. |
 | `--z-lock` | 2000 | App lock screen. |
+| `--z-top` | 3000 | Skip link, the iOS status-bar strip: above everything, the lock screen too. |
+
+A level between two tokens is a `calc()` of the nearer one, with a comment: the phone drawer is
+`calc(var(--z-overlay) + 1)`, above its scrim.
 
 ### 4.9 Motion
 
@@ -524,7 +531,8 @@ component.
 | `--dur-pulse` | 1.2s | Figure-changed pulse, spinners. |
 | `--ease` | `cubic-bezier(0.2, 0, 0, 1)` | Everything. |
 
-Under `prefers-reduced-motion: reduce`, every `--dur-*` becomes `0.01ms` once, in `density.css`.
+Under `prefers-reduced-motion: reduce`, every `--dur-*` becomes `0.01ms` once, in `density.css`. What must not move
+at all (sliding panels, spinners, the pulse) is stopped in one block in `a11y.css`, the last layer.
 
 ### 4.10 Breakpoints and containers
 
@@ -822,7 +830,7 @@ Displays money. Every amount on screen goes through it.
 
 - **API**: `Switch({ label, checked, onChange, description, disabled })` → `<label>` + `<input type="checkbox"
   role="switch">`.
-- **Look**: `--size-switch` pill; off = strong border colour, on = accent; knob slides in
+- **Look**: `--size-switch-w` × `--size-switch-h` pill; off = strong border colour, on = accent; knob slides in
   `--dur-fast`.
 - **Use**: settings that apply at once ("In plan"). **Don't**: use for an action ("Delete"), or inside a form that
   has a Save button when a checkbox is clearer.
@@ -1251,15 +1259,15 @@ delete it. Never leave two components doing one job.
 |---|---|---|
 | Palette is current | `tests/unit/palette.test.js` | `palette.css` differs from what `design/palette.json` generates. |
 | Palette is readable | same | A required contrast pair (section 11) fails in either theme. |
-| No literal colours | `tests/unit/designTokens.test.js` | A hex, `rgb()`, `hsl()` outside `src/styles/tokens/palette.css`. |
-| No literal scale values | same | A number in padding, margin, gap, radius, font-size, font-weight, z-index, shadow or transition outside `tokens/` (allow-list: 1px and 2px hairlines, SVG geometry). |
+| Spec and code agree | same | A `DESIGN.md` front-matter colour is not the palette step its name maps to. |
+| No literal colours | `tests/unit/designTokens.test.js` | A hex, `rgb()`, `hsl()` outside `src/styles/tokens/` (an `hsl()` built from a `var()` is data). |
+| No literal scale values | same | A number in padding, margin, gap, radius, font-size (px or rem), font-weight, z-index, shadow or transition outside `tokens/` (allowed: 1px hairlines, zero, `em` font sizes, rings and edge lines with no blur). |
 | rem, not px | same | A `px` size or spacing outside hairlines, shadows and `tokens/`. |
 | Only named breakpoints | same | A `@media` width that isn't `sm`, `md`, `lg`, `xl` (in `em`). |
 | Tokens exist | same | `var(--x)` names a token that isn't defined. |
 | No hand-built UI in pages | same | `style`, a raw `<button>`, a spacing class or a page's own grid in `src/ui/views/` or `src/ui/modals/`. |
 | Readable views | ESLint (`runway/jsx-max-depth`, `build/eslintRules.js`) and the guard-rail test | Nesting deeper than three levels in one component; nested ternaries. |
 | Texts collected | `npm run build` | A `$t()` text in a `.jsx` file missing from the translator export. |
-| Spec and code agree | same | `DESIGN.md` front-matter colours differ from the generated palette. |
 | Looks unchanged | `tests/regression/visual.ui.cjs` | A screenshot differs (pages and dialogs × light/dark × desktop 1280×800 / phone 390×844). |
 | Accessible | `tests/regression/a11y.ui.cjs` | Contrast, names, focus or targets regress. |
 | Fast | `npm run perf` | A redraw passes 50 ms at 4x CPU slowdown. |

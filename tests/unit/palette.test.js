@@ -98,3 +98,64 @@ test('light hues get dark text on their solid fill, dark hues white', () => {
   assert.equal(amber.light['accent-contrast'], '#1c2024');
   assert.equal(themes.light['accent-contrast'], '#ffffff');
 });
+
+/**
+ * DESIGN.md names the brand's colours; each is one step of the palette (DESIGN_SYSTEM.md §14, "Spec and code agree").
+ * A name ending in `-dark` is the same step in the dark theme. `#ffffff` is the light surface.
+ */
+export const DESIGN_COLOURS = {
+  'runway-cobalt': 'accent-9',
+  'cobalt-ink': 'accent-contrast',
+  'cobalt-mist': 'accent-3',
+  'overcast-canvas': { light: 'gray-2', dark: 'gray-1' },
+  'card-white': { light: '#ffffff', dark: 'gray-2' },
+  'recessed-gray': 'gray-3',
+  'track-gray': 'gray-4',
+  'ink-navy': 'gray-12',
+  'slate-muted': 'gray-11',
+  'slate-faint': 'gray-11',
+  hairline: 'gray-5',
+  'field-line': 'gray-7',
+  'disabled-ink': 'gray-8',
+  'switch-knob': { light: '#ffffff', dark: 'gray-12' },
+  'ledger-green': 'good-11',
+  'ledger-green-soft': 'good-3',
+  'overdraft-red': 'bad-11',
+  'overdraft-red-soft': 'bad-3',
+  'overdraft-red-tint': 'bad-2',
+  'overdraft-red-edge': 'bad-6',
+  'cushion-amber': 'warn-11',
+  'cushion-amber-soft': 'warn-3',
+  'cushion-amber-tint': 'warn-2',
+  'cushion-amber-edge': 'warn-6',
+  'series-cash': 'chart-cash',
+  'series-savings': 'chart-save',
+  'series-debt': 'chart-debt',
+  'series-trip': 'chart-trip',
+  'series-wish': 'chart-wish',
+};
+
+/**
+ * The colour a DESIGN.md name should have.
+ * @param {string} name A key of the front matter's `colors`.
+ * @returns {string|undefined} `#rrggbb`, or undefined for a name the brand does not map.
+ */
+export function designColour(name) {
+  const theme = name.endsWith('-dark') ? 'dark' : 'light';
+  const step = DESIGN_COLOURS[name.replace(/-dark$/, '')];
+  const pick = typeof step === 'object' ? step[theme] : step;
+  if (pick === undefined) {
+    return undefined;
+  }
+  return pick.startsWith('#') ? pick : themes[theme][pick];
+}
+
+test('DESIGN.md front matter colours are the generated palette (spec and code agree)', () => {
+  const front = fs.readFileSync(new URL('../../DESIGN.md', import.meta.url), 'utf8').split(/^---$/m)[1];
+  const block = front.slice(front.indexOf('colors:'), front.indexOf('typography:'));
+  const colours = [...block.matchAll(/^ {2}([\w-]+): "(#[0-9a-f]{6})"/gm)];
+  assert.ok(colours.length > 0, 'DESIGN.md has a colors block');
+  for (const [, name, value] of colours) {
+    assert.equal(value, designColour(name), `DESIGN.md ${name}`);
+  }
+});

@@ -1,0 +1,23 @@
+/* Density (DESIGN_SYSTEM.md §5.2): automatic, from the device. Phone layout spacing, touch sizes, reduced motion.
+   A manual override is reserved: :root[data-density='compact' | 'comfortable']. */
+@media (max-width: 56.25em) {
+  :root {
+    --space-page-x: var(--space-3);
+    --space-page-y: var(--space-4);
+    --space-section: var(--space-3);
+    --space-card: var(--space-3);
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --space-row: var(--space-3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+    --dur-pulse: 0.01ms;
+  }
+}

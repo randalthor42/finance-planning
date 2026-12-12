@@ -113,7 +113,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | The currency and formats a first plan starts with (from the browser language) | `src/core/locale.js` |
 | "New plan" in three steps, and the plan settings fields | `newPlanModal` and `planFields` in `src/ui/modals/settings.js` |
 | Translation machinery | `src/core/i18n.js` |
-| Colours, spacing, themes | `src/styles/tokens.css` |
+| Colours, spacing, themes | `design/palette.json` (colours, then `npm run palette`) and `src/styles/tokens/` (scale, semantic colours, density; old names in `legacy.css`) |
 | The design system (tokens, palette, components, page layout, JSX): the target every UI change moves towards | `DESIGN_SYSTEM.md`; migration steps in `docs/design-system-plan.md` |
 | Styles of a component | `src/styles/` (see `main.css` for the list and order) |
 | Data shapes for editor hints | `src/types.js` |
@@ -274,7 +274,7 @@ Add a method to `Actions` (`src/state/actions.js`) that calls `Store.commit(plan
 
 **Styles**
 
-- Use the tokens in `styles/tokens.css`; no hard-coded colours.
+- Use the tokens in `styles/tokens/`; no hard-coded colours (`tests/unit/designTokens.test.js` fails on one).
 - The design system in `DESIGN_SYSTEM.md` is being introduced step by step: one palette file (`design/palette.json`),
   `rem` spacing `--space-0` … `--space-9`, `rw-` components with a thin `Page` and layout primitives, views in JSX
   compiled to `h()`. Until a part lands in the code, the current files above stay the reference; new work follows the

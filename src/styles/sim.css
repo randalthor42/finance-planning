@@ -3,14 +3,14 @@
 .sim-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: var(--space-2) var(--space-4);
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 .sim-controls .frow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .sim-controls .frow > span:first-child {
@@ -18,21 +18,21 @@
   font-size: var(--fs-small);
 }
 .sim-note {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   align-items: center;
 }
 .sim-loading {
-  padding: 40px 0;
+  padding: var(--space-6) 0;
   text-align: center;
   color: var(--muted);
 }
 /* an answer being worked out again: the old one stays, quieter */
 .sim-result.stale {
   opacity: 0.55;
-  transition: opacity 0.2s ease 0.15s;
+  transition: opacity var(--dur-base) ease var(--dur-fast);
 }
 .sim-kpis {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 /* the fan: the 90% band, the 50% band, the middle, the plan, zero and the buffer */
@@ -78,11 +78,11 @@
   stroke: var(--faint);
 }
 .sim-legend {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .sim-legend i {
   display: inline-block;
-  margin-right: 6px;
+  margin-right: var(--space-2);
   vertical-align: middle;
 }
 .sim-legend .lg-mid {
@@ -105,10 +105,10 @@
 }
 
 .sim-risks {
-  margin: 6px 0 0;
-  padding-left: 20px;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
   display: grid;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .sim-row.off .t {
   text-decoration: line-through;
@@ -118,14 +118,14 @@
 /* the what-if window: one row per change */
 .sim-changes {
   display: grid;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .sim-change {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .sim-change > select.inp {
   width: auto;
@@ -137,7 +137,7 @@
 .sim-pct {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .sim-pct .inp {
   width: 90px;
@@ -147,7 +147,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--space-2);
   font-variant-numeric: tabular-nums;
 }
 .sim-cmp-v .arrow {

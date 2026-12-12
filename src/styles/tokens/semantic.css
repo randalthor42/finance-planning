@@ -1,0 +1,48 @@
+/* The interface colours (DESIGN_SYSTEM.md §4.2), shadows and layout spacing (§4.3). Components use only these colours.
+   Each colour is a step of a palette role (palette.css, generated from design/palette.json), so it is right in both
+   themes: only the canvas and the surface swap steps in the dark theme. */
+:root {
+  --color-canvas: var(--gray-2);
+  --color-surface: #ffffff;
+  --color-recessed: var(--gray-3);
+  --color-sunken: var(--gray-4);
+  --color-scrim: var(--black-a8);
+  --color-text: var(--gray-12);
+  --color-text-muted: var(--gray-11);
+  /* disabled controls: quieter by colour, not opacity (WCAG exempts disabled controls from text contrast) */
+  --color-text-disabled: var(--gray-8);
+  --color-border: var(--gray-5);
+  --color-border-strong: var(--gray-7);
+  --color-accent: var(--accent-9);
+  --color-accent-text: var(--accent-11);
+  --color-accent-soft: var(--accent-3);
+  --color-good: var(--good-11);
+  --color-good-soft: var(--good-3);
+  --color-bad: var(--bad-11);
+  --color-bad-soft: var(--bad-3);
+  --color-warn: var(--warn-11);
+  --color-warn-soft: var(--warn-3);
+  /* the same in every theme: a QR code is black modules on white, a camera picture's letterbox is black, and text on
+     an avatar coloured from a name is white */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --shadow-rest: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-float: 0 12px 32px rgba(16, 24, 40, 0.18);
+
+  /* layout spacing: the only named spacings (phone values in density.css) */
+  --space-page-x: var(--space-6);
+  --space-page-y: var(--space-5);
+  --space-section: var(--space-4);
+  --space-card: var(--space-4);
+  --space-row: var(--space-2);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --color-canvas: var(--gray-1);
+  --color-surface: var(--gray-2);
+
+  --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}

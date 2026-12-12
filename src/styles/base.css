@@ -77,8 +77,8 @@ button {
   color: var(--warn);
 }
 .ico {
-  width: 18px;
-  height: 18px;
+  width: var(--size-icon);
+  height: var(--size-icon);
   flex: none;
   fill: none;
   stroke: currentColor;

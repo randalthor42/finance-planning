@@ -12,12 +12,25 @@ import { Linter } from 'eslint';
 import runway from '../../build/eslintRules.js';
 
 /** Rules that fail the test when their count is above zero. Grows phase by phase (see the plan). */
-const STRICT = new Set(['undefined tokens', 'unused CSS classes', 'deep JSX nesting']);
+const STRICT = new Set([
+  'literal colours',
+  'literal spacing',
+  'literal radius',
+  'literal font sizes',
+  'literal font weights',
+  'literal z-index',
+  'literal durations',
+  'literal shadows',
+  'unnamed breakpoints',
+  'undefined tokens',
+  'unused CSS classes',
+  'deep JSX nesting',
+]);
 
 const SRC = path.resolve(import.meta.dirname, '../../src');
 const STYLES = path.join(SRC, 'styles');
 /** Files and folders that are allowed to hold raw values: the token files. */
-const TOKEN_FILES = [path.join(STYLES, 'tokens.css'), path.join(STYLES, 'tokens')];
+const TOKEN_FILES = [path.join(STYLES, 'tokens')];
 
 /**
  * Every file under a folder, at any depth, whose name passes a test.
@@ -71,15 +84,55 @@ function declarations() {
 }
 
 /**
- * Whether a value holds a literal number that is not zero (outside var()).
+ * Whether a value holds a literal number that is not zero (outside var()). A 1px hairline is not a literal when
+ * `hairline` is set: hairlines stay px on purpose (DESIGN_SYSTEM.md §4.7).
  * @param {string} value A declaration's value.
  * @param {string} units Allowed units, as a regular expression alternation (`'px|rem|em'`).
+ * @param {boolean} [hairline] Whether 1px is allowed.
  * @returns {boolean}
  */
-const hasLiteralNumber = (value, units) => {
+const hasLiteralNumber = (value, units, hairline = false) => {
   const stripped = value.replace(/var\([^)]*\)/g, '');
-  return new RegExp(`(^|[^\\w.-])(?!0(?:${units})?\\b)\\d*\\.?\\d+(${units})\\b`).test(stripped);
+  const numbers = [...stripped.matchAll(new RegExp(`(?:^|[^\\w.-])-?(\\d*\\.?\\d+)(${units})\\b`, 'g'))];
+  return numbers.some(([, number, unit]) => Number(number) !== 0 && !(hairline && number === '1' && unit === 'px'));
 };
+
+/**
+ * The layers of a box-shadow, split on the commas between them (not those inside `color-mix(…)`).
+ * @param {string} value
+ * @returns {string[]}
+ */
+function layers(value) {
+  const found = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < value.length; index++) {
+    if (value[index] === '(') {
+      depth++;
+    } else if (value[index] === ')') {
+      depth--;
+    } else if (value[index] === ',' && depth === 0) {
+      found.push(value.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  found.push(value.slice(start).trim());
+  return found;
+}
+
+/**
+ * Whether one shadow layer is allowed: a shadow token, `none`, or a line with no blur (a ring such as
+ * `inset 0 0 0 2px var(--accent)`, or an edge such as `inset 0 -2px 0 var(--good)`), which components write themselves
+ * (DESIGN_SYSTEM.md §4.7). Only real shadows (with a blur) must be `--shadow-rest` or `--shadow-float`.
+ * @param {string} layer
+ * @returns {boolean}
+ */
+function isShadowToken(layer) {
+  if (/^(none|var\([^)]*\))$/.test(layer)) {
+    return true;
+  }
+  return /^(inset\s+)?0\s+(0|-?[\d.]+px)\s+0(\s+(0|[\d.]+px))?\s+\S/.test(layer);
+}
 
 /**
  * Runs every guard rail.
@@ -87,18 +140,21 @@ const hasLiteralNumber = (value, units) => {
  */
 function rules() {
   const decls = declarations();
-  const pick = (props, units) =>
+  const pick = (props, units, hairline) =>
     decls
-      .filter(d => props.test(d.prop) && hasLiteralNumber(d.value, units))
+      .filter(d => props.test(d.prop) && hasLiteralNumber(d.value, units, hairline))
       .map(d => `${d.file}: ${d.prop}: ${d.value}`);
   const colour = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch|lab|lch)\(/i;
   const out = {};
+  /** A colour computed from data (`hsl(var(--mono-hue) …)`, an avatar coloured from a name) is not a literal. */
+  const fromData = /hsla?\(\s*var\(/g;
   out['literal colours'] = decls
-    .filter(d => !d.prop.startsWith('--') && colour.test(d.value.replace(/var\([^)]*\)/g, '')))
+    .filter(d => !d.prop.startsWith('--') && colour.test(d.value.replace(fromData, '').replace(/var\([^)]*\)/g, '')))
     .map(d => `${d.file}: ${d.prop}: ${d.value}`);
-  out['literal spacing'] = pick(/^(padding|margin|gap|row-gap|column-gap)(-|$)/, 'px|rem|em');
+  out['literal spacing'] = pick(/^(padding|margin|gap|row-gap|column-gap)(-|$)/, 'px|rem|em', true);
   out['literal radius'] = pick(/^border(-[a-z]+)*-radius$/, 'px|rem|em|%');
-  out['literal font sizes'] = pick(/^font-size$/, 'px|rem|em');
+  /** `em` sizes follow their parent on purpose (DESIGN.md typography), so only px and rem count. */
+  out['literal font sizes'] = pick(/^font-size$/, 'px|rem');
   out['literal font weights'] = decls
     .filter(d => d.prop === 'font-weight' && /^\d+$/.test(d.value))
     .map(d => `${d.file}: font-weight: ${d.value}`);
@@ -107,10 +163,10 @@ function rules() {
     .map(d => `${d.file}: z-index: ${d.value}`);
   out['literal durations'] = decls
     .filter(d => /^(transition|animation)(-duration|-delay)?$/.test(d.prop))
-    .filter(d => /(^|[^\w.-])\d*\.?\d+m?s\b/.test(d.value.replace(/var\([^)]*\)/g, '')))
+    .filter(d => /(^|[^\w.-])(?!0m?s\b)\d*\.?\d+m?s\b/.test(d.value.replace(/var\([^)]*\)/g, '')))
     .map(d => `${d.file}: ${d.prop}: ${d.value}`);
   out['literal shadows'] = decls
-    .filter(d => d.prop === 'box-shadow' && !/^(none|var\([^)]*\))$/.test(d.value))
+    .filter(d => d.prop === 'box-shadow' && !layers(d.value).every(isShadowToken))
     .map(d => `${d.file}: box-shadow: ${d.value}`);
 
   /** media queries: only the four named breakpoints of DESIGN_SYSTEM.md §4.10, in em */

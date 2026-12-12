@@ -10,7 +10,7 @@
   overflow: visible;
 }
 .chart text {
-  font-size: 11px;
+  font-size: var(--fs-label);
   fill: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -18,49 +18,49 @@
   position: absolute;
   pointer-events: none;
   top: 6px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
   background: var(--surface);
   border: 1px solid var(--line-2);
   box-shadow: var(--shadow-lg);
   font-size: var(--fs-caption);
   white-space: nowrap;
-  z-index: 5;
+  z-index: var(--z-sticky);
 }
 .tip b {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: var(--space-half);
 }
 .tip div {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--space-4);
   font-variant-numeric: tabular-nums;
 }
 .key {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .key i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   display: inline-block;
 }
 .legend {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .legend button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   border: 1px solid var(--line);
   background: none;
-  border-radius: 99px;
-  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  padding: var(--space-half) var(--space-2);
   font-size: var(--fs-caption);
   color: var(--text);
 }
@@ -76,17 +76,17 @@
 .legend i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
-  margin: 10px 0;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
 }
 .tile {
-  padding: 9px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
@@ -95,14 +95,14 @@
   color: var(--muted);
 }
 .tile .v {
-  font-weight: 680;
+  font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 details.more > summary {
   cursor: pointer;
-  color: var(--accent);
-  font-weight: 550;
-  padding: 6px 0;
+  color: var(--color-accent-text);
+  font-weight: var(--fw-medium);
+  padding: var(--space-2) 0;
   list-style-position: inside;
 }
 .welcome {
@@ -111,20 +111,20 @@ details.more > summary {
 }
 .welcome h1 {
   font-size: var(--fs-display);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 .titem {
   display: grid;
   grid-template-columns: auto minmax(0, 1.5fr) 104px minmax(0, 1.2fr) auto;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
   align-items: center;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
-@media (max-width: 520px) {
+@media (max-width: 32.5em) {
   .titem {
     grid-template-columns: auto 1fr 96px;
-    padding-bottom: 6px;
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--line);
   }
   .titem .mbtn {
@@ -134,15 +134,15 @@ details.more > summary {
 
 /* a legend that only explains colours (no toggles) */
 .legend.static {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .legend.static span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   font-size: var(--fs-caption);
   color: var(--muted);
-  margin-right: 14px;
+  margin-right: var(--space-4);
 }
 
 /* chart text keeps its real size: the svg is drawn at the width of its box (charts.js, sized) */
@@ -151,13 +151,13 @@ details.more > summary {
   max-width: 100%;
 }
 .chart-mark {
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
 }
 .chart-legend {
   align-items: center;
 }
 .chart-range button {
-  padding: 3px 10px;
+  padding: var(--space-half) var(--space-2);
   font-size: var(--fs-caption);
 }
 /* the fold's marker is the app's chevron shape (drawn with two borders), not the browser's triangle */
@@ -165,7 +165,7 @@ details.more > summary {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 details.more > summary::-webkit-details-marker {
   display: none;
@@ -178,13 +178,8 @@ details.more > summary::before {
   border-right: 1.8px solid currentColor;
   border-bottom: 1.8px solid currentColor;
   transform: rotate(-45deg);
-  transition: transform 0.15s;
+  transition: transform var(--dur-fast);
 }
 details.more[open] > summary::before {
   transform: rotate(45deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  details.more > summary::before {
-    transition: none;
-  }
 }

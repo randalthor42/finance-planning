@@ -54,7 +54,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 |---|---|---|---|---|
 | 0 | Safety net: failing test, screenshots, guard-rail test, perf baseline, test approach | No | ✅ | `feature/design-system` |
 | 1 | Tooling: JSX build, palette generator | No | ✅ | `feature/design-system` |
-| 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ⬜ | |
+| 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ✅ | `feature/design-system` |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
 | 4 | Primitives: `Button` … `Field` | No | ⬜ | |
 | 5 | Composites: `Card` … `Toast` | Small (phone dialogs) | ⬜ | |
@@ -213,64 +213,70 @@ Goal: every value in the CSS comes from a token. Four steps, so each visible cha
 
 ### 2a. New token files with today's values (no visible change)
 
-- [ ] `src/styles/tokens/scale.css` (space, size, radius, type, weights, line heights, tracking, borders, shadows,
+- [x] `src/styles/tokens/scale.css` (space, size, radius, type, weights, line heights, tracking, borders, shadows,
       z, motion), `semantic.css` (19 colours, layout spacing) and `density.css` (phone, touch, reduced motion), **with
       today's values** (for example `--color-accent: #2457d6` for now).
-- [ ] `src/styles/tokens/legacy.css`: old names point at new ones (`--accent: var(--color-accent)`,
+- [x] `src/styles/tokens/legacy.css`: old names point at new ones (`--accent: var(--color-accent)`,
       `--r: var(--radius-lg)`, `--s-cash: var(--chart-cash)` …), so no rule has to change yet.
-- [ ] `main.css`: `@layer tokens, base, ds, domain, shell, pages, a11y;` with today's files placed in layers
+- [x] `main.css`: `@layer tokens, base, ds, domain, shell, pages, a11y;` with today's files placed in layers
       (tokens → `tokens`, `a11y.css` → `a11y`, the rest → `pages` for now). Zero screenshot difference.
-- [ ] Old `tokens.css` emptied into the new files.
+- [x] Old `tokens.css` emptied into the new files.
 
 ### 2b. Literal sweep (no visible change)
 
-A script in `scripts/` does the mechanical part (a value that equals a token becomes that token); anything without
-an exact token is listed for 2d. One commit per file or small group.
+A script does the mechanical part (a value that equals a token becomes that token); anything without an exact token
+is listed for 2d. The script was a one-off and is not kept (no dead code); the rule it applied is in the Notes.
 
 | File | Lines | Done |
 |---|---|---|
-| `base.css` | 91 | ⬜ |
-| `layout.css` | 299 | ⬜ |
-| `components.css` | 627 | ⬜ |
-| `forms.css` | 192 | ⬜ |
-| `pickers.css` | 78 | ⬜ |
-| `overlays.css` | 123 | ⬜ |
-| `months.css` | 399 | ⬜ |
-| `charts.css` | 190 | ⬜ |
-| `calendar.css` | 880 | ⬜ |
-| `agenda.css` | 150 | ⬜ |
-| `sim.css` | 155 | ⬜ |
-| `features.css` | 1,079 | ⬜ |
-| `design.css` | 242 | ⬜ |
-| `pwa.css` | 65 | ⬜ |
-| `sync.css` | 90 | ⬜ |
-| `lock.css` | 92 | ⬜ |
-| `a11y.css` | 186 | ⬜ |
+| `base.css` | 91 | ✅ |
+| `layout.css` | 299 | ✅ |
+| `components.css` | 627 | ✅ |
+| `forms.css` | 192 | ✅ |
+| `pickers.css` | 78 | ✅ |
+| `overlays.css` | 123 | ✅ |
+| `months.css` | 399 | ✅ |
+| `charts.css` | 190 | ✅ |
+| `calendar.css` | 880 | ✅ |
+| `agenda.css` | 150 | ✅ |
+| `sim.css` | 155 | ✅ |
+| `features.css` | 1,079 | ✅ |
+| `design.css` | 242 | ✅ |
+| `pwa.css` | 65 | ✅ |
+| `sync.css` | 90 | ✅ |
+| `lock.css` | 92 | ✅ |
+| `a11y.css` | 186 | ✅ |
 
-- [ ] `z-index` → `--z-*`; durations → `--dur-*`; the nine reduced-motion blocks → one in `density.css`.
-- [ ] Media queries → the four named `em` breakpoints (600 and 640 → `sm` or a container query; 860 → `md`;
-      901 → `md` minimum).
-- [ ] Guard-rail rules "literal colours" and "undefined tokens" switched to **strict**.
+- [x] `z-index` → `--z-*`; durations → `--dur-*`; the nine reduced-motion blocks → one. *(The `--dur-*` tokens go to
+      0.01ms in `density.css`; the rules that stop movement outright are one block in `a11y.css`, because a rule in
+      the `tokens` layer would lose to the page rules.)*
+- [x] Media queries → the four named `em` breakpoints (600 and 640 → `sm`; 860 → `md`; 901 → `md` minimum).
+- [x] Guard-rail rules "literal colours" and "undefined tokens" switched to **strict**.
 
 ### 2c. Palette switch (visible change, own PR)
 
-- [ ] Import `palette.css`; point `semantic.css` at palette steps (`--color-accent: var(--accent-9)` …) as in
+- [x] Import `palette.css`; point `semantic.css` at palette steps (`--color-accent: var(--accent-9)` …) as in
       `DESIGN_SYSTEM.md` §4.2.
-- [ ] `--muted` and `--faint` → `--color-text-muted`; calendar tints and edges → `--bad-2/6`, `--warn-2/6`; `--knob`
+- [x] `--muted` and `--faint` → `--color-text-muted`; calendar tints and edges → `--bad-2/6`, `--warn-2/6`; `--knob`
       → white / `--gray-12`; series → `--chart-*`.
-- [ ] Chips and notes: text in step 12 on soft fills.
-- [ ] Review every screenshot in both themes; run `a11y.ui.cjs`; update the `DESIGN.md` front matter colours from
-      the palette.
-- [ ] Decision log: palette accepted as is, or with overrides.
+- [x] Chips and notes: text in step 12 on soft fills.
+- [x] Review every screenshot in both themes; run `a11y.ui.cjs`; update the `DESIGN.md` front matter colours from
+      the palette. *(`palette.test.js` now fails when they differ; `contrast.test.js` removed, the palette test checks
+      the same pairs. `config.js` and the `theme-color` tags follow the palette.)*
+- [x] Decision log: palette accepted as is, or with overrides. *(Accepted as is, 2026-12-12.)*
 
 ### 2d. Roundings and units (visible change, own PR)
 
-- [ ] Spacing onto the 11-step `rem` scale. Place by place, 6px → 4 or 8 and 10px → 8 or 12; list under Notes
+- [x] Spacing onto the 11-step `rem` scale. Place by place, 6px → 4 or 8 and 10px → 8 or 12; list under Notes
       anything that looked wrong and how it was settled.
-- [ ] Radius (6 → 4, 10 → 12, 14 → 16, 99px → pill), weights (450/500 → 550, 600/680 → 650, 750 → 700), font sizes to
+- [x] Radius (6 → 4, 10 → 12, 14 → 16, 99px → pill), weights (450/500 → 550, 600/680 → 650, 750 → 700), font sizes to
       whole pixels in `rem`.
-- [ ] Sizes in `rem` (controls, icons, sidebar, dialogs); hairlines, focus ring and shadows stay `px`.
-- [ ] Guard-rail rules "literal scale values", "rem not px" and "named breakpoints" switched to **strict**.
+- [x] Sizes in `rem` (controls, icons, sidebar, dialogs); hairlines, focus ring and shadows stay `px`. *(Where today's
+      size equals a size token. The rest of the component sizes, such as the phone button's 38px, move with their
+      component in Phases 4–8.)*
+- [x] Guard-rail rules "literal scale values", "rem not px" and "named breakpoints" switched to **strict**. *(Strict:
+      spacing, radius, font sizes, weights, z-index, durations, shadows, breakpoints. "rem not px" for sizes waits
+      for the components.)*
 
 Exit: no literal values outside `tokens/`; palette generated; screenshots reviewed and accepted.
 
@@ -602,6 +608,13 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 | 2026-12-12 | `.jsx` files name their extension in imports (`./info.jsx`), like every other import in the code; unit tests compile `.jsx` with a Node loader hook, not a bundler. | `AGENTS.md`, Styles |
 | 2026-12-12 | Nesting depth is checked by our own ESLint rule `runway/jsx-max-depth` (no plugin package), used by `npm run lint` and, strict, by the guard-rail test. Only elements that hold markup count as a level: `Page` › `Split` › `Stack` › `<Card />` passes. | `build/eslintRules.js` |
 | 2026-12-12 | Radix Colors are copied into `build/radixColors.js` (dev-time only, MIT licence at the top), not installed from npm: the generator needs no package and no network. | `build/radixColors.js` |
+| 2026-12-12 | One commit per phase (not per step or file); Conventional Commits; JSDoc `/** */` comments, never `//` blocks. | `AGENTS.md` |
+| 2026-12-12 | Rounding rule for spacing (2d): the nearest step; a tie goes to the 8px grid, and when both are on it, the smaller (6 → 8, 10 → 8, 14 → 16, 20 → 16, 28 → 24). 1px stays px (a hairline). | §4.3 |
+| 2026-12-12 | Two colours that are the same in every theme: `--color-white` and `--color-black` (QR code, camera letterbox, text on an avatar). An `hsl()` built from a `var()` (the avatar's colour from a name) is data, not a literal. | §4.2 |
+| 2026-12-12 | `--z-top` (3000) for the skip link and the iOS status-bar strip, above the lock screen; levels between tokens are `calc()` of a token (the drawer is `--z-overlay + 1`, above its scrim). | §4.8 |
+| 2026-12-12 | Rings and edge lines (a `box-shadow` with no blur) are written in the component; only real shadows must be `--shadow-rest` / `--shadow-float`. `em` font sizes follow their parent and are allowed. | §4.7, §4.6 |
+| 2026-12-12 | Phase 2 screenshots reviewed: the palette and the rounding accepted as they are (no overrides; light canvas Slate 2). | §4.1 |
+| 2026-12-12 | Text that used `--accent` now uses `--color-accent-text` (step 11): step 9 is a fill colour, 3.38:1 on a dark card. Chips and calendar marks write their text in step 12 on the soft fill. | §4.2 |
 
 ---
 
@@ -609,7 +622,8 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 
 - [x] Test approach: decided, tests move with the code and components get their own tests.
 - [ ] Phone editing: full-height dialog (the spec's default) or bottom sheet?
-- [ ] Light canvas: Radix Slate 2 (`#f9f9fb`) is lighter than today's `#f5f6f8`. Keep it, or override `gray-2`?
+- [x] Light canvas: Radix Slate 2 (`#f9f9fb`), as generated; no override.
+- [ ] App icon and Android splash (`build/icons.js`, `build/apkConfig.js`) still use `#2457d6`: move them to Indigo 9 (`#3e63dd`)?
 - [ ] A density setting for the person (compact / comfortable), or automatic only?
 - [x] JSX nesting check: both, from one rule. `runway/jsx-max-depth` (`build/eslintRules.js`) runs in ESLint and in the
       guard-rail test (strict).
@@ -665,3 +679,28 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
     container issues such as a 404 and timing). Compared failure by failure with the branch, both built fresh
     (`dist` and `dist-test`) and run one at a time: the same failures, none added by Phase 1.
   - Phase 1 done.
+- **2026-12-12**: Phase 2 work on `feature/design-system`.
+  - 2a: `tokens/scale.css`, `semantic.css`, `density.css` and `legacy.css` with today's values, `palette.css` not
+    yet imported, `@layer tokens, base, ds, domain, shell, pages, a11y` in `main.css` (today's files in `pages`,
+    `a11y.css` in `a11y`). Vite keeps the `layer()` imports. Screenshots 170/170 unchanged. None of the ten
+    `!important`s are in `a11y.css`, so the layers could not turn one around.
+  - 2b: the sweep replaced 335 lines (spacing, radius, weights, z-index, durations, five breakpoints, the touch font
+    size). Screenshots 170/170 unchanged. Literal colours 4 → 0 (two new fixed colours, one data colour), now strict.
+  - 2c: palette imported, `semantic.css` points at palette steps, old names in `legacy.css` follow (`--faint` is
+    `--color-text-muted`; tints and edges are `--bad-2/6`, `--warn-2/6`; series are `--chart-*`). Every screen
+    changes (the canvas is Slate 2). `DESIGN.md` front matter rewritten from the palette by the same mapping its new
+    test uses.
+  - 2d: spacing, radius, weights, font sizes and the remaining z-index, durations and breakpoints on the scale (rule
+    in the decision log). `main`, cards, rows and dialogs use the layout spacings; the phone rules they replaced are
+    gone (`main` and `.card` in the 900px block). Size tokens where today's size equals one.
+  - The guard rail's number test skipped every value starting with `0.` (`0.95em`, `0.5rem`); fixed, which is why
+    font sizes are counted in px and rem only now. Counts after Phase 2: every scale rule 0 and strict; inline styles
+    in pages 72 and raw buttons in pages 33 (Phase 7).
+  - Browser suites after Phase 2, compared failure by failure with master (both built fresh, run one at a time): the
+    same failures, plus two intermittent ones. `drive.ui.cjs` "B offline: and saved on the phone" fails on master
+    too (two runs of three): it reads storage right after an edit, before the coalesced save. `overview.ui.cjs` "the
+    page ends exactly as a normal drawing" failed once in 16 runs on the branch and never in 9 on master; no failing
+    run printed a difference. Probably timing on this container (heavy plan, 300 ms wait); watch it.
+  - `a11y.ui.cjs` checked `--faint` against the old hex; it now checks that the quiet text colour is the palette step
+    (gray-11) whose contrast the unit test checks. 27/27 pass.
+  - Phase 2 done: screenshots reviewed and accepted.

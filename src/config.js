@@ -11,10 +11,11 @@ export const APP = {
   maxLog: 300,
   /**
    * Colours of the installed app (build/pwa.js, ui/pwa.js): the bar above the app (status bar, title bar) in the
-   * light and dark themes, and the splash screen while it opens. light is --accent and dark is --surface of the dark
-   * theme (styles/tokens.css): on iOS the status bar's text is white, so it needs a dark colour behind it.
+   * light and dark themes, and the splash screen while it opens: light is --color-accent, dark is --color-surface of the
+   * dark theme, and background is --color-canvas, as the palette gives them (styles/tokens/palette.css). On iOS the
+   * status bar's text is white, so it needs a dark colour behind it.
    */
-  colors: { light: '#2457d6', dark: '#161d25', background: '#f5f6f8' },
+  colors: { light: '#3e63dd', dark: '#18191b', background: '#f9f9fb' },
   /**
    * Google Drive sync (state/driveSync.js, docs/sync.md): the OAuth client ID of the app's Google Cloud project, set
    * when building (VITE_GOOGLE_CLIENT_ID in .env.local). Without one, Settings explains that sync is not set up.

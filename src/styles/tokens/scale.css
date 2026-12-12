@@ -1,0 +1,94 @@
+/* Scale tokens (DESIGN_SYSTEM.md §4.3–4.9): space, size, radius, type, borders, layers, motion. Sizes in rem so they
+   follow the person's text size; hairlines, the focus ring and shadows in px on purpose. */
+:root {
+  /* space: one scale, numbered in order of size (§4.3) */
+  --space-0: 0;
+  --space-half: 0.125rem; /* 2px: hairline gaps only */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.5rem; /* 24px */
+  --space-6: 2rem; /* 32px */
+  --space-7: 3rem; /* 48px */
+  --space-8: 4rem; /* 64px */
+  --space-9: 5rem; /* 80px */
+
+  /* size (§4.4) */
+  --size-icon-sm: 0.875rem;
+  --size-icon: 1.125rem;
+  --size-icon-lg: 1.5rem;
+  --size-control-sm: 1.875rem;
+  --size-control: 2.25rem;
+  --size-hit: 2.75rem; /* 44px: the smallest touch target */
+  --size-chip: 1.25rem;
+  --size-dot: 0.5rem;
+  --size-switch-w: 2.25rem;
+  --size-switch-h: 1.25rem;
+  --size-sidebar: 14.75rem;
+  /* the phone top bar (under 900px): a 44px button, 6px above and below, a 1px line. The bars fixed under it and the
+     scroll padding that keeps a focused control in sight are measured from this one number */
+  --size-topbar: calc(var(--size-hit) + var(--space-3) + 1px);
+  /* the month planner's summary bar under the top bar (months.css .mp-mini) */
+  --size-minibar: 2.875rem;
+  --size-dialog: 33.75rem;
+  --size-dialog-wide: 45rem;
+  --size-content: clamp(73.75rem, 88vw, 92.5rem);
+  --size-measure: 70ch;
+
+  /* radius (§4.5) */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  /* type (§4.6): every font size in the styles is one of these steps. 12px is the floor for anything a person reads */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-label: 0.75rem; /* 12px: uppercase labels, chips, calendar marks */
+  --fs-caption: 0.8125rem; /* 13px: row details, KPI sub-lines, hints */
+  --fs-small: 0.875rem; /* 14px: card subtitles, small buttons, notes under a figure */
+  --fs-body: 0.9375rem; /* 15px: the body text */
+  --fs-title: 1rem; /* card titles */
+  --fs-figure-sm: 1.125rem; /* 18px: equation terms, flow figures */
+  --fs-headline-sm: 1.25rem; /* 20px: the page title on phones, the lock screen */
+  --fs-figure: 1.5rem; /* KPI figures, the equation's answer, the page title */
+  --fs-display: 2rem; /* the welcome page */
+  --fs-input-touch: 1rem; /* 16px: iOS does not zoom into an input this size */
+  --fw-regular: 400;
+  --fw-medium: 550;
+  --fw-semibold: 650;
+  --fw-bold: 700;
+  --lh-tight: 1.2;
+  --lh-body: 1.5;
+  --ls-tight: -0.02em;
+  --ls-label: 0.06em;
+
+  /* borders and focus (§4.7) */
+  --border: 1px solid var(--color-border);
+  --border-strong: 1px solid var(--color-border-strong);
+  --focus-ring: 2px solid var(--color-accent);
+  --focus-offset: 2px;
+  --edge: 4px;
+
+  /* layers (§4.8) */
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-bar: 30;
+  --z-overlay: 50;
+  --z-popover: 80;
+  --z-modal: 90;
+  --z-toast: 1000;
+  --z-lock: 2000;
+  /* the skip link and the status bar's strip on iOS: above everything, the lock screen too */
+  --z-top: 3000;
+
+  /* motion (§4.9) */
+  --dur-fast: 0.15s;
+  --dur-base: 0.2s;
+  --dur-slow: 0.25s;
+  --dur-pulse: 1.2s;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}

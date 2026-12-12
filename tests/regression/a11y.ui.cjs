@@ -131,7 +131,11 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
     problems.push(...found.map(p => v + ': ' + p));
   }
   ok(!problems.length, 'on every page: no control inside another, every control named, no text faded by opacity' + (problems.length ? '\n  ' + problems.slice(0, 8).join('\n  ') : ''));
-  ok((await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--faint').trim())) === '#5f6978', 'faint text has the AA colour');
+  const quiet = await pg.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    return ['--faint', '--color-text-muted', '--gray-11'].map(name => css.getPropertyValue(name).trim());
+  });
+  ok(quiet[0] === quiet[2] && quiet[1] === quiet[2], 'quiet text is the palette step that passes AA (gray-11; tests/unit/palette.test.js checks its contrast): ' + quiet.join(' '));
   await pg.context().close();
 
   /* ---------- touch screens: Android and iOS ---------- */

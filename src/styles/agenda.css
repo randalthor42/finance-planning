@@ -4,7 +4,7 @@
 /* the drafts bar above the calendar */
 .agenda-drafts {
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
   border: 1px dashed var(--warn-edge);
   background: var(--warn-tint);
 }
@@ -15,36 +15,36 @@
   color: var(--muted);
 }
 .agenda-card {
-  padding-top: 14px;
+  padding-top: var(--space-4);
 }
 
 /* review and apply: one row per draft with its tick box, then what the ticked ones change */
 .agenda-apply {
-  margin: 10px 0 14px;
+  margin: var(--space-2) 0 var(--space-4);
 }
 .agenda-apply-r {
   cursor: pointer;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .agenda-apply-r .check {
   flex: none;
 }
 .agenda-impact {
   display: grid;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
 .agenda-impact-h {
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   font-size: var(--fs-small);
 }
 .agenda-impact-r {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
+  gap: var(--space-1) var(--space-2);
   font-size: var(--fs-body);
 }
 .agenda-impact-r .l {
@@ -72,13 +72,13 @@
 /* customise: own calendars with their colours, layers and categories as on/off buttons */
 .agenda-cals {
   display: grid;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .agenda-cal-r {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .agenda-cal-r > .inp {
@@ -88,14 +88,14 @@
 .agenda-swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .agenda-sw {
   width: 22px;
   height: 22px;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--cal-c);
   background-clip: content-box;
 }
@@ -121,14 +121,14 @@
 /* add from your plan: a search field, then records by kind with tick boxes */
 .agenda-pick {
   display: grid;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .agenda-pick .inp[type='search'] {
   width: 100%;
 }
 .agenda-pick-r {
   cursor: pointer;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .agenda-pick-r[hidden],
 .agenda-pick-g[hidden] {

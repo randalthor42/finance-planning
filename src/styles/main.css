@@ -1,19 +1,25 @@
-/* Entry stylesheet. The order matters: later files refine earlier ones. */
-@import './tokens.css';
-@import './base.css';
-@import './layout.css';
-@import './components.css';
-@import './forms.css';
-@import './pickers.css';
-@import './overlays.css';
-@import './months.css';
-@import './charts.css';
-@import './calendar.css';
-@import './agenda.css';
-@import './sim.css';
-@import './features.css';
-@import './design.css';
-@import './pwa.css';
-@import './sync.css';
-@import './lock.css';
-@import './a11y.css';
+/* Entry stylesheet. Cascade layers set the order (DESIGN_SYSTEM.md §2.3), not import position: a later layer wins
+   whatever the specificity. Inside a layer, later files still refine earlier ones. */
+@layer tokens, base, ds, domain, shell, pages, a11y;
+@import './tokens/palette.css' layer(tokens);
+@import './tokens/scale.css' layer(tokens);
+@import './tokens/semantic.css' layer(tokens);
+@import './tokens/density.css' layer(tokens);
+@import './tokens/legacy.css' layer(tokens);
+@import './base.css' layer(pages);
+@import './layout.css' layer(pages);
+@import './components.css' layer(pages);
+@import './forms.css' layer(pages);
+@import './pickers.css' layer(pages);
+@import './overlays.css' layer(pages);
+@import './months.css' layer(pages);
+@import './charts.css' layer(pages);
+@import './calendar.css' layer(pages);
+@import './agenda.css' layer(pages);
+@import './sim.css' layer(pages);
+@import './features.css' layer(pages);
+@import './design.css' layer(pages);
+@import './pwa.css' layer(pages);
+@import './sync.css' layer(pages);
+@import './lock.css' layer(pages);
+@import './a11y.css' layer(a11y);

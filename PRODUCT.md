@@ -68,7 +68,7 @@ Nothing binding yet. The name "Runway", the voice, and the existing icon and spl
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA, held by tests (axe-core on every page, light and dark, desktop and phone; `tests/unit/contrast.test.js`, `tests/regression/a11y.ui.cjs`):
+WCAG 2.2 AA, held by tests (axe-core on every page, light and dark, desktop and phone; `tests/unit/palette.test.js`, `tests/regression/a11y.ui.cjs`):
 
 - Text colours pass 4.5:1 on every surface; quieter means quieter by colour, never by opacity.
 - Touch targets at least 24 px, and 44 px for buttons and icon buttons on touch screens; fields 16 px on touch screens; pinch zoom allowed; nothing needs a long press; safe-area insets respected.

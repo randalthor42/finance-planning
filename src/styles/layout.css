@@ -4,7 +4,7 @@
    ============================================================ */
 #app {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: var(--size-sidebar) minmax(0, 1fr);
   min-height: 100vh;
 }
 #app.bare {
@@ -19,17 +19,17 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px 12px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
   border-right: 1px solid var(--line);
   background: var(--surface);
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 2px 8px;
-  font-weight: 700;
+  gap: var(--space-2);
+  padding: var(--space-half) var(--space-2);
+  font-weight: var(--fw-bold);
   font-size: var(--fs-title);
   letter-spacing: -0.01em;
 }
@@ -38,27 +38,27 @@
   height: 26px;
 }
 .plan-pick {
-  margin: 0 4px;
+  margin: 0 var(--space-1);
 }
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-half);
   flex: 1;
   overflow: auto;
 }
 .nav button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   width: 100%;
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2);
   border: 0;
   border-radius: var(--r-sm);
   background: none;
   color: var(--muted);
   text-align: left;
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 .nav button:hover {
   background: var(--surface-2);
@@ -66,13 +66,13 @@
 }
 .nav button[aria-current='page'] {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--color-accent-text);
 }
 .side-foot {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 4px;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
 }
 .save-state {
   flex: 1;
@@ -80,12 +80,12 @@
   color: var(--faint);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .save-state i {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--good);
 }
 .save-state.err i {
@@ -97,9 +97,9 @@ button.save-state {
   background: none;
   font: inherit;
   font-size: var(--fs-caption);
-  padding: 4px 6px;
-  margin: -4px 0 -4px -6px;
-  border-radius: 6px;
+  padding: var(--space-1) var(--space-2);
+  margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
   cursor: pointer;
   text-align: left;
   min-width: 0;
@@ -123,9 +123,9 @@ button.save-state:focus-visible {
   white-space: nowrap;
 }
 main {
-  padding: 26px 28px 80px;
+  padding: var(--space-page-y) var(--space-page-x) var(--space-9);
   /* grows with wide screens instead of leaving 300-600 px empty on each side */
-  max-width: clamp(1180px, 88vw, 1480px);
+  max-width: var(--size-content);
   width: 100%;
   margin: 0 auto;
 }
@@ -138,30 +138,30 @@ main[data-view='forecast'] {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: var(--space-4);
 }
 .head p {
   color: var(--muted);
-  margin-top: 3px;
+  margin-top: var(--space-half);
 }
 .acts {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
   align-items: center;
 }
 .cols {
   display: grid;
-  gap: 16px;
+  gap: var(--space-4);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
 }
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -188,7 +188,7 @@ main[data-view='forecast'] {
   padding: 0;
   cursor: pointer;
   display: flex;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .logobtn:focus-visible {
   outline: 2px solid var(--accent);
@@ -200,8 +200,8 @@ main[data-view='forecast'] {
 .side-tools {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 8px 0 4px;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-1);
 }
 .side-tools .searchbtn {
   flex: 1;
@@ -214,10 +214,10 @@ main[data-view='forecast'] {
 .searchbtn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
-  margin: 8px 0 4px;
-  padding: 7px 10px;
+  margin: var(--space-2) 0 var(--space-1);
+  padding: var(--space-2) var(--space-2);
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface);
@@ -239,15 +239,15 @@ main[data-view='forecast'] {
 .searchbtn kbd {
   font: inherit;
   font-size: var(--fs-label);
-  padding: 1px 5px;
+  padding: 1px var(--space-1);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--faint);
 }
 .searchres {
   max-height: 52vh;
   overflow: auto;
-  margin-top: 10px;
+  margin-top: var(--space-2);
 }
 .searchrow {
   width: 100%;
@@ -255,7 +255,7 @@ main[data-view='forecast'] {
   background: none;
   font: inherit;
   text-align: left;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .searchrow .d {
   display: block;
@@ -267,8 +267,8 @@ main[data-view='forecast'] {
 .rgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
   align-items: stretch;
 }
 .rgrid > .card {
@@ -278,7 +278,7 @@ main[data-view='forecast'] {
 .rgrid > :only-child {
   grid-column: 1/-1;
 }
-@media (max-width: 860px) {
+@media (max-width: 56.25em) {
   .rgrid {
     grid-template-columns: 1fr;
   }
@@ -290,5 +290,5 @@ main[data-view='forecast'] {
 .searchbox .inp {
   width: 100%;
   font-size: var(--fs-title);
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
 }

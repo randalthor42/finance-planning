@@ -18,14 +18,14 @@ body::before {
   inset: 0 0 auto 0;
   height: var(--safe-top);
   background: var(--status-bar);
-  z-index: 3000;
+  z-index: var(--z-top);
   pointer-events: none;
 }
 #app {
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 main {
-  padding-bottom: calc(80px + var(--safe-bottom));
+  padding-bottom: calc(var(--space-9) + var(--safe-bottom));
 }
 #toasts.pos-tr {
   inset: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) auto auto;
@@ -45,21 +45,21 @@ dialog.modal {
 .modal-in {
   max-height: calc(100vh - 34px - var(--safe-top) - var(--safe-bottom));
 }
-@media (min-width: 901px) {
+@media (min-width: 56.26em) {
   .side {
     top: var(--safe-top);
     height: calc(100vh - var(--safe-top));
-    padding-bottom: calc(18px + var(--safe-bottom));
+    padding-bottom: calc(var(--space-4) + var(--safe-bottom));
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .top {
     top: var(--safe-top);
   }
   /* the menu drawer covers the screen's height: its content starts below the status bar */
   .side {
-    padding-top: calc(18px + var(--safe-top));
-    padding-bottom: calc(18px + var(--safe-bottom));
-    padding-left: calc(12px + var(--safe-left));
+    padding-top: calc(var(--space-4) + var(--safe-top));
+    padding-bottom: calc(var(--space-4) + var(--safe-bottom));
+    padding-left: calc(var(--space-3) + var(--safe-left));
   }
 }

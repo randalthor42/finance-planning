@@ -4,7 +4,7 @@
 select.inp,
 textarea.inp {
   width: 100%;
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2);
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--surface);
@@ -20,12 +20,12 @@ textarea.inp {
 .form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px 14px;
+  gap: var(--space-3) var(--space-4);
 }
 .fld {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   grid-column: 1/-1;
   min-width: 0;
 }
@@ -34,7 +34,7 @@ textarea.inp {
 }
 .fld-l {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--muted);
 }
 .fld-h {
@@ -47,10 +47,10 @@ textarea.inp {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--faint);
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
   border-top: 1px solid var(--line);
-  padding-top: 12px;
-  margin-top: 2px;
+  padding-top: var(--space-3);
+  margin-top: var(--space-half);
 }
 .form-err {
   color: var(--bad);
@@ -59,32 +59,32 @@ textarea.inp {
 }
 .preview {
   grid-column: 1/-1;
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--r-sm);
   background: var(--accent-soft);
   color: var(--text);
   font-size: var(--fs-body);
 }
-@media (max-width: 520px) {
+@media (max-width: 32.5em) {
   .fld.half {
     grid-column: 1/-1;
   }
 }
 .seg {
   display: inline-flex;
-  padding: 3px;
+  padding: var(--space-half);
   border-radius: var(--r-sm);
   background: var(--surface-2);
-  gap: 2px;
+  gap: var(--space-half);
   flex-wrap: wrap;
 }
 .seg button {
   border: 0;
   background: none;
-  padding: 5px 12px;
-  border-radius: 6px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
   color: var(--muted);
-  font-weight: 550;
+  font-weight: var(--fw-medium);
 }
 .seg button[aria-pressed='true'] {
   background: var(--surface);
@@ -94,20 +94,20 @@ textarea.inp {
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--space-2);
   cursor: pointer;
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 .switch input {
   appearance: none;
-  width: 36px;
-  height: 20px;
-  border-radius: 99px;
+  width: var(--size-switch-w);
+  height: var(--size-switch-h);
+  border-radius: var(--radius-pill);
   background: var(--line-2);
   position: relative;
   margin: 0;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--dur-fast);
   flex: none;
 }
 .switch input::after {
@@ -117,9 +117,9 @@ textarea.inp {
   left: 2px;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--knob);
-  transition: transform 0.15s;
+  transition: transform var(--dur-fast);
 }
 .switch input:checked {
   background: var(--accent);
@@ -129,7 +129,7 @@ textarea.inp {
 }
 /* "Often logged" quick picks in Add transaction */
 .quickpicks .acts {
-  gap: 6px;
+  gap: var(--space-2);
 }
 .qpick {
   cursor: pointer;
@@ -144,17 +144,17 @@ textarea.inp {
 /* "New plan" in steps: the step bar, Back / Next, and the Advanced fold */
 .wizard-steps {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 .wizard-step {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 6px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--muted);
   font: inherit;
@@ -166,7 +166,7 @@ textarea.inp {
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--surface-2);
   font-size: var(--fs-caption);
 }
@@ -180,7 +180,7 @@ textarea.inp {
   color: var(--accent-ink);
 }
 .wizard-nav {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 .wizard-adv {
   justify-self: start;
