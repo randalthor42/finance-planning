@@ -8,7 +8,7 @@ import { uid } from '../../core/util.js';
 import { tripSpan } from '../../logic/trips.js';
 import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { autosaver, modal } from '../components/modal.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { monthField } from '../components/pickers.js';

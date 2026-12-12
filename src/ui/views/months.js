@@ -13,7 +13,7 @@ import { btn, ibtn } from '../components/button.js';
 import { calendar } from '../components/calendar.js';
 import { dayBalances, quiet } from '../../logic/calendar.js';
 import { planCalendar } from '../components/calendarData.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { amt, bar, budgetText, card, chip, empty, page, row, segc } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { coverNote, fixNote } from '../components/monthNotes.js';

@@ -19,7 +19,7 @@ import { App } from '../app.js';
 import { btn } from '../components/button.js';
 import { fanChart } from '../components/charts.js';
 import { dataTable } from '../components/dataTable.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { card, chip, keep, segc, tabbedPage } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';

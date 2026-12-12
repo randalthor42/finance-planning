@@ -11,7 +11,7 @@ import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { amt, card, chip, empty, page, row, segc } from '../components/layout.js';
 import { h } from '../dom.js';
 import { remove } from '../helpers.js';

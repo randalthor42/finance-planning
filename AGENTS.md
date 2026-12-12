@@ -27,6 +27,7 @@ The build writes two pages: `runway-money-planner.html`, the file to hand out, w
 | `npm test` | Unit tests for the core mechanics (plain Node, about a second). |
 | `npm run lint` | ESLint over `src`, the unit tests and `build/`. |
 | `npm run format` | Prettier over `src`, the unit tests and `build/`. |
+| `npm run palette` | Write `src/styles/tokens/palette.css` from `design/palette.json` (a unit test fails while it is out of date). |
 | `npm run check` | Lint, unit tests and build. Run this before every commit. |
 | `npm run test:regression` | Larger engine regression suite. Needs the private fixtures (see Tests). |
 | `npm run test:ui` | Every browser suite (Playwright; first run `npx playwright install chromium`). |
@@ -273,7 +274,15 @@ Add a method to `Actions` (`src/state/actions.js`) that calls `Store.commit(plan
 - The design system in `DESIGN_SYSTEM.md` is being introduced step by step: one palette file (`design/palette.json`),
   `rem` spacing `--space-0` … `--space-9`, `rw-` components with a thin `Page` and layout primitives, views in JSX
   compiled to `h()`. Until a part lands in the code, the current files above stay the reference; new work follows the
-  design system where its pieces exist. When JSX lands, the `$t()` collector in `vite.config.js` must read `.jsx` too.
+  design system where its pieces exist.
+- **JSX.** A `.jsx` file is compiled by esbuild (Vite in the build, `tests/unit/helpers/jsx.js` in unit tests) into calls
+  to our own `h()` (`ui/dom.js`): no React, nothing added at run time, and text in braces is still set with
+  `textContent`. A tag that starts with a capital is a component: a function that gets its props and `children` and
+  returns an element. Import `h` (and `Fragment` for `<>…</>`) in every `.jsx` file. Imports name the extension
+  (`./info.jsx`). The `$t()` collector reads `.js` and `.jsx`.
+- **Palette.** Colours are chosen in `design/palette.json` (Radix scales by role); `npm run palette` writes
+  `src/styles/tokens/palette.css`. Never edit the generated file; `tests/unit/palette.test.js` checks it is current and
+  that every text colour stays readable in both themes.
 - Class names are specific (`.tipbtn`, `.lbar-search`). Generic names such as `.info`, `.now` or `.empty` have caused collisions before.
 
 ## Naming conventions you will meet
@@ -303,7 +312,7 @@ tests/
   fixtures/      test data. real*.json are real backups: ignored by git, never publish them.
 ```
 
-- **Unit tests** cover the mechanics: dates and pay periods, money parsing, loans, the month sum (ticks, budgets, corrections), trips across a payday, `normPlan`, backup round trips, records and migrations, merging, the store, the data file, Drive sync (against `helpers/fakeDrive.js`), QR frames and the installable app's worker. Keep them simple: one behaviour per test, made-up data, plain assertions. When a mechanic changes on purpose, change its test in the same commit.
+- **Unit tests** cover the mechanics: dates and pay periods, money parsing, loans, the month sum (ticks, budgets, corrections), trips across a payday, `normPlan`, backup round trips, records and migrations, merging, the store, the data file, Drive sync (against `helpers/fakeDrive.js`), QR frames, the installable app's worker, `h()` and the palette. Keep them simple: one behaviour per test, made-up data, plain assertions. When a mechanic changes on purpose, change its test in the same commit.
 - **Regression suites** compare against real backups and drive the built file in a browser. Run them before a release. They need `tests/fixtures/real*.json`.
 - Tests live outside `src/` and are never bundled. The only test hook inside `src/` is `debug.js`, which the normal build removes.
 

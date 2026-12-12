@@ -4,7 +4,7 @@
 import { $t } from '../../core/i18n.js';
 import { uid } from '../../core/util.js';
 import { btn, ibtn } from './button.js';
-import { info } from './info.js';
+import { info } from './info.jsx';
 import { autosaver, modal } from './modal.js';
 import { moneyInp } from './moneyInput.js';
 import { monthField } from './pickers.js';

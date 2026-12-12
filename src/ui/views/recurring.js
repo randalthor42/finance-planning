@@ -9,7 +9,7 @@ import { CAT_NAME, EVERY } from '../../models/categories.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { listState, listToolbar } from '../components/listToolbar.js';
 import { applyQuery, isFiltered } from '../../logic/listQuery.js';
 import { card, chip, designPage, empty, row } from '../components/layout.js';

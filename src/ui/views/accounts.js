@@ -8,7 +8,7 @@ import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn, ibtn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { dataTable } from '../components/dataTable.js';
 import { bar, card, cardDel, chip, designPage, empty, segc } from '../components/layout.js';
 import { fixNote } from '../components/monthNotes.js';

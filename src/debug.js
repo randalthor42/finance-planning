@@ -23,7 +23,7 @@ import * as m18 from './ui/app.js';
 import * as m19 from './ui/components/button.js';
 import * as m20 from './ui/components/charts.js';
 import * as m21 from './ui/components/form.js';
-import * as m22 from './ui/components/info.js';
+import * as m22 from './ui/components/info.jsx';
 import * as m23 from './ui/components/layout.js';
 import * as m24 from './ui/components/modal.js';
 import * as m25 from './ui/components/moneyInput.js';

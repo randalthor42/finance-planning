@@ -6,7 +6,7 @@ plain Node and, when it touches the page, a browser test that uses it the way a 
 ## Commands
 
 ```
-npm test                 # unit tests (node --test tests/unit/*.test.js), a few seconds
+npm test                 # unit tests (node --test tests/unit/*.test.js; .jsx compiled by tests/unit/helpers/jsx.js)
 npm run lint             # ESLint on src, tests/unit, build
 npm run check            # lint + unit tests + build: before every commit
 npm run test:file        # the data file, two computers                      tests/regression/filesync.ui.cjs

@@ -8,7 +8,7 @@ import { r2 } from '../../core/util.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { modal } from '../components/modal.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';

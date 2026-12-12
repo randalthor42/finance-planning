@@ -53,7 +53,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 | Phase | What | Visible change? | Status | Branch / PR |
 |---|---|---|---|---|
 | 0 | Safety net: failing test, screenshots, guard-rail test, perf baseline, test approach | No | ✅ | `feature/design-system` |
-| 1 | Tooling: JSX build, palette generator | No | ⬜ | |
+| 1 | Tooling: JSX build, palette generator | No | 🔵 | `feature/design-system` |
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ⬜ | |
 | 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
 | 4 | Primitives: `Button` … `Field` | No | ⬜ | |
@@ -173,32 +173,34 @@ Goal: the two build pieces the system needs, with no visible change.
 
 ### 1a. JSX
 
-- [ ] `src/ui/dom.js`: `h()` accepts a function as `tag` and calls it with `{ ...props, children }`; add `Fragment`.
+- [x] `src/ui/dom.js`: `h()` accepts a function as `tag` and calls it with `{ ...props, children }`; add `Fragment`.
       Unit test for both.
-- [ ] `vite.config.js`: `esbuild: { jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment' }`. Check the built file
+- [x] `vite.config.js`: `esbuild: { jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment' }`. Check the built file
       contains only the transformed calls.
-- [ ] `vite.config.js` `collectTexts()`: read `.jsx` as well as `.js`, or translator texts go missing. Compare
+- [x] `vite.config.js` `collectTexts()`: read `.jsx` as well as `.js`, or translator texts go missing. Compare
       `dist/i18n-texts.json` before and after.
-- [ ] `tests/unit/migrations.test.js` ("only services/storage.js touches the browser storage"): walk `.jsx` files too.
-- [ ] `eslint.config.js`: include `src/**/*.jsx` with `parserOptions.ecmaFeatures.jsx`; decide how nesting depth is
-      checked (open question) without adding a plugin unless agreed.
-- [ ] `npm run format` and `npm run lint` globs cover `.jsx`.
-- [ ] Prove it on one small file with no visible change (`components/info.js`, 39 lines, or `views/subs.js`,
-      143 lines).
-- [ ] `AGENTS.md`: a JSX note (where `.jsx` is used, `h` as factory, the safety rules unchanged).
+- [x] `tests/unit/migrations.test.js` ("only services/storage.js touches the browser storage"): walk `.jsx` files too.
+- [x] `eslint.config.js`: include `src/**/*.jsx` with `parserOptions.ecmaFeatures.jsx`; decide how nesting depth is
+      checked (open question) without adding a plugin unless agreed. *(Linting done; the nesting check stays open.)*
+- [x] `npm run format` and `npm run lint` globs cover `.jsx`.
+- [x] Prove it on one small file with no visible change (`components/info.js`, 39 lines, or `views/subs.js`,
+      143 lines). *(`components/info.jsx`.)*
+- [x] Unit tests load `.jsx` too: `tests/unit/helpers/jsx.js` registers a Node loader hook that compiles `.jsx` with
+      esbuild, the same settings as the build (`npm test` runs with `--import`).
+- [x] `AGENTS.md`: a JSX note (where `.jsx` is used, `h` as factory, the safety rules unchanged).
 
 ### 1b. Palette generator
 
-- [ ] `build/radixColors.js`: Radix Colors 3.0.0 scales (light and dark, steps 1–12, black alpha), copied unchanged,
+- [x] `build/radixColors.js`: Radix Colors 3.0.0 scales (light and dark, steps 1–12, black alpha), copied unchanged,
       with the MIT licence and source at the top. Dev-time only.
-- [ ] `design/palette.json` as in `DESIGN_SYSTEM.md` §4.1 (Slate, Indigo, Jade, Tomato, Amber; charts Blue, Teal,
+- [x] `design/palette.json` as in `DESIGN_SYSTEM.md` §4.1 (Slate, Indigo, Jade, Tomato, Amber; charts Blue, Teal,
       Orange, Violet, Plum; `overrides`).
-- [ ] `build/palette.js` and `npm run palette`: writes `src/styles/tokens/palette.css` (`--gray-*`, `--accent-*`,
+- [x] `build/palette.js` and `npm run palette`: writes `src/styles/tokens/palette.css` (`--gray-*`, `--accent-*`,
       `--good-*`, `--bad-*`, `--warn-*`, `--accent-contrast`, `--warn-contrast`, `--chart-*`, black alpha; light in
       `:root`, dark in `:root[data-theme='dark']`) with a "generated, do not edit" header.
-- [ ] `tests/unit/palette.test.js`: the generated file is current, and the contrast pairs of `DESIGN_SYSTEM.md` §11
+- [x] `tests/unit/palette.test.js`: the generated file is current, and the contrast pairs of `DESIGN_SYSTEM.md` §11
       pass in both themes (closest expected: amber text on surface 4.61, dark focus ring 3.38).
-- [ ] `palette.css` is **not imported yet**; step 2c switches to it.
+- [x] `palette.css` is **not imported yet**; step 2c switches to it.
 
 Exit: a `.jsx` file builds and renders; `npm run palette` regenerates an identical file; all tests green.
 
@@ -596,6 +598,8 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 | 2026-12-11 | Tests are updated together with the code they cover (no old classes kept for tests). New tests target roles, labels and text, or a deliberate `data-test`. | [Testing the migration](#testing-the-migration) |
 | 2026-12-11 | Every design system component gets its own tests (`tests/regression/ds.ui.cjs`) against the real code: variants, token use, change-once-applies-everywhere, touch size, accessibility, keyboard, no errors. | [Testing the migration](#testing-the-migration) |
 | 2026-12-11 | No dead code: unused CSS classes and undefined tokens fail `npm test` from now on; unused components, orphaned wrappers and old classes in tests will too. | `tests/unit/designTokens.test.js` |
+| 2026-12-12 | `.jsx` files name their extension in imports (`./info.jsx`), like every other import in the code; unit tests compile `.jsx` with a Node loader hook, not a bundler. | `AGENTS.md`, Styles |
+| 2026-12-12 | Radix Colors are copied into `build/radixColors.js` (dev-time only, MIT licence at the top), not installed from npm: the generator needs no package and no network. | `build/radixColors.js` |
 
 ---
 

@@ -4,7 +4,20 @@
 /* --- 6.1 DOM helpers. All user text goes through textContent, never innerHTML. --- */
 export const $ = (s, r = document) => r.querySelector(s);
 const PROPS = new Set(['value', 'checked', 'disabled', 'hidden', 'open', 'selected']);
+/**
+ * Creates a DOM element, or renders a component. JSX compiles to calls of this function (vite.config.js: esbuild's
+ * jsxFactory), so `<Card title="x">…</Card>` is `h(Card, { title: 'x' }, …)`.
+ * @param {string | function(Object): (Node | Node[] | string | null)} tag A tag name, or a component: a function
+ *   called with the props and `children` (the children flattened, empty ones left out).
+ * @param {?Object} attrs Attributes and properties. `text` sets textContent, `class` the class name, `on…` adds a
+ *   listener; `null`, `undefined` and `false` are left out.
+ * @param {...*} kids Children: nodes, strings (added as text, never as markup), arrays, or null/false (left out).
+ * @returns {*} The element, or what the component returns.
+ */
 export function h(tag, attrs, ...kids) {
+  if (typeof tag === 'function') {
+    return tag({ ...attrs, children: kids.flat(Infinity).filter(child => child != null && child !== false) });
+  }
   const e = document.createElement(tag);
   for (const k in attrs || {}) {
     const v = attrs[k];
@@ -30,6 +43,13 @@ export function h(tag, attrs, ...kids) {
   }
   return e;
 }
+/**
+ * JSX's `<>…</>`: its children, as they are (h() flattens them into the parent). Lets a component return several
+ * siblings without a wrapping element.
+ * @param {{children: Array}} props
+ * @returns {Array} The children.
+ */
+export const Fragment = ({ children }) => children;
 const SVG = 'http://www.w3.org/2000/svg';
 export function sv(tag, attrs, ...kids) {
   const e = document.createElementNS(SVG, tag);

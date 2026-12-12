@@ -10,7 +10,7 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { card, segc, tabbedPage } from '../components/layout.js';
 import { h } from '../dom.js';
 import { tabRow } from '../components/tabRow.js';

@@ -6,8 +6,14 @@ export default [
   { ignores: ['src/vendor/**'] }, // libraries copied as they are (src/vendor/README.md)
   js.configs.recommended,
   {
-    files: ['src/**/*.js', 'tests/unit/**/*.js', 'build/**/*.js'],
-    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.browser, ...globals.node } },
+    files: ['src/**/*.js', 'src/**/*.jsx', 'tests/unit/**/*.js', 'build/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.node },
+      // UI files may be JSX, compiled to h() (vite.config.js)
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
     rules: {
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
       'no-var': 'error',
@@ -19,5 +25,10 @@ export default [
       'no-control-regex': 'off', // control characters are stripped from user text on purpose
       'preserve-caught-error': 'off',
     },
+  },
+  {
+    // in JSX files h and Fragment are used by every tag, which the compiler turns into h() calls (vite.config.js)
+    files: ['src/**/*.jsx'],
+    rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^(h|Fragment)$' }] },
   },
 ];

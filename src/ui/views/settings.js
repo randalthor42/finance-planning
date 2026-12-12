@@ -11,7 +11,7 @@ import { Sync } from '../../state/fileSync.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn, ibtn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { card, chip, row, segc, tabbedPage } from '../components/layout.js';
 import { designPages } from '../components/designPages.js';
 import { confirmModal } from '../components/modal.js';
