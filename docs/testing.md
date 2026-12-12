@@ -16,6 +16,7 @@ npm run test:pwa         # installable app, service worker, offline, CSP      te
 npm run test:storage     # migration, backup, record index, device id        tests/regression/storage.ui.cjs
 npm run test:overview    # the Overview's first drawing with a heavy plan     tests/regression/overview.ui.cjs
 npm run test:visual      # screenshots of every page, compared with a baseline tests/regression/visual.ui.cjs
+npm run test:ds          # design system components at several widths, catalogue tests/regression/ds.ui.cjs
 ```
 
 ### Visual regression (`npm run test:visual`)
@@ -49,6 +50,7 @@ They use Playwright's Chromium (`PLAYWRIGHT_BROWSERS_PATH` if the browsers live 
 | `fakeFiles.js` | the File System Access API (a disk shared by "devices", like a synced folder), the handle store, localStorage, the sync state and key-value storage |
 | `fakeDrive.js` | Google Drive's REST API as a `fetch` (list, metadata, download with ETag, create, update with `If-Match`, delete, tokens, offline) and Google's sign-in |
 | `fakeServiceWorker.js` | a service worker's global scope, to run the generated `sw.js` |
+| `fakeDom.js` | a small `document` (elements with attributes, children and listeners) for `h()` and the design system components |
 
 `FakeDrive` is also what the Drive browser test answers Google's addresses with (Playwright `route`), so the unit and
 browser tests agree on how Drive behaves.

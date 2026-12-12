@@ -99,6 +99,7 @@ import * as m94 from './logic/reminders.js';
 import * as m95 from './services/pin.js';
 import * as m96 from './services/lockConfig.js';
 import * as m97 from './services/biometric.js';
+import * as ds from './ui/ds/index.js';
 
 export const expose = () =>
   Object.assign(
@@ -201,4 +202,6 @@ export const expose = () =>
     m95,
     m96,
     m97,
+    /** The design system's components under one name: spread on window, `Text` would hide the browser's own. */
+    { DS: ds },
   );

@@ -427,18 +427,18 @@ tr.dim td {
   -webkit-mask-image: linear-gradient(to right, transparent, currentColor 40px, currentColor calc(100% - 40px), transparent);
   mask-image: linear-gradient(to right, transparent, currentColor 40px, currentColor calc(100% - 40px), transparent);
 }
-/* a page whose parts are tabs (layout.js tabbedPage): the row is part of the head, under the title; on a phone it
-   comes before the buttons, which act on the tab that is chosen */
-.head.has-tabs > .subnav {
+/* a page whose parts are tabs (Page with tabs, ui/ds/Page.jsx): the row is part of the head, under the title; on a
+   phone it comes before the buttons, which act on the tab that is chosen. Here, after .subnav, until Tabs (Phase 5) */
+.rw-page__head[data-tabs] > .subnav {
   flex-basis: 100%;
   order: 3;
   margin: var(--space-1) 0 0;
 }
 @media (max-width: 56.25em) {
-  .head.has-tabs > .subnav {
+  .rw-page__head[data-tabs] > .subnav {
     order: 1;
   }
-  .head.has-tabs > .acts {
+  .rw-page__head[data-tabs] > .rw-page__actions {
     order: 2;
   }
 }
@@ -540,12 +540,6 @@ tr.dim td {
   .cols,
   .cols.lead {
     grid-template-columns: 1fr;
-  }
-  .head {
-    align-items: flex-start;
-  }
-  .head .acts {
-    width: 100%;
   }
   h1 {
     font-size: var(--fs-headline-sm);

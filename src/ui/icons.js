@@ -48,6 +48,8 @@ const ICONS = {
     'M3 3l18 18M10.6 6.1A9.7 9.7 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.1 3.8M6.6 6.6C3.7 8.4 2 12 2 12s3.6 6 10 6c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2',
   lock: 'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',
 };
+/** Every icon's name, for the check in `Icon` (ui/ds/Icon.jsx) and the catalogue. */
+export const ICON_NAMES = Object.freeze(Object.keys(ICONS));
 export const icon = n =>
   sv(
     'svg',

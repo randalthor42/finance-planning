@@ -1,0 +1,21 @@
+/* Icon (DESIGN_SYSTEM.md §8.1): line icons drawn inline, stroked in the colour of their parent. `.ico` is the old
+   name, written by icon() (ui/icons.js); `Icon` (ui/ds) writes both and a size. */
+.ico,
+.rw-icon {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rw-icon[data-size='sm'] {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+.rw-icon[data-size='lg'] {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}

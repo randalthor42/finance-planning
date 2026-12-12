@@ -31,7 +31,7 @@ The build writes two pages: `runway-money-planner.html`, the file to hand out, w
 | `npm run check` | Lint, unit tests and build. Run this before every commit. |
 | `npm run test:regression` | Larger engine regression suite. Needs the private fixtures (see Tests). |
 | `npm run test:ui` | Every browser suite (Playwright; first run `npx playwright install chromium`). |
-| `npm run test:drive`, `test:qr`, `test:file`, `test:storage`, `test:pwa`, `test:overview` | One browser suite each: Drive sync against a fake Google, QR transfer between two pages, the data file, storage and migrations, the installable app, the Overview. |
+| `npm run test:drive`, `test:qr`, `test:file`, `test:storage`, `test:pwa`, `test:overview`, `test:ds` | One browser suite each: Drive sync against a fake Google, QR transfer between two pages, the data file, storage and migrations, the installable app, the Overview, the design system components. |
 | `npm run test:visual` | Screenshots of every page and the main overlays (light/dark, desktop/phone) compared with a baseline taken with `-- --update` on the starting commit (`docs/testing.md`). |
 | `npm run perf` | Performance probe on the test build: real plan, CPU slowed 4x; fails when a budget is exceeded (needs Playwright's Chromium). |
 | `npm run perf:calendar`, `perf:file` | The same for the calendar, and for writing the data file. |
@@ -115,6 +115,8 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | Translation machinery | `src/core/i18n.js` |
 | Colours, spacing, themes | `design/palette.json` (colours, then `npm run palette`) and `src/styles/tokens/` (scale, semantic colours, density; old names in `legacy.css`) |
 | The design system (tokens, palette, components, page layout, JSX): the target every UI change moves towards | `DESIGN_SYSTEM.md`; migration steps in `docs/design-system-plan.md` |
+| Design system components (`Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, `Text`, `Icon`) | `src/ui/ds/` (one `.jsx` per component, exported from `index.js`; wrong props refused in dev and test by `assert.js`); styles in `src/styles/ds/`, base styles in `src/styles/base/` |
+| The design system catalogue (`#/ds`, development and test builds only) | `src/ui/ds/catalogue.jsx` |
 | Styles of a component | `src/styles/` (see `main.css` for the list and order) |
 | Data shapes for editor hints | `src/types.js` |
 
@@ -311,7 +313,7 @@ Some short names are part of stored data or of APIs used everywhere. They are st
 ```
 tests/
   unit/          simple, fast, no private data. Run on every change (npm test). helpers/ has a fake Google Drive,
-                 fake files and storage, and a fake service worker.
+                 fake files and storage, a fake service worker and a small fake DOM.
   regression/    large suites: the engine against real backups, and the browser suites (Playwright).
   fixtures/      test data. real*.json are real backups: ignored by git, never publish them.
 ```

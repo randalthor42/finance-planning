@@ -167,7 +167,7 @@ export function Button({ label, onClick, variant = 'default', size = 'md', icon 
 ```
 
 Layout primitives work the same way: `<Stack gap={2}>` renders `<div class="rw-stack" data-gap="2">`, and
-`stack.css` maps each `data-gap` to `--space-2`.
+`ds/layout.css` maps each `data-gap` to `--space-2`.
 
 The two exceptions are values that only exist at run time: geometry computed by code (a card being dragged, a
 progress bar's width) is set with `element.style`, and charts read their colours once per render with
@@ -646,6 +646,10 @@ What `Page` owns, so no view repeats it: the content width (`--size-content`), p
 safe areas on phones, the gap between its children (`--space-section`), and skipping layout of content below the fold
 (`content-visibility: auto`). What it does **not** own: how children are arranged. That is the primitives' job.
 
+Until the shell moves (migration Phase 6), `main` and `main .card` still own the width, padding, safe areas and
+`content-visibility`, and `Page` returns its head (`.rw-page__head`, `__title`, `__subtitle`, `__actions`) and its
+children without a wrapper. The old `page()` and `tabbedPage()` helpers call it.
+
 Every view returns exactly one `Page`.
 
 ### 7.2 Layout primitives
@@ -656,12 +660,12 @@ Six components arrange everything, on a page or inside a card. Gaps are spacing 
 |---|---|---|---|
 | `Stack` | Under each other. | `gap` (default 3), `align` | Same. |
 | `Inline` | Side by side, wrapping (buttons, chips, filters). | `gap` (default 2), `justify: start · center · end · between`, `align`, `wrap` | Wraps. |
-| `Split` | A wide part beside a narrow one. Exactly two children. | `side: 'end' · 'start'` (default end), `sideWidth` (default 20rem), `gap` | Stacks when it has less than about 40rem, wherever it is. `sideFirst` puts the narrow part on top when stacked. |
-| `Columns` | Two or three columns that each fill from the top, so a short card never leaves a hole next to a tall one. | `count` (default 2), `gap` | One column below about 40rem. |
-| `Grid` | Equal tiles that fit the width. | `min` (default 9.375rem / 150px), `gap` | Fewer per row, automatically. |
+| `Split` | A wide part beside a narrow one. Exactly two children. | `side: 'end' · 'start'` (default end), `sideWidth` (default 20rem), `gap` (default 4) | Stacks when it has less than about 40rem, wherever it is. `sideFirst` puts the narrow part on top when stacked. |
+| `Columns` | Two or three columns that each fill from the top, so a short card never leaves a hole next to a tall one. | `count` (default 2), `gap` (default 4) | One column below about 40rem. |
+| `Grid` | Equal tiles that fit the width. | `min` (default 9.375rem / 150px), `gap` (default 3) | Fewer per row, automatically. |
 | `Spacer` | Pushes what follows to the end of an `Inline`. | | |
 
-The width-based behaviour uses container queries and intrinsic sizing (`flex-basis`, `minmax`), not screen
+The width-based behaviour uses intrinsic sizing (`flex-basis` with `flex-wrap`, CSS `columns`, `minmax`), not screen
 breakpoints, so `Split` behaves the same as a page layout on a phone and inside a narrow card on a desktop.
 
 Arrangeable pages use `DesignGrid` as the child of `Page` instead of a `Split` or `Columns`; it brings the
@@ -1272,8 +1276,12 @@ delete it. Never leave two components doing one job.
 | Accessible | `tests/regression/a11y.ui.cjs` | Contrast, names, focus or targets regress. |
 | Fast | `npm run perf` | A redraw passes 50 ms at 4x CPU slowdown. |
 
-The catalogue page `#/ds` exists only in `npm run dev` (removed from the build like `debug.js`). It shows every token
-(swatches, scales) and every component in every state, with theme and density switches.
+The catalogue page `#/ds` exists only in development and test builds (`src/ui/ds/catalogue.jsx`, registered by
+`main.js` and dropped from the normal build). It shows every token (swatches, scales) and every component in every
+state, with a theme switch; a density switch follows once density is decided. Its own layout uses inline styles, so it
+adds no class to the styles. In test builds the components are on `window.DS` (`DS.Stack`, `DS.Text`…, not spread on
+`window`, where `Text` would hide the browser's own), and `tests/regression/ds.ui.cjs` (`npm run test:ds`) renders
+them at several widths: gaps, wrapping, stacking, text roles, icon sizes, refused props, the catalogue.
 
 ---
 

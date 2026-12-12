@@ -55,7 +55,7 @@ When this plan and `DESIGN_SYSTEM.md` disagree about *what* the system is, `DESI
 | 0 | Safety net: failing test, screenshots, guard-rail test, perf baseline, test approach | No | ✅ | `feature/design-system` |
 | 1 | Tooling: JSX build, palette generator | No | ✅ | `feature/design-system` |
 | 2 | Tokens: new token files, literal sweep, palette switch, roundings | **Yes** (2c palette, 2d roundings) | ✅ | `feature/design-system` |
-| 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ⬜ | |
+| 3 | Foundations and layout: base styles, `Icon`, text roles, `Page`, `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, catalogue | No | ✅ | `feature/design-system` |
 | 4 | Primitives: `Button` … `Field` | No | ⬜ | |
 | 5 | Composites: `Card` … `Toast` | Small (phone dialogs) | ⬜ | |
 | 6 | App shell | No | ⬜ | |
@@ -284,17 +284,26 @@ Exit: no literal values outside `tokens/`; palette generated; screenshots review
 
 ## Phase 3: Foundations and layout
 
-- [ ] `src/styles/base/`: `reset.css`, `type.css` (text roles `.rw-t-*`, `.rw-num`), `focus.css`, `utilities.css`
-      (`.rw-visually-hidden`, replacing the two copies in `months.css`; `.rw-truncate`).
-- [ ] `src/ui/ds/index.js` and `assertVariant` (a development-only check, dropped from the normal build).
-- [ ] `Icon` (wraps `icons.js`, 41 icons).
-- [ ] `Text`, only for cases a role class can't cover.
-- [ ] `Page` (heading, width, padding, rhythm, safe areas, `content-visibility`).
-- [ ] `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, using container queries.
-- [ ] `page()`, `tabbedPage()` and `designPage()` in `components/layout.js` delegate to `Page`.
-- [ ] `tests/regression/ds.ui.cjs` and `npm run test:ds` set up with the first components; added to `npm run test:ui`.
-- [ ] Catalogue page `#/ds`, development builds only (dropped from the normal build like `src/debug.js`): tokens
-      (swatches, scales), every component in every state, theme and density switches.
+- [x] `src/styles/base/`: `reset.css`, `type.css` (text roles `.rw-t-*`, `.rw-num`), `focus.css`, `utilities.css`
+      (`.rw-visually-hidden`, replacing the two copies in `months.css`; `.rw-truncate`). *(One copy replaced; the
+      other hides the Month planner's title on phones only, inside a media query, so it stays. The old text helpers
+      `.num`, `.muted`, `.small`, `.tiny`, `.good`, `.bad`, `.warn` moved to `helpers.css` in the `pages` layer, where
+      they were: in `base` a page rule could start beating them. `.ico` is in `ds/icon.css`.)*
+- [x] `src/ui/ds/index.js` and `assertVariant` (a development-only check, dropped from the normal build).
+- [x] `Icon` (wraps `icons.js`, 41 icons).
+- [x] `Text`, only for cases a role class can't cover.
+- [x] `Page` (heading, width, padding, rhythm, safe areas, `content-visibility`). *(The head, as `.rw-page__head`,
+      `__title`, `__subtitle`, `__actions`. Width, padding, safe areas and `content-visibility` stay on `main` and
+      `main .card` until the shell moves (Phase 6): until then `Page` returns its parts without a wrapper, so pages
+      look the same. The tab row's place in the head stays in `features.css`, beside `.subnav`, until `Tabs`.)*
+- [x] `Stack`, `Inline`, `Split`, `Columns`, `Grid`, `Spacer`, using container queries. *(Intrinsic sizing
+      instead: `flex-wrap` with `flex-basis`, CSS `columns`, `minmax`. Same result, wherever they sit, with less CSS.)*
+- [x] `page()`, `tabbedPage()` and `designPage()` in `components/layout.js` delegate to `Page`.
+- [x] `tests/regression/ds.ui.cjs` and `npm run test:ds` set up with the first components; added to `npm run test:ui`.
+- [x] Catalogue page `#/ds`, development builds only (dropped from the normal build like `src/debug.js`): tokens
+      (swatches, scales), every component in every state, theme and density switches. *(In development and test
+      builds; the normal build has none of it, checked on the built file. A theme switch; the density switch waits for
+      the density question.)*
 
 Exit: the catalogue shows foundations and layout; existing pages render through `Page` with no screenshot change.
 
@@ -704,3 +713,20 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
   - `a11y.ui.cjs` checked `--faint` against the old hex; it now checks that the quiet text colour is the palette step
     (gray-11) whose contrast the unit test checks. 27/27 pass.
   - Phase 2 done: screenshots reviewed and accepted.
+- **2026-12-12**: Phase 3 work on `feature/design-system`.
+  - The screenshot baseline was retaken from the Phase 2 commit (`a1c9ee4`), so the comparison measures this phase
+    only: 170/170 unchanged, before and after the catalogue was added.
+  - `Page` renders the head every page had (`.head` became `.rw-page__head`, with `__title`, `__subtitle` and
+    `__actions`) and no wrapper: `main` keeps the width and padding until Phase 6. The tab row's place in the head
+    (`[data-tabs]`) stays in `features.css`, because a `ds`-layer rule would lose to `.subnav` in `pages`.
+  - `base.css` split into `base/reset.css`, `type.css`, `focus.css`, `utilities.css`; the old text helpers stay in
+    the `pages` layer (`helpers.css`) so no page rule starts beating them. Month planner's hidden "this month" uses
+    `.rw-visually-hidden`.
+  - The catalogue and the components on `window.DS` exist in development and test builds only; the normal build has
+    neither (checked on `runway-money-planner.html`). `tests/regression/ds.ui.cjs`: 28 checks pass. Its first Grid
+    check was wrong (two 20rem tiles and a gap do not fit in 40rem); now 18rem.
+  - `npm run check`: 560 unit tests pass (12 new in `ds.test.js`; `dom.test.js` uses the new `helpers/fakeDom.js`).
+    The unused-class rule needed `.rw-truncate` to be used: the catalogue shows it.
+  - Browser suites, compared with the Phase 2 commit (both built fresh): `a11y`, `qr`, `drive` pass; `ui.test`,
+    `storage`, `pwa`, `filesync`, `overview` fail with the same failures on both.
+  - Phase 3 done.

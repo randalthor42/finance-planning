@@ -6,7 +6,14 @@
 @import './tokens/semantic.css' layer(tokens);
 @import './tokens/density.css' layer(tokens);
 @import './tokens/legacy.css' layer(tokens);
-@import './base.css' layer(pages);
+@import './base/reset.css' layer(base);
+@import './base/type.css' layer(base);
+@import './base/focus.css' layer(base);
+@import './base/utilities.css' layer(base);
+@import './ds/icon.css' layer(ds);
+@import './ds/layout.css' layer(ds);
+@import './ds/page.css' layer(ds);
+@import './helpers.css' layer(pages);
 @import './layout.css' layer(pages);
 @import './components.css' layer(pages);
 @import './forms.css' layer(pages);

@@ -42,18 +42,10 @@
   box-shadow: 0 0 0 1px var(--accent);
   background: var(--accent-soft);
 }
-/* the dot is for the eye; a screen reader hears "this month" (.strip-now) and aria-current instead */
+/* the dot is for the eye; a screen reader hears "this month" (a .rw-visually-hidden span) and aria-current instead */
 .strip button.cur b::after {
   content: ' •' / '';
   color: var(--color-accent-text);
-}
-.strip-now {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .flow {
   display: grid;
@@ -365,7 +357,7 @@
   }
   /* the top bar already names the page, and the strip moves the month (tap a month, swipe it): the title and
      ‹ This month › give their room to the lines */
-  main[data-view='months'] .head h1 {
+  main[data-view='months'] .rw-page__head h1 {
     position: absolute;
     width: 1px;
     height: 1px;

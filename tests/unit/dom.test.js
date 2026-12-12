@@ -5,27 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-/** Just enough of the DOM for h(): elements with attributes, listeners, text and children. */
-class FakeElement {
-  constructor(tag) {
-    this.tagName = tag.toUpperCase();
-    this.attributes = {};
-    this.listeners = {};
-    this.childNodes = [];
-    this.className = '';
-    this.textContent = '';
-  }
-  setAttribute(name, value) {
-    this.attributes[name] = String(value);
-  }
-  addEventListener(type, fn) {
-    this.listeners[type] = fn;
-  }
-  append(child) {
-    this.childNodes.push(child);
-  }
-}
-globalThis.document = { createElement: tag => new FakeElement(tag) };
+import { installFakeDom } from './helpers/fakeDom.js';
+
+installFakeDom();
 const { h, Fragment } = await import('../../src/ui/dom.js');
 
 test('h makes an element with its class, attributes, listeners and text', () => {

@@ -1,0 +1,6 @@
+/* The focus ring (DESIGN_SYSTEM.md §4.7): every focusable element, from the keyboard. A component that draws its own
+   ring (a calendar day, a selected card) overrides it in its own file. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

@@ -11,31 +11,32 @@ import { h } from '../dom.js';
 import { remove } from '../helpers.js';
 import { icon } from '../icons.js';
 import { UI } from '../state.js';
+import { Page } from '../ds/Page.jsx';
 
 /* --- 6.8 shared view pieces --- */
-export const page = (title, sub, acts, ...body) => [
-  h(
-    'div',
-    { class: 'head' },
-    h('div', null, h('h1', { text: title }), sub ? h('p', { text: sub }) : null),
-    h('div', { class: 'acts' }, acts),
-  ),
-  ...body,
-];
+/**
+ * A page: its head (title, subtitle, buttons) and then its parts. Delegates to Page (ui/ds/Page.jsx); views move to
+ * `<Page>` itself as they move to JSX (Phase 7).
+ * @param {string} title
+ * @param {?string} sub The subtitle, or nothing.
+ * @param {*} acts Buttons at the top right.
+ * @param {...*} body The page's parts, in reading order.
+ * @returns {Array<Node>}
+ */
+export const page = (title, sub, acts, ...body) => h(Page, { title, subtitle: sub, actions: acts }, ...body);
 /**
  * A page whose parts are tabs (Settings, Tools, Forecast): `tabs` (components/tabRow.js) belongs to the head, under
- * the title. On a phone it comes before the buttons, which act on the tab that is chosen (features.css .has-tabs).
+ * the title. On a phone it comes before the buttons, which act on the tab that is chosen (features.css). Delegates to
+ * Page (ui/ds/Page.jsx).
+ * @param {string} title
+ * @param {?string} sub
+ * @param {*} acts
+ * @param {Node} tabs The tab row.
+ * @param {...*} body
+ * @returns {Array<Node>}
  */
-export const tabbedPage = (title, sub, acts, tabs, ...body) => [
-  h(
-    'div',
-    { class: 'head has-tabs' },
-    h('div', null, h('h1', { text: title }), sub ? h('p', { text: sub }) : null),
-    h('div', { class: 'acts' }, acts),
-    tabs,
-  ),
-  ...body,
-];
+export const tabbedPage = (title, sub, acts, tabs, ...body) =>
+  h(Page, { title, subtitle: sub, actions: acts, tabs }, ...body);
 /**
  * A page whose cards can be arranged: the usual head with a "Design mode" checkbox beside `acts`, and the cards on a
  * grid of 12 columns. `key` names the page for its saved layout; `cards` are GridCard objects (see designGrid.js):

@@ -134,18 +134,6 @@ main {
 main[data-view='forecast'] {
   max-width: none;
 }
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-}
-.head p {
-  color: var(--muted);
-  margin-top: var(--space-half);
-}
 .acts {
   display: flex;
   gap: var(--space-2);

@@ -256,7 +256,7 @@ V.months = () => {
           h(
             'b',
             { text: M.label(x.k) },
-            x.k === now ? h('span', { class: 'strip-now', text: $t('this month') }) : null,
+            x.k === now ? h('span', { class: 'rw-visually-hidden', text: $t('this month') }) : null,
           ),
           h('span', { text: compact(shownClose(x)) }),
         ),

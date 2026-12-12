@@ -1,0 +1,48 @@
+/* Reset (DESIGN_SYSTEM.md §2.2): box sizing, the page's own font and colours, no default margins, form controls that
+   inherit the font. Element selectors only, in the base layer: anything else wins over them. */
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  /* the scrollbar's room is kept on every page, so a short page and a long one (Review and Audit) line up */
+  scrollbar-gutter: stable;
+}
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font: var(--fs-body) / var(--lh-body) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: var(--fs-figure);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-tight);
+}
+h2 {
+  font-size: var(--fs-title);
+  letter-spacing: -0.005em;
+}
+h3 {
+  font-size: var(--fs-body);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
