@@ -273,11 +273,11 @@ fs.mkdirSync(SHOTS, { recursive: true });
   // a trip: the cell sets its first day and month; the last day is chosen in the window's date picker
   await mc.locator(`.cal-d[data-day="${addDay}"] .cal-n`).click({ button: 'right' });
   await pick('Plan a trip');
-  const dates = await dialog.locator('.fld.half .rw-monthpicker').allTextContents();
+  const dates = await dialog.locator('.rw-field[data-span="half"] .rw-monthpicker').allTextContents();
   ok(dates[0] === await pg.evaluate(d => D.label(d, { weekday: 'short', year: 'numeric' }), addDay) && dates[1] === 'Same day', 'trip window: first day set from the cell, last day left to choose: ' + JSON.stringify(dates));
   ok(await dialog.locator('.rw-segmented button[aria-pressed="true"]', { hasText: 'Trip' }).count() === 1, 'and its type is Trip');
   await pg.getByPlaceholder('Weekend in Lisbon, concert in Barcelona…').fill('Cal trip');
-  await dialog.locator('.fld.half .rw-monthpicker').nth(1).click();
+  await dialog.locator('.rw-field[data-span="half"] .rw-monthpicker').nth(1).click();
   ok(await pg.locator('.dpop-g button:disabled').count() > 0, 'the last-day picker does not allow days before the first day');
   await pg.locator('.dpop-g button:not(:disabled)', { hasText: new RegExp('^' + (await pg.evaluate(d => D.js(d + 3).getUTCDate(), addDay)) + '$') }).first().click();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();

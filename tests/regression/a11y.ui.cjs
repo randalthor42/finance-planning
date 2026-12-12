@@ -63,13 +63,13 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   ok((await tabs.first().getAttribute('aria-selected')) === 'true', 'Home goes to the first month');
 
   // a row: its title is a button, the controls inside are separate
-  const row = pg.locator('.row.click').filter({ has: pg.locator('.check') }).first();
+  const row = pg.locator('.row.click').filter({ has: pg.locator('.rw-checkbox') }).first();
   const go = row.locator('.row-go');
   ok((await go.count()) === 1 && (await go.evaluate(el => el.tagName)) === 'BUTTON', 'a row that opens something has a real button');
   await go.focus();
   ok(await row.evaluate(el => getComputedStyle(el).outlineStyle !== 'none'), 'the whole row shows the focus');
   await pg.keyboard.press('Shift+Tab');
-  ok(await pg.evaluate(() => document.activeElement.classList.contains('check')), 'the tick box before it is a Tab stop of its own (Shift+Tab)');
+  ok(await pg.evaluate(() => document.activeElement.classList.contains('rw-checkbox')), 'the tick box before it is a Tab stop of its own (Shift+Tab)');
   await go.focus();
   await pg.keyboard.press('Enter');
   const dlg = pg.locator('dialog[open]');
@@ -153,10 +153,10 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
           const r = size(el);
           if (r.width && (r.width < 44 || r.height < 44)) out.push(`${v}: ${el.getAttribute('aria-label')} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
-        for (const el of document.querySelectorAll('input.inp, select.inp, textarea.inp')) {
+        for (const el of document.querySelectorAll('input.rw-input, select.rw-input, textarea.rw-input')) {
           if (parseFloat(getComputedStyle(el).fontSize) < 16) out.push(`${v}: field text under 16 px (iOS zooms in)`);
         }
-        for (const el of document.querySelectorAll('.check')) {
+        for (const el of document.querySelectorAll('.rw-checkbox')) {
           const r = size(el);
           if (r.width && r.width < 24) out.push(`${v}: tick box ${Math.round(r.width)} px`);
         }

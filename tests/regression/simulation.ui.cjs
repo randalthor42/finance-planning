@@ -123,7 +123,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const endOf = async () => pg.evaluate(() => document.querySelector('.sim-kpis .kpi:nth-child(3) .v').textContent);
   const before = await endOf();
   await food.getByRole('button', { name: 'Change' }).click();
-  await dialog().locator('.fld', { hasText: 'A usual month' }).locator('input').fill('900');
+  await dialog().locator('.rw-field', { hasText: 'A usual month' }).locator('input').fill('900');
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   await ready();
   ok((await endOf()) !== before, 'an own value for food changes the outcome (' + before + ' → ' + (await endOf()) + ')');

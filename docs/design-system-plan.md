@@ -747,5 +747,9 @@ Dated notes as the work goes: measurements, surprises, anything that looked wron
     (no screen waits long enough), Button `link`/`lg`/`busy`. Segmented keeps `aria-pressed` buttons.
   - Screenshots per step: buttons 170/170 same; display, choice and input steps 164 same, 6 changed (the month
     planner on phones, the row fix). `npm run check`: 570 unit tests pass; `ds.ui.cjs` 44 checks pass.
-  - Committed at the owner's request while the final screenshot run and browser suites were still running; their
-    results, and any fix, follow in a separate commit.
+  - Committed at the owner's request while the final screenshot run and browser suites were still running. Their
+    results: screenshots 138 same, 32 changed, all on phones (the row fix, and 44px fields in dialogs and tools).
+    Browser suites still used old classes (`.check`, `.fld`, `.inp`); fixed in a follow-up commit. One a11y check
+    passed with nothing to check (`input.inp`); it checks `.rw-input` now. After the fix, `a11y` 27/27 and `ds` 44/44
+    pass, and `ui.test`, `storage`, `pwa`, `filesync`, `overview`, `calendar`, `agenda`, `lock` and `simulation` fail
+    exactly as on the Phase 3 commit (`pwa.ui.cjs` has a syntax error from before this plan).

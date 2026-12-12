@@ -48,7 +48,7 @@ const FILE=PAGE;
  ok(await pg.locator('.row .t',{hasText:'Getting there'}).count()===1,'trip row in month planner');
  await pg.locator('.row.click',{hasText:'Rent'}).first().click();await pg.locator('dialog input').first().fill('0');await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.locator('.rw-chip',{hasText:'skipped this month'}).count()===1,'override skip');
- await pg.locator('.check').nth(1).check();ok(await pg.evaluate(()=>Object.keys(Store.plan.paid).length===1),'paid saved');
+ await pg.locator('.rw-checkbox').nth(1).check();ok(await pg.evaluate(()=>Object.keys(Store.plan.paid).length===1),'paid saved');
  await pg.evaluate(k=>Actions.setEnd(k,2468),tr.pay);
  ok(await pg.evaluate(k=>monthAt(M.parse(k)).close===2468,tr.pay),'check-in applied');
  await pg.screenshot({path:'s4-month.png',fullPage:true});
@@ -161,9 +161,9 @@ const FILE=PAGE;
  ok(await pg.evaluate(()=>monthAt(curK()).entries.filter(e=>e.budget).every(e=>e.budget.done)),'budgets can be ticked as done');
  await pg.getByRole('button',{name:'Untick all'}).click();ok(Math.abs(await pg.evaluate(()=>Store.proj.summary.end)-end0)<0.01,'ticks alone never change the totals');
  // what I have today: balances, what is already paid, what is left in budgets
- await pg.getByRole('button',{name:'Enter what I really have'}).click();const bi=pg.locator('dialog label.fld',{hasText:'Main account'}).locator('input');await bi.fill('');await bi.pressSequentially('500');
- const nLines=await pg.locator('dialog .recon .row').count();ok(nLines>=1&&await pg.locator('dialog label.fld',{hasText:'Groceries'}).count()===1,'reconcile lists unpaid lines and budgets: '+nLines);
- await pg.locator('dialog .recon .row',{hasText:'Streaming'}).locator('input').check();const gl=pg.locator('dialog label.fld',{hasText:'Groceries'}).locator('input');await gl.fill('');await gl.pressSequentially('50');
+ await pg.getByRole('button',{name:'Enter what I really have'}).click();const bi=pg.locator('dialog label.rw-field',{hasText:'Main account'}).locator('input');await bi.fill('');await bi.pressSequentially('500');
+ const nLines=await pg.locator('dialog .recon .row').count();ok(nLines>=1&&await pg.locator('dialog label.rw-field',{hasText:'Groceries'}).count()===1,'reconcile lists unpaid lines and budgets: '+nLines);
+ await pg.locator('dialog .recon .row',{hasText:'Streaming'}).locator('input').check();const gl=pg.locator('dialog label.rw-field',{hasText:'Groceries'}).locator('input');await gl.fill('');await gl.pressSequentially('50');
  await pg.screenshot({path:'v5-reconcile.png'});await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.evaluate(()=>{const m=monthAt(curK()),rent=m.entries.find(e=>e.label==='Streaming'),g=m.entries.find(e=>e.label==='Groceries');return m.fix&&m.now===540&&rent.paid&&rent.still===0&&g.budget.left===50&&g.still===-50&&Math.abs(m.now+m.todo-m.close)<0.01&&Store.plan.accounts[0].balance===500&&monthAt(curK()+1).open===m.close}),'check against reality: have-now is the real money, paid lines are ticked, budget money that is gone is logged');
  ok(await pg.locator('.note',{hasText:'Checked on'}).count()>=1&&await pg.locator('.flow',{hasText:'You have now'}).count()===1,'check explained in words');await pg.screenshot({path:'v5-month.png',fullPage:true});
@@ -188,7 +188,7 @@ const FILE=PAGE;
  await pg.evaluate(()=>{Object.keys(Store.plan.fixes).forEach(k=>Actions.clearFix(k));Actions.settings(Store.plan.name,{opening:60000})});
  await pg.evaluate(()=>Actions.save('trips',{id:'cheapidea1',name:'Picnic',kind:'idea',month:M.key(curK()),items:[{id:'cheapitem1',name:'Food',amount:20}]}));
  await pg.locator('.tcard',{hasText:'Picnic'}).getByRole('button',{name:/Plan it for/}).click();ok(await pg.evaluate(()=>{const t=Store.plan.trips.find(t=>t.id==='cheapidea1');return t.kind==='trip'&&t.on}),'an idea can be planned for the suggested month');
- await pg.locator('.tcard',{hasText:'Picnic'}).getByRole('button',{name:'Edit'}).click();await pg.locator('dialog .fld',{hasText:'First day'}).locator('.rw-monthpicker').click();await pg.locator('.dpop-g button').nth(9).click();await pg.locator('dialog .fld',{hasText:'Last day'}).locator('.rw-monthpicker').click();await pg.locator('.dpop-g button').nth(12).click();
+ await pg.locator('.tcard',{hasText:'Picnic'}).getByRole('button',{name:'Edit'}).click();await pg.locator('dialog .rw-field',{hasText:'First day'}).locator('.rw-monthpicker').click();await pg.locator('.dpop-g button').nth(9).click();await pg.locator('dialog .rw-field',{hasText:'Last day'}).locator('.rw-monthpicker').click();await pg.locator('.dpop-g button').nth(12).click();
  await pg.locator('dialog .titem').first().getByRole('button',{name:'Details and links'}).click();await pg.locator('dialog .tnote').first().fill('Karting 15 min https://example.com/kart');await pg.screenshot({path:'v4-tripmodal.png'});await pg.locator('dialog').getByRole('button',{name:'Save'}).click();
  ok(await pg.evaluate(()=>{const t=Store.plan.trips.find(t=>t.id==='cheapidea1');return !!t.from&&!!t.to&&t.items[0].note.includes('Karting')&&t.month===M.key(Period.of(Store.plan.settings,D.parse(t.from)))}),'trip dates, and details with a link on a cost');
  await pg.locator('.tcard',{hasText:'Picnic'}).locator('summary').click();await pg.waitForTimeout(150);ok(await pg.locator('.tcard',{hasText:'Picnic'}).locator('a[href="https://example.com/kart"][rel~=noopener]').count()===1&&await pg.locator('.tcard',{hasText:'Picnic'}).locator('p',{hasText:/4 days/}).count()===1,'the cost note shows its link with rel=noopener, and the trip shows its dates');
@@ -198,8 +198,8 @@ const FILE=PAGE;
  await pg.locator('.card',{hasText:'Watch'}).locator('.row',{hasText:'Pay in one go'}).getByRole('button',{name:'Plan it'}).click();ok(await pg.evaluate(()=>{const w=Store.plan.wishes.find(w=>w.name==='Watch');return !w.flex&&w.on&&Store.proj.summary.negN===0|| !w.flex&&w.on}),'plan it sets the month and switches it on');
  await pg.evaluate(()=>{const r=normPlan({wishes:[{name:'x',price:1,link:'javascript:alert(1)'}]});if(r.wishes[0].link!=='')throw new Error('unsafe link kept')});
  // tools and review picker
- await pg.evaluate(()=>App.go('tools'));ok(await pg.locator('main nav.subnav:not(.sectabs) button').count()===7,'the tools are tabs of the Tools page');await pg.locator('label.fld',{hasText:'Price'}).locator('input').pressSequentially('150');ok(await pg.locator('.preview',{hasText:/costs you \d+ h \d+ min of work/}).count()===1,'hours of work tool');
- await pg.locator('.subnav button',{hasText:'When can I afford it?'}).click();await pg.locator('label.fld',{hasText:'Amount'}).locator('input').pressSequentially('50');ok(await pg.locator('.card',{hasText:'When can I afford it?'}).locator('.note').count()===1,'when can I afford it tool');await pg.locator('.subnav button',{hasText:'Savings growth'}).click();await pg.locator('label.fld',{hasText:'Add each month'}).locator('input').pressSequentially('100');await pg.locator('label.fld',{hasText:'Years'}).locator('input').pressSequentially('2');ok(await pg.locator('.preview',{hasText:/you would have/}).count()===1,'savings growth tool');await pg.screenshot({path:'v4-tools.png',fullPage:true});
+ await pg.evaluate(()=>App.go('tools'));ok(await pg.locator('main nav.subnav:not(.sectabs) button').count()===7,'the tools are tabs of the Tools page');await pg.locator('label.rw-field',{hasText:'Price'}).locator('input').pressSequentially('150');ok(await pg.locator('.preview',{hasText:/costs you \d+ h \d+ min of work/}).count()===1,'hours of work tool');
+ await pg.locator('.subnav button',{hasText:'When can I afford it?'}).click();await pg.locator('label.rw-field',{hasText:'Amount'}).locator('input').pressSequentially('50');ok(await pg.locator('.card',{hasText:'When can I afford it?'}).locator('.note').count()===1,'when can I afford it tool');await pg.locator('.subnav button',{hasText:'Savings growth'}).click();await pg.locator('label.rw-field',{hasText:'Add each month'}).locator('input').pressSequentially('100');await pg.locator('label.rw-field',{hasText:'Years'}).locator('input').pressSequentially('2');ok(await pg.locator('.preview',{hasText:/you would have/}).count()===1,'savings growth tool');await pg.screenshot({path:'v4-tools.png',fullPage:true});
  await pg.evaluate(()=>App.go('review'));ok(await pg.locator('.rw-page__head select').count()===1,'review any year you pick');await pg.getByRole('button',{name:'Month',exact:true}).click();await pg.locator('.rw-page__head .rw-monthpicker').click();await pg.locator('.mpop-h button').last().click();await pg.locator('.mpop-g button').nth(2).click();ok(await pg.locator('h1',{hasText:/Review of March/}).count()===1,'review any month you pick');
  // persistence across reload
  const snap=await pg.evaluate(()=>JSON.stringify(Store.plan));await pg.reload();
@@ -251,15 +251,15 @@ const FILE=PAGE;
  fs.writeFileSync(FIX+'lang-bad.json',JSON.stringify({app:'runway',kind:'language',code:'en',strings:{}}));await pg.evaluate(()=>App.go('settings',{stab:'language'}));
  const [lb]=await Promise.all([pg.waitForEvent('filechooser'),pg.getByRole('button',{name:'Import a language file'}).click()]);await lb.setFiles(FIX+'lang-bad.json');await pg.waitForTimeout(200);ok(await pg.locator('.toast.bad').count()>=1,'a file that claims to be English is refused');
  // credit card: enter the limit and what is still available; what is owed is worked out
- await pg.evaluate(()=>App.go('accounts'));await pg.locator('.acard',{hasText:'Credit card'}).getByRole('button',{name:'Edit'}).click();const lim=pg.locator('dialog label.fld',{hasText:'Card limit'}).locator('input'),av=pg.locator('dialog label.fld',{hasText:'Still available'}).locator('input');
- await lim.fill('');await lim.pressSequentially('1000');await av.fill('');await av.pressSequentially('150');ok(await pg.locator('dialog .preview',{hasText:'You owe €850'}).count()===1&&await pg.locator('dialog label.fld',{hasText:'Owed'}).count()===0,'what you owe is shown, not asked');await pg.screenshot({path:'v5-card.png'});
+ await pg.evaluate(()=>App.go('accounts'));await pg.locator('.acard',{hasText:'Credit card'}).getByRole('button',{name:'Edit'}).click();const lim=pg.locator('dialog label.rw-field',{hasText:'Card limit'}).locator('input'),av=pg.locator('dialog label.rw-field',{hasText:'Still available'}).locator('input');
+ await lim.fill('');await lim.pressSequentially('1000');await av.fill('');await av.pressSequentially('150');ok(await pg.locator('dialog .preview',{hasText:'You owe €850'}).count()===1&&await pg.locator('dialog label.rw-field',{hasText:'Owed'}).count()===0,'what you owe is shown, not asked');await pg.screenshot({path:'v5-card.png'});
  await pg.locator('dialog').getByRole('button',{name:'Save'}).click();ok(await pg.evaluate(()=>{const c=Store.plan.accounts.find(a=>a.type==='credit');return c.limit===1000&&c.owed===850}),'card saved as limit and available');
  // main account, and the last-day picker starting at the first day
  await pg.evaluate(()=>App.go('accounts'));await pg.locator('.acard',{hasText:'Wallet'}).getByRole('button',{name:'Make it the main account'}).click();
  ok(await pg.evaluate(()=>Store.plan.accounts.find(a=>a.main).name==='Wallet'&&Store.plan.accounts.filter(a=>a.main).length===1),'main account can be changed');
- await pg.evaluate(()=>App.go('recurring'));await pg.getByRole('button',{name:'Add a bill'}).first().click();ok(await pg.locator('dialog label.fld',{hasText:'Paid from'}).locator('select').evaluate(e=>e.selectedOptions[0].textContent)==='Wallet'&&await pg.locator('dialog label.fld',{hasText:'Paid off by a loan?'}).count()===0,'new bills use the main account; the loan question only shows for debts');await pg.keyboard.press('Escape');
- await pg.evaluate(()=>App.go('trips'));await pg.getByRole('button',{name:'Plan a trip'}).first().click();await pg.locator('dialog .fld',{hasText:'First day'}).locator('.rw-monthpicker').click();for(let i=0;i<4;i++)await pg.locator('.mpop-h button').last().click();await pg.locator('.dpop-g button').nth(22).click();
- await pg.locator('dialog .fld',{hasText:'Last day'}).locator('.rw-monthpicker').click();const head=await pg.locator('.mpop-h span').textContent();ok(/March 2027/.test(head)&&await pg.locator('.dpop-g button').nth(10).isDisabled()&&!(await pg.locator('.dpop-g button').nth(24).isDisabled()),'last-day picker opens on the first day’s month and blocks earlier days: '+head);await pg.screenshot({path:'v5-daterange.png'});
+ await pg.evaluate(()=>App.go('recurring'));await pg.getByRole('button',{name:'Add a bill'}).first().click();ok(await pg.locator('dialog label.rw-field',{hasText:'Paid from'}).locator('select').evaluate(e=>e.selectedOptions[0].textContent)==='Wallet'&&await pg.locator('dialog label.rw-field',{hasText:'Paid off by a loan?'}).count()===0,'new bills use the main account; the loan question only shows for debts');await pg.keyboard.press('Escape');
+ await pg.evaluate(()=>App.go('trips'));await pg.getByRole('button',{name:'Plan a trip'}).first().click();await pg.locator('dialog .rw-field',{hasText:'First day'}).locator('.rw-monthpicker').click();for(let i=0;i<4;i++)await pg.locator('.mpop-h button').last().click();await pg.locator('.dpop-g button').nth(22).click();
+ await pg.locator('dialog .rw-field',{hasText:'Last day'}).locator('.rw-monthpicker').click();const head=await pg.locator('.mpop-h span').textContent();ok(/March 2027/.test(head)&&await pg.locator('.dpop-g button').nth(10).isDisabled()&&!(await pg.locator('.dpop-g button').nth(24).isDisabled()),'last-day picker opens on the first day’s month and blocks earlier days: '+head);await pg.screenshot({path:'v5-daterange.png'});
  await pg.keyboard.press('Escape');await pg.locator('dialog').getByRole('button',{name:'Cancel'}).click();
  await pg.evaluate(()=>App.go('overview'));await pg.screenshot({path:'v5-menu.png'});
  await pg.evaluate(()=>{localStorage.clear()});await pg.reload();
@@ -276,10 +276,10 @@ const FILE=PAGE;
  // a first-time visitor gets the same plan form as Settings, with the first plan name filled in
  {const fresh=await (await b.newContext({viewport:{width:1100,height:900}})).newPage();await fresh.goto(FILE);
   await fresh.getByRole('button',{name:'Create my plan'}).click();
-  const labels=await fresh.locator('dialog .fld-l').allInnerTexts();
+  const labels=await fresh.locator('dialog .rw-field-l').allInnerTexts();
   ok(['Plan name','First month of the plan','Months to plan ahead','Cash at the start','Safety cushion','Payday','Currency'].every(l=>labels.some(x=>x.startsWith(l)))&&await fresh.locator('dialog .lines').count()===2,'the welcome page offers every plan setting, income and bills');
   await fresh.getByLabel('Months to plan ahead').fill('12');
-  const c0=fresh.locator('dialog label.fld',{hasText:'Cash at the start'}).locator('input');await c0.fill('');await c0.pressSequentially('800');
+  const c0=fresh.locator('dialog label.rw-field',{hasText:'Cash at the start'}).locator('input');await c0.fill('');await c0.pressSequentially('800');
   await fresh.getByRole('button',{name:'Create plan'}).click();await fresh.waitForTimeout(200);
   ok(await fresh.evaluate(()=>Store.plan.name==='My plan'&&Store.plan.settings.horizon===12&&Store.plan.settings.opening===800)&&await fresh.locator('.welcome').count()===0&&await fresh.locator('h1',{hasText:'Overview'}).count()===1,'creating the first plan from the welcome page opens the overview');await fresh.close();}
  // a budget can be tracked only: the modal offers the choice and the plan remembers it
@@ -321,7 +321,7 @@ const FILE=PAGE;
  await pg.evaluate(()=>App.go('settings',{stab:'plans'}));
  await pg.getByRole('button',{name:'New plan',exact:true}).click();
  await pg.getByLabel('Plan name').fill('Trial run');await pg.getByLabel('Months to plan ahead').fill('18');
- const cash=pg.locator('dialog label.fld',{hasText:'Cash at the start'}).locator('input');await cash.fill('');await cash.pressSequentially('1500');
+ const cash=pg.locator('dialog label.rw-field',{hasText:'Cash at the start'}).locator('input');await cash.fill('');await cash.pressSequentially('1500');
  const lineBoxes=pg.locator('dialog .lines');
  const inc=lineBoxes.nth(0).locator('.lines-row').first();await inc.locator('input[inputmode=decimal]').pressSequentially('2100');
  await lineBoxes.nth(1).locator('.lines-row').first().locator('input[inputmode=decimal]').pressSequentially('650');

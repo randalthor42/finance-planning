@@ -35,7 +35,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const dialog = () => pg.locator('dialog[open]').last();
   const menuItem = name => pg.locator('.mpop.menu [role="menuitem"]', { hasText: name }).first();
   const countDrafts = () => pg.evaluate(() => Store.plan.agenda.drafts.items.length + Store.plan.agenda.drafts.trips.length);
-  const fill = async (label, value) => dialog().locator('.fld', { hasText: label }).first().locator('input').first().fill(value);
+  const fill = async (label, value) => dialog().locator('.rw-field', { hasText: label }).first().locator('input').first().fill(value);
 
   /* ---------- the page ---------- */
   // a page by its name, as a menu section and its tabs open it (App.go, which also asks before My calendar is left)
@@ -94,7 +94,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await menuItem('Spending').click();
   ok(/draft/i.test(await dialog().locator('h2').textContent()), 'the window says it is a draft');
   await fill('Description', 'New TV');
-  await dialog().locator('.fld', { hasText: 'Amount' }).first().locator('input').fill('800');
+  await dialog().locator('.rw-field', { hasText: 'Amount' }).first().locator('input').fill('800');
   await dialog().locator('button[type="submit"]').click();
   await dialog().waitFor({ state: 'detached' }).catch(() => {});
   const tv = (await cell('2026-11-20')).locator('.cal-e', { hasText: 'New TV' });
@@ -106,7 +106,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
   await (await cell('2026-11-27')).click({ button: 'right' });
   await menuItem('Trip').click();
-  await dialog().locator('input.inp').first().fill('Rome');
+  await dialog().locator('input.rw-input').first().fill('Rome');
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   await dialog().waitFor({ state: 'detached' }).catch(() => {});
   ok((await countDrafts()) === 2, 'a trip can be a draft too');
@@ -182,8 +182,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await (await cell('2026-11-25')).click({ button: 'right' });
   await menuItem('New appointment').click();
   await fill('What', 'Physio');
-  await dialog().locator('.fld', { hasText: 'Amount' }).first().locator('input').fill('45');
-  await dialog().locator('.fld', { hasText: 'Category' }).locator('select').selectOption('health');
+  await dialog().locator('.rw-field', { hasText: 'Amount' }).first().locator('input').fill('45');
+  await dialog().locator('.rw-field', { hasText: 'Category' }).locator('select').selectOption('health');
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   const physio = (await cell('2026-11-25')).locator('.cal-e', { hasText: 'Physio' });
   ok((await physio.getAttribute('class')).includes('tentative') && (await physio.textContent()).includes('45'), 'an appointment can cost money: a draft at first');
@@ -206,8 +206,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   /* ---------- one day of a repeat ---------- */
   const swimOn = async d => (await cell(d)).locator('.cal-e', { hasText: /Swim|Pool/ });
   await (await swimOn('2026-11-10')).click();
-  ok((await dialog().locator('.fld', { hasText: 'Apply the changes to' }).count()) === 1, 'a day of a repeat asks what the changes are for');
-  ok((await dialog().locator('.fld', { hasText: 'Repeats' }).count()) === 0, 'this day only cannot repeat');
+  ok((await dialog().locator('.rw-field', { hasText: 'Apply the changes to' }).count()) === 1, 'a day of a repeat asks what the changes are for');
+  ok((await dialog().locator('.rw-field', { hasText: 'Repeats' }).count()) === 0, 'this day only cannot repeat');
   await dialog().locator('input[type="time"]').first().fill('19:00');
   await dialog().getByRole('button', { name: 'Save' }).click();
   ok((await (await swimOn('2026-11-10')).locator('.cal-tm').textContent()) === '19:00', 'this day only changes that day');
