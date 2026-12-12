@@ -1,0 +1,79 @@
+/* Sheet (DESIGN_SYSTEM.md §8.30): a surface that rises from the bottom over a scrim, top corners rounded, a grab bar
+   to hold it by. Peeking, its list does not scroll (a drag anywhere moves the sheet); open, it scrolls. What it shows
+   is its owner's (the calendar's day: calendar.css). */
+html.sheet-lock {
+  overflow: hidden;
+}
+.rw-sheet__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  background: var(--color-scrim);
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+  touch-action: none;
+}
+.rw-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  height: var(--sheet-full, 90vh);
+  max-width: 680px;
+  margin: 0 auto;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  outline: none;
+  transition: transform var(--dur-slow) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rw-sheet[data-moving] {
+  transition: none;
+}
+.rw-sheet__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+/* the head is where the sheet is held to be dragged, in any state */
+.rw-sheet__grab {
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  touch-action: none;
+  cursor: grab;
+}
+.rw-sheet__handle {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: var(--space-1) auto var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-border-strong);
+}
+.rw-sheet__body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3) calc(var(--space-5) + env(safe-area-inset-bottom));
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.rw-sheet[data-state='full'] .rw-sheet__body {
+  overflow: auto;
+  touch-action: pan-y;
+}
+/* a sheet sliding away lets taps through to the page at once */
+.rw-sheet[data-closing],
+.rw-sheet__scrim[data-closing] {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-sheet,
+  .rw-sheet__scrim {
+    transition: none;
+  }
+}

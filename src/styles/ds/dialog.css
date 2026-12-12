@@ -1,0 +1,145 @@
+/* Dialog (DESIGN_SYSTEM.md §8.29): a surface over a scrim, --radius-xl, the float shadow; a head with the title and
+   a close button, a body that scrolls, an error line and a footer under a hairline. On a phone it is a bottom sheet
+   as tall as its form, at most nearly the whole screen (a strip of the page stays above), with a grab bar on top. */
+.rw-dialog {
+  --dialog-room: calc(32px + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  width: min(var(--size-dialog), calc(100vw - var(--space-5)));
+  max-height: calc(100vh - var(--dialog-room));
+  box-shadow: var(--shadow-float);
+  overflow: visible;
+}
+.rw-dialog[data-size='wide'] {
+  width: min(var(--size-dialog-wide), calc(100vw - var(--space-5)));
+}
+.rw-dialog[data-size='narrow'] {
+  width: min(400px, calc(100vw - 24px));
+}
+.rw-dialog::backdrop {
+  background: var(--color-scrim);
+}
+.rw-dialog__in {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--dialog-room) - 2px);
+}
+.rw-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-card) var(--space-2);
+}
+/* the grab bar shows only on the phone's sheet */
+.rw-dialog__handle {
+  display: none;
+}
+.rw-dialog__body {
+  padding: var(--space-2) var(--space-card) var(--space-4);
+  overflow: auto;
+}
+.rw-dialog__error {
+  padding: 0 var(--space-4) var(--space-2);
+}
+.rw-dialog__foot {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3) var(--space-card);
+  border-top: 1px solid var(--color-border);
+}
+.rw-dialog__foot .sp {
+  flex: 1;
+}
+@media (max-width: 56.25em) {
+  .rw-dialog,
+  .rw-dialog[data-size] {
+    --dialog-room: calc(var(--space-7) + env(safe-area-inset-top, 0px));
+    width: min(100vw, 680px);
+    max-width: 100vw;
+    margin: auto auto 0;
+    max-height: calc(100dvh - var(--dialog-room));
+    border-bottom: 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    transition: transform var(--dur-slow) cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: rw-dialog-rise var(--dur-slow) cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .rw-dialog[data-moving] {
+    transition: none;
+  }
+  .rw-dialog__in {
+    max-height: calc(100dvh - var(--dialog-room));
+  }
+  /* the head is where the sheet is held to be pulled down */
+  .rw-dialog__head {
+    position: relative;
+    padding-top: var(--space-5);
+    touch-action: none;
+  }
+  .rw-dialog__handle {
+    display: block;
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: var(--radius-sm);
+    background: var(--color-border-strong);
+  }
+  .rw-dialog__foot {
+    flex-wrap: wrap;
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+  /* one or two buttons share the width; more keep their own size and wrap */
+  .rw-dialog__foot:not(:has(> .rw-btn:nth-of-type(3))) > .rw-btn {
+    flex: 1 1 0;
+  }
+  .rw-dialog__foot:not(:has(> .rw-btn:nth-of-type(3))) > .sp {
+    display: none;
+  }
+  /* docked at the top (search): rounded below, no grab bar, it drops in */
+  .rw-dialog[data-place='top'] {
+    --dialog-room: calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+    margin: 0 auto auto;
+    border-bottom: 1px solid var(--color-border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    padding-top: env(safe-area-inset-top, 0px);
+    animation-name: rw-dialog-drop;
+  }
+  .rw-dialog[data-place='top'] .rw-dialog__head {
+    padding-top: var(--space-4);
+    touch-action: auto;
+  }
+  .rw-dialog[data-place='top'] .rw-dialog__handle {
+    display: none;
+  }
+}
+@keyframes rw-dialog-drop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes rw-dialog-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-dialog,
+  .rw-dialog[data-size] {
+    animation: none;
+    transition: none;
+  }
+}

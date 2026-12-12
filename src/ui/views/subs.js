@@ -19,6 +19,7 @@ import { recModal } from '../modals/recurring.js';
 import { curK } from '../state.js';
 import { recStatus } from './recurring.js';
 import { V } from './registry.js';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 /**
  * What a bill really costs over the next 12 months, from this month on: a subscription that ends
@@ -101,20 +102,16 @@ V.subs = () => {
     h(
       'div',
       { class: 'kpis' },
-      h(
-        'div',
-        { class: 'kpi' },
-        h('div', { class: 'l', text: $t('Subscriptions per month') }),
-        h('div', { class: 'v', text: money(perM) }),
-        h('div', { class: 's', text: plural(n, 'active subscription') }),
-      ),
-      h(
-        'div',
-        { class: 'kpi' },
-        h('div', { class: 'l', text: $t('Next 12 months') }),
-        h('div', { class: 'v', text: money(perYear) }),
-        h('div', { class: 's', text: $t('what cancelling all of them would free up') }),
-      ),
+      h(KpiTile, {
+        label: $t('Subscriptions per month'),
+        value: money(perM),
+        sub: plural(n, 'active subscription'),
+      }),
+      h(KpiTile, {
+        label: $t('Next 12 months'),
+        value: money(perYear),
+        sub: $t('what cancelling all of them would free up'),
+      }),
     ),
     card(
       null,
@@ -125,7 +122,7 @@ V.subs = () => {
             subs.length > 1
               ? listToolbar({ id: 'subs', query, fields, result, sorts: ['amount', 'day', 'name'] })
               : null,
-            h('div', { class: 'rows' }, rows),
+            h('div', { class: 'rw-list' }, rows),
             h('p', {
               class: 'small muted',
               style: 'margin-top:10px',

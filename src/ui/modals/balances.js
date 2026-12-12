@@ -8,12 +8,13 @@ import { r2 } from '../../core/util.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { modal } from '../components/modal.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
 import { spendable } from './account.js';
 import { curK, monthAt } from '../state.js';
+import { chipClass } from '../components/layout.js';
 
 /**
  * "Update balances". One window: what is in each account, which lines of this month are already paid,
@@ -120,14 +121,17 @@ export function balancesModal() {
   };
   const body = h(
     'div',
-    { class: 'form' },
-    h('div', { class: 'form-sec', style: 'border:0;padding:0', text: $t('Balances') }),
+    { class: 'rw-form' },
+    h('div', { class: 'rw-form__section', style: 'border:0;padding:0', text: $t('Balances') }),
     accounts.length
       ? accounts.map(a =>
           h(
             'label',
-            { class: 'fld half' },
-            h('span', { class: 'fld-l', text: a.type === 'credit' ? $t('{0}: available credit', a.name) : a.name }),
+            { class: 'rw-field', 'data-span': 'half' },
+            h('span', {
+              class: 'rw-field__label',
+              text: a.type === 'credit' ? $t('{0}: available credit', a.name) : a.name,
+            }),
             moneyInp({
               value: a.type === 'credit' ? Math.max(0, a.limit - a.owed) : a.balance,
               blank: true,
@@ -147,8 +151,8 @@ export function balancesModal() {
         )
       : h(
           'label',
-          { class: 'fld' },
-          h('span', { class: 'fld-l', text: $t('Money you can spend right now') }),
+          { class: 'rw-field' },
+          h('span', { class: 'rw-field__label', text: $t('Money you can spend right now') }),
           moneyInp({
             value: null,
             blank: true,
@@ -160,27 +164,27 @@ export function balancesModal() {
               sum();
             },
           }),
-          h('span', { class: 'fld-h', text: $t('Bank account plus cash.') }),
+          h('span', { class: 'rw-field__hint', text: $t('Bank account plus cash.') }),
         ),
     lines.length
       ? [
           h(
             'div',
-            { class: 'form-sec' },
+            { class: 'rw-form__section' },
             $t('Already paid?'),
             ' ',
             info($t('Tick what has already left your account.')),
           ),
           h(
             'div',
-            { class: 'fld' },
+            { class: 'rw-field' },
             h(
               'div',
-              { class: 'rows recon' },
+              { class: 'rw-list recon' },
               lines.map(e => {
                 const c = h('input', {
                   type: 'checkbox',
-                  class: 'check',
+                  class: 'rw-checkbox',
                   checked: done.has(e.key),
                   onchange: () => {
                     c.checked ? done.add(e.key) : done.delete(e.key);
@@ -190,21 +194,21 @@ export function balancesModal() {
                 });
                 return h(
                   'label',
-                  { class: 'row' },
+                  { class: 'rw-row' },
                   c,
                   h(
                     'span',
                     { class: 'grow' },
-                    h('span', { class: 't', text: e.label }),
+                    h('span', { class: 'rw-row__title', text: e.label }),
                     h('span', {
-                      class: 'd',
+                      class: 'rw-row__detail',
                       text: [e.date !== null ? D.label(e.date) : '', e.sub].filter(Boolean).join(' · '),
                     }),
                   ),
                   e.date !== null && e.date < today
-                    ? h('span', { class: 'chip warn', text: $t('overdue, paid?') })
+                    ? h('span', { ...chipClass('warn'), text: $t('overdue, paid?') })
                     : null,
-                  h('span', { class: 'amt', text: signed(e.amount) }),
+                  h('span', { class: 'rw-amount', text: signed(e.amount) }),
                 );
               }),
             ),
@@ -215,7 +219,7 @@ export function balancesModal() {
       ? [
           h(
             'div',
-            { class: 'form-sec' },
+            { class: 'rw-form__section' },
             $t('Still to spend from budgets'),
             ' ',
             info($t('What you still expect to spend. The rest is logged as one spend.')),
@@ -223,8 +227,8 @@ export function balancesModal() {
           budgets.map(e =>
             h(
               'label',
-              { class: 'fld half' },
-              h('span', { class: 'fld-l', text: e.label }),
+              { class: 'rw-field', 'data-span': 'half' },
+              h('span', { class: 'rw-field__label', text: e.label }),
               moneyInp({
                 value: left[e.id],
                 blank: true,
@@ -235,7 +239,7 @@ export function balancesModal() {
                 },
               }),
               h('span', {
-                class: 'fld-h',
+                class: 'rw-field__hint',
                 text: $t('{0} left of {1}', money(Math.max(0, e.budget.left)), money(e.budget.planned)),
               }),
             ),
@@ -284,7 +288,7 @@ export function balanceChip(month) {
   const checked = !!(month.fix && month.fix.d !== null);
   return h('button', {
     type: 'button',
-    class: 'chip balchip ' + (checked ? 'good' : 'warn'),
+    ...chipClass('balchip ' + (checked ? 'good' : 'warn')),
     title: $t('Update balances'),
     text: checked ? $t('Checked {0}', D.label(month.fix.d)) : $t('Not checked this month'),
     onclick: balancesModal,

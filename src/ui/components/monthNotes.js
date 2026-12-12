@@ -10,6 +10,7 @@ import { Store } from '../../state/store.js';
 import { btn } from './button.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
+import { noteClass } from './layout.js';
 
 /** Plain-words explanation of a real-balance snapshot for a month. */
 /** A month that ends below zero: offer the money that could cover it. Debit and cash are already what the plan spends, so savings come first, then credit cards. */
@@ -30,7 +31,7 @@ export function coverNote(m) {
   ];
   return h(
     'div',
-    { class: 'note warn', style: 'margin-bottom:10px' },
+    { ...noteClass('note warn'), style: 'margin-bottom:10px' },
     icon('alert'),
     h(
       'div',
@@ -102,7 +103,7 @@ export function fixNote(m) {
     { class: 'notes' },
     h(
       'div',
-      { class: 'note fixnote ' + (f.a ? 'info' : 'good') },
+      { ...noteClass('note fixnote ' + (f.a ? 'info' : 'good')) },
       icon(f.a ? 'info' : 'check'),
       h(
         'div',

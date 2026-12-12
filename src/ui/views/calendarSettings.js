@@ -13,6 +13,8 @@ import { card, segc } from '../components/layout.js';
 import { confirmModal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { h } from '../dom.js';
+import { Switch } from '../ds/Switch.jsx';
+import { ListGroup } from '../ds/ListGroup.jsx';
 
 /** The name of each setting, for the activity log. */
 const NAMES = () => ({
@@ -52,29 +54,27 @@ function save(change, focusKey) {
 const option = (label, hint, control) =>
   h(
     'div',
-    { class: 'row opt' },
+    { class: 'rw-row opt' },
     h(
       'div',
       { class: 'grow' },
-      h('div', { class: 't', text: label }),
-      hint ? h('div', { class: 'd', text: hint }) : null,
+      h('div', { class: 'rw-row__title', text: label }),
+      hint ? h('div', { class: 'rw-row__detail', text: hint }) : null,
     ),
     control,
   );
 
 /** An on/off switch. */
 const toggle = (focusKey, label, checked, onChange) =>
-  h(
-    'label',
-    { class: 'switch' },
-    h('input', {
+  h(Switch, {
+    input: h('input', {
       type: 'checkbox',
       checked,
       'aria-label': label,
       'data-focus': focusKey,
       onchange: event => onChange(event.target.checked),
     }),
-  );
+  });
 
 /** A tick box with its name, one tile of a grid of choices (the day menu). */
 const pick = (focusKey, label, checked, onChange) =>
@@ -83,7 +83,7 @@ const pick = (focusKey, label, checked, onChange) =>
     { class: 'cal-pick' },
     h('input', {
       type: 'checkbox',
-      class: 'check',
+      class: 'rw-checkbox',
       checked,
       'data-focus': focusKey,
       onchange: event => onChange(event.target.checked),
@@ -137,7 +137,7 @@ export function calendarSettingsCards() {
     ),
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       option(
         $t('Week starts on'),
         null,
@@ -215,7 +215,7 @@ export function calendarSettingsCards() {
     null,
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       option(
         $t('Show the calendar on the Overview'),
         null,
@@ -239,7 +239,7 @@ export function calendarSettingsCards() {
     null,
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       option(
         $t('Number on each day'),
         null,
@@ -267,7 +267,7 @@ export function calendarSettingsCards() {
     null,
     h(
       'div',
-      { class: 'rows' },
+      { class: 'rw-list' },
       option(
         $t('Use context menus'),
         menusHint(prefs),
@@ -276,7 +276,7 @@ export function calendarSettingsCards() {
     ),
     prefs.menus
       ? [
-          h('div', { class: 'grp-h', text: $t('Add on a day') }),
+          h(ListGroup, { title: $t('Add on a day') }),
           // a grid of tick boxes per section: eleven switches one under the other made the longest card of Settings
           addChoices().map(([title, choices]) =>
             h(
@@ -290,11 +290,11 @@ export function calendarSettingsCards() {
               ),
             ),
           ),
-          h('div', { class: 'grp-h', text: $t('Actions on a line') }),
+          h(ListGroup, { title: $t('Actions on a line') }),
           h(
             'div',
-            { class: 'rows' },
-            option($t('Edit'), $t('Always there.'), h('span', { class: 'chip', text: $t('Always') })),
+            { class: 'rw-list' },
+            option($t('Edit'), $t('Always there.'), h('span', { class: 'rw-chip', text: $t('Always') })),
             lineChoices().map(([key, label, hint]) =>
               option(
                 label,

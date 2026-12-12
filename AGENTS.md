@@ -27,10 +27,12 @@ The build writes two pages: `runway-money-planner.html`, the file to hand out, w
 | `npm test` | Unit tests for the core mechanics (plain Node, about a second). |
 | `npm run lint` | ESLint over `src`, the unit tests and `build/`. |
 | `npm run format` | Prettier over `src`, the unit tests and `build/`. |
+| `npm run palette` | Write `src/styles/tokens/palette.css` from `design/palette.json` (a unit test fails while it is out of date). |
 | `npm run check` | Lint, unit tests and build. Run this before every commit. |
 | `npm run test:regression` | Larger engine regression suite. Needs the private fixtures (see Tests). |
 | `npm run test:ui` | Every browser suite (Playwright; first run `npx playwright install chromium`). |
-| `npm run test:drive`, `test:qr`, `test:file`, `test:storage`, `test:pwa`, `test:overview` | One browser suite each: Drive sync against a fake Google, QR transfer between two pages, the data file, storage and migrations, the installable app, the Overview. |
+| `npm run test:drive`, `test:qr`, `test:file`, `test:storage`, `test:pwa`, `test:overview`, `test:ds` | One browser suite each: Drive sync against a fake Google, QR transfer between two pages, the data file, storage and migrations, the installable app, the Overview, the design system components. |
+| `npm run test:visual` | Screenshots of every page and the main overlays (light/dark, desktop/phone) compared with a baseline taken with `-- --update` on the starting commit (`docs/testing.md`). |
 | `npm run perf` | Performance probe on the test build: real plan, CPU slowed 4x; fails when a budget is exceeded (needs Playwright's Chromium). |
 | `npm run perf:calendar`, `perf:file` | The same for the calendar, and for writing the data file. |
 | `npm run lighthouse` | Lighthouse on the built page (downloads `lighthouse` through npx on first use; needs Playwright's Chromium). |
@@ -62,7 +64,7 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | An editing window (goal, loan, trip, bill, account, …) | `src/ui/modals/<name>.js` |
 | The menu, routing, rendering | `src/ui/app.js` |
 | Page addresses (`#/months/2026-12/days`), Back and Forward, Android's back button | `src/core/route.js` (pure: address ↔ view state), `src/ui/router.js` (history; `App.go` adds a step), `src/ui/overlayHistory.js` (windows, the bottom sheet and the phone menu close first) |
-| A shared widget (button, modal, form, picker, chart, toast) | `src/ui/components/<name>.js` |
+| A shared widget (modal, form, chart, toast) | `src/ui/components/<name>.js`; buttons, chips, fields, pickers, cards, rows, tabs, tables, menus, dialogs, the bottom sheet and toasts are design system components (`src/ui/ds/`), and the files in `components/` keep the names the pages call them by |
 | How a month is calculated | `src/logic/projection.js` |
 | Loan schedule, payoff planner | `src/logic/loans.js` |
 | Trip costs across a payday | `src/logic/trips.js` |
@@ -104,14 +106,17 @@ Imports only point **down**. Nothing outside `src/ui/` touches the page (three d
 | My calendar: own calendars, appointments, repeats, drafts (`plan.agenda`) | `src/models/agenda.js` (`normAgenda`), `src/logic/agenda.js`, `src/logic/occurrences.js`, `src/ui/views/agenda.js`, `src/ui/modals/appointment.js`; the activity log's sentences `src/state/agendaLog.js` |
 | Appointments whose money counts in the plan (`appt:<id>:<day>` lines) | the appointment block of `project()` in `src/logic/projection.js`; ticks follow edited days: `moveTicks` in `src/logic/agenda.js` |
 | Bill reminders (in the app, and the system's notifications while it is open) | `src/logic/reminders.js` (which, when) and `src/ui/reminders.js` (showing them) |
-| The calendar on phones: bottom sheet, swipes, hold-then-pull | `src/ui/components/sheet.js`, `src/ui/components/gestures.js`, `src/core/gesture.js` |
+| The calendar on phones: bottom sheet, swipes, hold-then-pull | `src/ui/ds/Sheet.jsx` (through `components/sheet.js`), `src/ui/components/gestures.js`, `src/core/gesture.js` |
 | Simulation (Monte Carlo of the months ahead, what-if scenarios) | `src/logic/sim/` (pure: fit, engine, backtest, risks), `src/models/sim.js` (`plan.sim`), `src/ui/views/simulation.js`, `SIMULATION.md`; loaded on demand: `src/services/lazySim.js` and `lazySimulation` in `vite.config.js` |
 | App lock: PIN, biometrics, encryption of the data on this device | `src/ui/lock.js` (screen and settings flow), `src/logic/lock.js` (rules), `src/services/pin.js` (hash, key, sealing), `src/services/biometric.js`, `src/services/lockConfig.js`, `src/ui/views/security.js` |
 | Money formatting and parsing | `src/core/format.js` |
 | The currency and formats a first plan starts with (from the browser language) | `src/core/locale.js` |
 | "New plan" in three steps, and the plan settings fields | `newPlanModal` and `planFields` in `src/ui/modals/settings.js` |
 | Translation machinery | `src/core/i18n.js` |
-| Colours, spacing, themes | `src/styles/tokens.css` |
+| Colours, spacing, themes | `design/palette.json` (colours, then `npm run palette`) and `src/styles/tokens/` (scale, semantic colours, density; old names in `legacy.css`) |
+| The design system (tokens, palette, components, page layout, JSX): the target every UI change moves towards | `DESIGN_SYSTEM.md`; migration steps in `docs/design-system-plan.md` |
+| Design system components (`Page` and the layout primitives, `Text`, `Icon`, `Button`, `IconButton`, `Chip`, `Amount`, `ProgressBar`, `StatusDot`, `Switch`, `Checkbox`, `Segmented`, the inputs, `MoneyInput`, `Select`, `MonthPicker`, `Field`; `Card`, `KpiTile`, `Row`, `List`, `ListGroup`, `EmptyState`, `Note`, `Tabs`, `Toolbar`, `DataTable`, `Legend`, `Menu`, `Popover`, `Dialog`, `Form`, `Sheet`, `Toast`, `SortableList`) | `src/ui/ds/` (one `.jsx` per component, exported from `index.js`; wrong props refused in dev and test by `assert.js`); styles in `src/styles/ds/`, base styles in `src/styles/base/`. The old helpers (`btn`, `chip`, `amt`, `bar`, `prow`, `segc`, `moneyInp`, `monthField`, `card`, `tile`, `row`, `empty`, `tabRow`, `listToolbar`, `dataTable`, `ctxMenu`, `popover`, `modal`, `confirmModal`, `formModal`, `toast`, `sortable`, `grip`) call them; a button, chip or note still built with `h()` takes `btnClass()` / `chipClass()` / `noteClass()` |
+| The design system catalogue (`#/ds`, development and test builds only) | `src/ui/ds/catalogue.jsx` |
 | Styles of a component | `src/styles/` (see `main.css` for the list and order) |
 | Data shapes for editor hints | `src/types.js` |
 
@@ -229,6 +234,10 @@ Add a method to `Actions` (`src/state/actions.js`) that calls `Store.commit(plan
 - Every file starts with a `@file` comment.
 - Every exported function has a JSDoc comment that says what it returns and, for money maths, **why** the rule is what it is.
 - Use the types in `src/types.js` in `@param` and `@returns`.
+- **Comments are JSDoc blocks (`/** … */`), never `//` blocks.** A function, constant or setting that needs explaining
+  gets a `/** */` above it, with `@param {Type} name` for every parameter, `@returns {Type}` (what it gives, not
+  how), and `@throws` when it throws on purpose. Explain a statement inside a function the same way, above that
+  statement. CSS keeps `/* */`.
 
 **Structure**
 
@@ -267,8 +276,20 @@ Add a method to `Actions` (`src/state/actions.js`) that calls `Store.commit(plan
 
 **Styles**
 
-- Use the tokens in `styles/tokens.css`; no hard-coded colours.
-- Class names are specific (`.tipbtn`, `.nowgrid`). Generic names such as `.info`, `.now` or `.empty` have caused collisions before.
+- Use the tokens in `styles/tokens/`; no hard-coded colours (`tests/unit/designTokens.test.js` fails on one).
+- The design system in `DESIGN_SYSTEM.md` is being introduced step by step: one palette file (`design/palette.json`),
+  `rem` spacing `--space-0` … `--space-9`, `rw-` components with a thin `Page` and layout primitives, views in JSX
+  compiled to `h()`. Until a part lands in the code, the current files above stay the reference; new work follows the
+  design system where its pieces exist.
+- **JSX.** A `.jsx` file is compiled by esbuild (Vite in the build, `tests/unit/helpers/jsx.js` in unit tests) into calls
+  to our own `h()` (`ui/dom.js`): no React, nothing added at run time, and text in braces is still set with
+  `textContent`. A tag that starts with a capital is a component: a function that gets its props and `children` and
+  returns an element. Import `h` (and `Fragment` for `<>…</>`) in every `.jsx` file. Imports name the extension
+  (`./info.jsx`). The `$t()` collector reads `.js` and `.jsx`.
+- **Palette.** Colours are chosen in `design/palette.json` (Radix scales by role); `npm run palette` writes
+  `src/styles/tokens/palette.css`. Never edit the generated file; `tests/unit/palette.test.js` checks it is current and
+  that every text colour stays readable in both themes.
+- Class names are specific (`.tipbtn`, `.lbar-search`). Generic names such as `.info`, `.now` or `.empty` have caused collisions before.
 
 ## Naming conventions you will meet
 
@@ -292,18 +313,27 @@ Some short names are part of stored data or of APIs used everywhere. They are st
 ```
 tests/
   unit/          simple, fast, no private data. Run on every change (npm test). helpers/ has a fake Google Drive,
-                 fake files and storage, and a fake service worker.
+                 fake files and storage, a fake service worker and a small fake DOM.
   regression/    large suites: the engine against real backups, and the browser suites (Playwright).
   fixtures/      test data. real*.json are real backups: ignored by git, never publish them.
 ```
 
-- **Unit tests** cover the mechanics: dates and pay periods, money parsing, loans, the month sum (ticks, budgets, corrections), trips across a payday, `normPlan`, backup round trips, records and migrations, merging, the store, the data file, Drive sync (against `helpers/fakeDrive.js`), QR frames and the installable app's worker. Keep them simple: one behaviour per test, made-up data, plain assertions. When a mechanic changes on purpose, change its test in the same commit.
+- **Unit tests** cover the mechanics: dates and pay periods, money parsing, loans, the month sum (ticks, budgets, corrections), trips across a payday, `normPlan`, backup round trips, records and migrations, merging, the store, the data file, Drive sync (against `helpers/fakeDrive.js`), QR frames, the installable app's worker, `h()` and the palette. Keep them simple: one behaviour per test, made-up data, plain assertions. When a mechanic changes on purpose, change its test in the same commit.
 - **Regression suites** compare against real backups and drive the built file in a browser. Run them before a release. They need `tests/fixtures/real*.json`.
 - Tests live outside `src/` and are never bundled. The only test hook inside `src/` is `debug.js`, which the normal build removes.
 
 ## Invariants (never break these)
 
 `auditChecks` in `src/logic/audit.js` lists the rules every projection must satisfy: balances carry over, a month is the sum of its lines, `now + todo = close`, money in and out match the lines, net worth is cash plus savings minus debt. They are shown on the Audit page and run in `tests/unit/review.test.js`. If you change the engine and one fails, the engine is wrong, not the rule.
+
+## Commits and branches
+
+- Branches: `feature/…`, `fix/…`, `docs/…`, `chore/…`. Never `claude/…`.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `docs:`,
+  `chore:`, `test:`, `refactor:`, `perf:`, `style:`, `build:`, an optional scope (`feat(ds): …`), a short summary in
+  the imperative, a body that says why.
+- No `Co-Authored-By` lines, for a human or an AI.
+- The design system plan (`docs/design-system-plan.md`) lands as **one commit per phase**.
 
 ## Definition of done
 

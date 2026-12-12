@@ -1,0 +1,5 @@
+/* Amount (DESIGN_SYSTEM.md §8.5): money; data-tone='good' for money coming in where the sign means something. Its
+   weight and alignment in a row are the row's (components.css). */
+.rw-amount[data-tone='good'] {
+  color: var(--color-good);
+}

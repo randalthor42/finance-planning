@@ -1,0 +1,66 @@
+/* Text roles (DESIGN_SYSTEM.md §4.6): one class per role, never size and weight combined by hand. `Text` (ui/ds)
+   writes them when no element of its own does. */
+.rw-t-display {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+}
+.rw-t-headline {
+  font-size: var(--fs-figure);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+}
+.rw-t-figure {
+  font-size: var(--fs-figure);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+  font-variant-numeric: tabular-nums;
+}
+.rw-t-figure-sm {
+  font-size: var(--fs-figure-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.rw-t-title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+}
+.rw-t-body {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+}
+.rw-t-strong {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+.rw-t-small {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-regular);
+}
+.rw-t-caption {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  color: var(--color-text-muted);
+}
+.rw-t-label {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  color: var(--color-text-muted);
+}
+/* any amount, count or date column: figures of one width, never broken over two lines */
+.rw-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* the page title is smaller on phones (§5.2) */
+@media (max-width: 56.25em) {
+  .rw-t-headline {
+    font-size: var(--fs-headline-sm);
+  }
+}

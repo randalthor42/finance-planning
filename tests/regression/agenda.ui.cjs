@@ -33,9 +33,9 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const dayN = s => pg.evaluate(s => D.parse(s), s);
   const cell = async s => cal.locator(`.cal-d[data-day="${await dayN(s)}"]`);
   const dialog = () => pg.locator('dialog[open]').last();
-  const menuItem = name => pg.locator('.mpop.menu [role="menuitem"]', { hasText: name }).first();
+  const menuItem = name => pg.locator('.rw-menu [role="menuitem"]', { hasText: name }).first();
   const countDrafts = () => pg.evaluate(() => Store.plan.agenda.drafts.items.length + Store.plan.agenda.drafts.trips.length);
-  const fill = async (label, value) => dialog().locator('.fld', { hasText: label }).first().locator('input').first().fill(value);
+  const fill = async (label, value) => dialog().locator('.rw-field', { hasText: label }).first().locator('input').first().fill(value);
 
   /* ---------- the page ---------- */
   // a page by its name, as a menu section and its tabs open it (App.go, which also asks before My calendar is left)
@@ -90,11 +90,11 @@ fs.mkdirSync(SHOTS, { recursive: true });
   const sumBefore = await cal.locator('.cal-sum').textContent();
   const endBefore = await pg.evaluate(() => Store.proj.summary.end);
   await (await cell('2026-11-20')).click({ button: 'right' });
-  ok((await pg.locator('.mpop.menu .menu-h', { hasText: 'Draft' }).count()) === 1, 'the day menu has a section of drafts');
+  ok((await pg.locator('.rw-menu .rw-menu__title', { hasText: 'Draft' }).count()) === 1, 'the day menu has a section of drafts');
   await menuItem('Spending').click();
   ok(/draft/i.test(await dialog().locator('h2').textContent()), 'the window says it is a draft');
   await fill('Description', 'New TV');
-  await dialog().locator('.fld', { hasText: 'Amount' }).first().locator('input').fill('800');
+  await dialog().locator('.rw-field', { hasText: 'Amount' }).first().locator('input').fill('800');
   await dialog().locator('button[type="submit"]').click();
   await dialog().waitFor({ state: 'detached' }).catch(() => {});
   const tv = (await cell('2026-11-20')).locator('.cal-e', { hasText: 'New TV' });
@@ -106,7 +106,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
   await (await cell('2026-11-27')).click({ button: 'right' });
   await menuItem('Trip').click();
-  await dialog().locator('input.inp').first().fill('Rome');
+  await dialog().locator('input.rw-input').first().fill('Rome');
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   await dialog().waitFor({ state: 'detached' }).catch(() => {});
   ok((await countDrafts()) === 2, 'a trip can be a draft too');
@@ -182,21 +182,21 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await (await cell('2026-11-25')).click({ button: 'right' });
   await menuItem('New appointment').click();
   await fill('What', 'Physio');
-  await dialog().locator('.fld', { hasText: 'Amount' }).first().locator('input').fill('45');
-  await dialog().locator('.fld', { hasText: 'Category' }).locator('select').selectOption('health');
+  await dialog().locator('.rw-field', { hasText: 'Amount' }).first().locator('input').fill('45');
+  await dialog().locator('.rw-field', { hasText: 'Category' }).locator('select').selectOption('health');
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   const physio = (await cell('2026-11-25')).locator('.cal-e', { hasText: 'Physio' });
   ok((await physio.getAttribute('class')).includes('tentative') && (await physio.textContent()).includes('45'), 'an appointment can cost money: a draft at first');
   ok((await pg.evaluate(() => Store.proj.summary.end)) === endNow, 'which counts for nothing yet');
   ok((await pg.locator('.agenda-drafts').textContent()).includes('3 drafts'), 'and is listed with the drafts');
   await physio.click();
-  await dialog().locator('.switch', { hasText: 'Count in my plan' }).click();
+  await dialog().locator('.rw-switch', { hasText: 'Count in my plan' }).click();
   await dialog().getByRole('button', { name: /^(Save|Done)$/ }).click();
   await dialog().waitFor({ state: 'detached' }).catch(() => {});
   ok((await pg.evaluate(() => Store.proj.summary.end)) === endNow - 45, 'switched on, it counts in the plan');
   ok(!(await (await cell('2026-11-25')).locator('.cal-e', { hasText: 'Physio' }).getAttribute('class')).includes('tentative'), 'and is drawn as certain');
   await pg.evaluate(() => { UI.mview = 'list'; App.go('months'); });
-  const line = pg.locator('.row', { hasText: 'Physio' });
+  const line = pg.locator('.rw-row', { hasText: 'Physio' });
   ok((await line.count()) === 1 && (await line.textContent()).includes('45'), 'the Month planner has it as a line of November');
   await line.click();
   ok((await dialog().locator('h2').textContent()) === 'Edit appointment', 'which opens the appointment');
@@ -206,8 +206,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   /* ---------- one day of a repeat ---------- */
   const swimOn = async d => (await cell(d)).locator('.cal-e', { hasText: /Swim|Pool/ });
   await (await swimOn('2026-11-10')).click();
-  ok((await dialog().locator('.fld', { hasText: 'Apply the changes to' }).count()) === 1, 'a day of a repeat asks what the changes are for');
-  ok((await dialog().locator('.fld', { hasText: 'Repeats' }).count()) === 0, 'this day only cannot repeat');
+  ok((await dialog().locator('.rw-field', { hasText: 'Apply the changes to' }).count()) === 1, 'a day of a repeat asks what the changes are for');
+  ok((await dialog().locator('.rw-field', { hasText: 'Repeats' }).count()) === 0, 'this day only cannot repeat');
   await dialog().locator('input[type="time"]').first().fill('19:00');
   await dialog().getByRole('button', { name: 'Save' }).click();
   ok((await (await swimOn('2026-11-10')).locator('.cal-tm').textContent()) === '19:00', 'this day only changes that day');
@@ -244,7 +244,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok((await cal.getAttribute('data-mode')) === 'mobile', 'a phone gets the compact month');
   ok((await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, 'nothing sticks out sideways');
   ok(
-    (await cal.locator('.cal-agenda .row', { hasText: 'Dentist' }).count()) === 1,
+    (await cal.locator('.cal-agenda .rw-row', { hasText: 'Dentist' }).count()) === 1,
     'the month list under the grid has the appointments',
   );
   await pg.screenshot({ path: path.join(SHOTS, 'agenda-phone.png'), fullPage: true });

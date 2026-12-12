@@ -10,7 +10,7 @@ import { normDB } from '../../models/db.js';
 import { normPlan } from '../../models/plan.js';
 import { backup } from '../../services/storage.js';
 import { Store } from '../../state/store.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { chip } from '../components/layout.js';
 import { modal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
@@ -94,8 +94,8 @@ export function importPreview(read, from = 'file') {
     const [badge, detail] = describe(s);
     return h(
       'div',
-      { class: 'row', 'data-merge': s.status },
-      h('div', { class: 'grow' }, h('div', { class: 't', text: s.name }), h('div', { class: 'd', text: detail })),
+      { class: 'rw-row', 'data-merge': s.status },
+      h('div', { class: 'grow' }, h('div', { class: 'rw-row__title', text: s.name }), h('div', { class: 'rw-row__detail', text: detail })),
       badge,
     );
   });
@@ -108,7 +108,7 @@ export function importPreview(read, from = 'file') {
           'Merge keeps the newest version of every entry from both sides: entries only here stay, entries only there are added. Or add its plans as separate copies and change nothing here.',
         ),
       }),
-      h('div', { class: 'rows', 'data-import-preview': '' }, lines),
+      h('div', { class: 'rw-list', 'data-import-preview': '' }, lines),
       merged.localChanged
         ? null
         : h('p', {
@@ -130,7 +130,7 @@ export function importPreview(read, from = 'file') {
       ),
       h('button', {
         type: 'button',
-        class: 'btn primary',
+        ...btnClass('primary'),
         text: $t('Merge'),
         disabled: !merged.localChanged,
         onclick: () => {

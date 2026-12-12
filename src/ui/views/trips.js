@@ -11,7 +11,7 @@ import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn, ibtn } from '../components/button.js';
-import { linkify } from '../components/info.js';
+import { linkify } from '../components/info.jsx';
 import {
   amt,
   bar,
@@ -37,6 +37,7 @@ import { applyQuery, isFiltered } from '../../logic/listQuery.js';
 import { designable } from '../components/designPages.js';
 import { isDesigning } from '../components/designGrid.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /**
  * How the plan copes with one trip: compares the plan with and without it.
@@ -233,7 +234,7 @@ V.trips = () => {
     });
     return t.kind === 'idea'
       ? null
-      : h('label', { class: 'switch inplan', title: $t('Count in my plan') }, c, h('span', { text: $t('In plan') }));
+      : h(Switch, { input: c, label: $t('In plan'), class: 'inplan', title: $t('Count in my plan') });
   };
   const details = (t, I) => () =>
     h(
@@ -241,7 +242,7 @@ V.trips = () => {
       null,
       h(
         'div',
-        { class: 'rows' },
+        { class: 'rw-list' },
         [...I.by]
           .sort((a, b) => a[0] - b[0])
           .map(([k, items]) =>
@@ -282,10 +283,10 @@ V.trips = () => {
     const bt = t.budget ? budgetTone(I.total, t.budget) : '';
     return h(
       'section',
-      { class: 'card tcard' + (t.on || t.kind === 'idea' ? '' : ' off') },
+      { class: 'rw-card tcard', 'data-tone': t.on || t.kind === 'idea' ? null : 'off' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           { class: 'grow', style: 'min-width:0' },
@@ -304,7 +305,7 @@ V.trips = () => {
       ),
       h(
         'div',
-        { class: 'tiles' },
+        { class: 'rw-tiles' },
         tile($t('Cost'), money(I.total)),
         tile($t('Budget'), t.budget ? money(t.budget) : '–'),
         t.budget

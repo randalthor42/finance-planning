@@ -1,0 +1,9 @@
+/* Checkbox and Tick (DESIGN_SYSTEM.md §8.9): the browser's own box, ticked in the good colour; a paid row's tick
+   steps back to muted (months.css). Its size for pointer and touch is in a11y.css. */
+.rw-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-good);
+  flex: none;
+  cursor: pointer;
+}

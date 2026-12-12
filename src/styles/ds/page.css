@@ -1,0 +1,47 @@
+/* Page (DESIGN_SYSTEM.md §7.1): the head of every page, with its tabs (Tabs, ui/ds/Tabs.jsx) under the title. */
+.rw-page__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.rw-page__subtitle {
+  color: var(--color-text-muted);
+  margin-top: var(--space-half);
+}
+.rw-page__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+@media (max-width: 56.25em) {
+  .rw-page__head {
+    align-items: flex-start;
+  }
+  .rw-page__actions {
+    width: 100%;
+  }
+}
+@media print {
+  .rw-page__actions {
+    display: none !important;
+  }
+}
+/* a page whose parts are tabs: the row is part of the head, under the title; on a phone it comes before the buttons,
+   which act on the tab that is chosen */
+.rw-page__head[data-tabs] > .rw-tabs {
+  flex-basis: 100%;
+  order: 3;
+  margin: var(--space-1) 0 0;
+}
+@media (max-width: 56.25em) {
+  .rw-page__head[data-tabs] > .rw-tabs {
+    order: 1;
+  }
+  .rw-page__head[data-tabs] > .rw-page__actions {
+    order: 2;
+  }
+}

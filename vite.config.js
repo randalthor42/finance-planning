@@ -8,9 +8,9 @@ import { TEXTS_FILE, pwa } from './build/pwa.js';
 import { loadApkConfig } from './build/apkConfig.js';
 import { apkSplash } from './build/apkSplash.js';
 
-/** Every text passed to $t() and every word passed to plural() in the source (for "Export language"). */
+/** Every text passed to $t() and every word passed to plural() in the source, .js and .jsx (for "Export language"). */
 function collectTexts() {
-  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.js') ? [path.join(dir, e.name)] : []));
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(dir, e.name)] : []));
   const keys = new Set(), words = new Set();
   for (const file of walk(path.resolve('src')).sort()) {
     if (file.includes(`${path.sep}vendor${path.sep}`)) continue;
@@ -158,4 +158,9 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'apk' ? [] : [namedCopy(hasGoogle(mode))]),
   ],
   build: { target: 'es2022', cssMinify: true, minify: 'esbuild' },
+  /**
+   * UI files may be written in JSX (.jsx): esbuild turns every tag into a call of our own h() (src/ui/dom.js), so the
+   * built page holds plain DOM calls, with no React and no runtime. Each .jsx file imports h (and Fragment if used).
+   */
+  esbuild: { jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment' },
 }));

@@ -23,7 +23,7 @@ import * as m18 from './ui/app.js';
 import * as m19 from './ui/components/button.js';
 import * as m20 from './ui/components/charts.js';
 import * as m21 from './ui/components/form.js';
-import * as m22 from './ui/components/info.js';
+import * as m22 from './ui/components/info.jsx';
 import * as m23 from './ui/components/layout.js';
 import * as m24 from './ui/components/modal.js';
 import * as m25 from './ui/components/moneyInput.js';
@@ -99,6 +99,7 @@ import * as m94 from './logic/reminders.js';
 import * as m95 from './services/pin.js';
 import * as m96 from './services/lockConfig.js';
 import * as m97 from './services/biometric.js';
+import * as ds from './ui/ds/index.js';
 
 export const expose = () =>
   Object.assign(
@@ -201,4 +202,6 @@ export const expose = () =>
     m95,
     m96,
     m97,
+    /** The design system's components under one name: spread on window, `Text` would hide the browser's own. */
+    { DS: ds },
   );

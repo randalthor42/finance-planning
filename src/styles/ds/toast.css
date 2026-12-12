@@ -1,0 +1,60 @@
+/* Toast (DESIGN_SYSTEM.md §8.31): a floating surface with a thick edge in the tone's colour and an icon to match;
+   it rises in over --dur-base. */
+.rw-toast {
+  --toast-tone: var(--color-good);
+  --toast-icon: var(--color-good);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-left: 4px solid var(--toast-tone);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-body);
+  animation: rw-toast-in var(--dur-base) ease-out;
+}
+.rw-toast[data-tone='accent'] {
+  --toast-tone: var(--color-accent);
+  --toast-icon: var(--color-accent-text);
+}
+.rw-toast[data-tone='bad'] {
+  --toast-tone: var(--color-bad);
+  --toast-icon: var(--color-bad);
+}
+.rw-toast > .rw-icon {
+  color: var(--toast-icon);
+}
+.rw-toast__action,
+.rw-toast__close {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+}
+.rw-toast__close {
+  text-decoration: none;
+  font-weight: var(--fw-regular);
+  color: var(--color-text-muted);
+  font-size: var(--fs-figure-sm);
+  line-height: 1;
+  padding: 0 var(--space-half);
+}
+@keyframes rw-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-toast {
+    animation: none;
+  }
+}

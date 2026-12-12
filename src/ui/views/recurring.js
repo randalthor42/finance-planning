@@ -9,10 +9,10 @@ import { CAT_NAME, EVERY } from '../../models/categories.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { info } from '../components/info.jsx';
 import { listState, listToolbar } from '../components/listToolbar.js';
 import { applyQuery, isFiltered } from '../../logic/listQuery.js';
-import { card, chip, designPage, empty, row } from '../components/layout.js';
+import { card, chip, designPage, empty, figureTone, row } from '../components/layout.js';
 import { designable } from '../components/designPages.js';
 import { grip, sortable } from '../components/sortable.js';
 import { h } from '../dom.js';
@@ -21,6 +21,7 @@ import { changeModal } from '../modals/change.js';
 import { recModal } from '../modals/recurring.js';
 import { curK } from '../state.js';
 import { V } from './registry.js';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 /** For something paid off in instalments (it has an end month): how many payments and how much are left. */
 function leftToPay(r) {
@@ -160,12 +161,12 @@ V.recurring = () => {
           .join(' · '),
         right: h(
           'div',
-          { class: 'amt' },
+          { class: 'rw-amount' },
           money(r.amount),
           notCounted
-            ? h('div', { class: 'd', text: $t('tracked, not counted') })
+            ? h('div', { class: 'rw-row__detail', text: $t('tracked, not counted') })
             : r.every > 1
-              ? h('div', { class: 'd', text: $t('≈ {0} a month', money(r.amount / r.every)) })
+              ? h('div', { class: 'rw-row__detail', text: $t('≈ {0} a month', money(r.amount / r.every)) })
               : null,
         ),
         onclick: () => recModal(list, r.id),
@@ -177,7 +178,7 @@ V.recurring = () => {
       });
     });
     totals[list] = total;
-    const box = h('div', { class: 'rows' }, els);
+    const box = h('div', { class: 'rw-list' }, els);
     if (canDrag) {
       sortable(box, '.srow', (a, b) => Actions.move(list, a, b), list);
     }
@@ -204,10 +205,10 @@ V.recurring = () => {
             box,
             h(
               'div',
-              { class: 'row', style: 'font-weight:650' },
+              { class: 'rw-row', style: 'font-weight:650' },
               h('span', { class: 'grow', text: inc ? $t('Total income per month') : $t('Total bills per month') }),
               tracked ? h('span', { class: 'muted', text: $t('without tracked budgets') }) : null,
-              h('span', { class: 'amt', text: money(total) }),
+              h('span', { class: 'rw-amount', text: money(total) }),
             ),
           ]
         : empty(
@@ -234,13 +235,7 @@ V.recurring = () => {
     title: label,
     w: 4,
     minW: 2,
-    el: h(
-      'div',
-      { class: 'kpi' },
-      h('div', { class: 'l', text: label }),
-      h('div', { class: 'v ' + valueClass, text: value }),
-      h('div', { class: 's', text: sub }),
-    ),
+    el: h(KpiTile, { label, value, sub, tone: figureTone(valueClass) }),
   });
   // The cards of the page, in their usual order: the three totals, then income above bills, each across the page
   // (income is short and bills are long, so side by side they never lined up). Design mode can move and resize them.

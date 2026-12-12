@@ -11,7 +11,7 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
-import { bar, card, cardDel, chip, designPage, empty, keep, tile } from '../components/layout.js';
+import { bar, card, cardDel, chip, designPage, empty, keep, noteClass, tile } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
@@ -19,6 +19,7 @@ import { loanModal } from '../modals/loan.js';
 import { UI, curK } from '../state.js';
 import { designable } from '../components/designPages.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 function payoffCard() {
   const plan = Store.plan;
@@ -93,8 +94,8 @@ function payoffCard() {
     null,
     h(
       'label',
-      { class: 'fld', style: 'max-width:240px;margin-bottom:10px' },
-      h('span', { class: 'fld-l', text: $t('Extra per month') }),
+      { class: 'rw-field', style: 'max-width:240px;margin-bottom:10px' },
+      h('span', { class: 'rw-field__label', text: $t('Extra per month') }),
       moneyInp({
         value: UI.payExtra,
         onInput: n => {
@@ -196,10 +197,10 @@ V.loans = () => {
       });
     return h(
       'section',
-      { class: 'card' },
+      { class: 'rw-card' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           null,
@@ -232,14 +233,14 @@ V.loans = () => {
         h(
           'div',
           { class: 'acts' },
-          h('label', { class: 'switch' }, sw),
+          h(Switch, { input: sw }),
           btn($t('Edit'), () => loanModal(L.id), 'sm', 'edit'),
           cardDel('loans', L.id),
         ),
       ),
       h(
         'div',
-        { class: 'tiles' },
+        { class: 'rw-tiles' },
         tile($t('Monthly payment'), money(c.pay)),
         tile($t('Left to pay, {0}', M.label(currentMonth)), money(owed)),
         tile($t('Paid off'), M.label(c.end)),
@@ -250,7 +251,7 @@ V.loans = () => {
       c.saved > 0
         ? h(
             'div',
-            { class: 'note good', style: 'margin-top:12px' },
+            { ...noteClass('note good'), style: 'margin-top:12px' },
             icon('check'),
             h('div', {
               class: 'grow',

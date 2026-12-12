@@ -607,11 +607,11 @@ Every user-facing text is written as `$t('English sentence {0}', value)`. The bu
 ## Accessibility
 
 Checked with axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on every page, light and dark, desktop and phone, and in the
-windows and the day sheet of the calendars; the result is held by `tests/unit/contrast.test.js` and
+windows and the day sheet of the calendars; the result is held by `tests/unit/palette.test.js` and
 `tests/regression/a11y.ui.cjs` (no extra dependency). What to keep in mind when adding to the app:
 
-- **Contrast.** Text colours are tokens that pass 4.5:1 on every surface (`--text`, `--muted`, `--faint`; checked
-  from `tokens.css` by the unit test). Something quieter is quieter by **colour, never by opacity**: opacity lowers the
+- **Contrast.** Text colours are tokens that pass 4.5:1 on every surface (`--color-text`, `--color-text-muted`, and
+  the status and accent text colours; checked from the generated palette by the unit test). Something quieter is quieter by **colour, never by opacity**: opacity lowers the
   contrast of the text inside (paid lines, days of the next month, switched-off cards, hidden chart series).
 - **A row that opens something** has a real button as its title, stretched over the row (`row()` in `layout.js`,
   `.row-go` in `a11y.css`). Never make a container a button when it holds other controls: a screen reader would not

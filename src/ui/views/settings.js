@@ -10,8 +10,8 @@ import { Drive } from '../../state/driveSync.js';
 import { Sync } from '../../state/fileSync.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
-import { btn, ibtn } from '../components/button.js';
-import { info } from '../components/info.js';
+import { btn, btnClass, ibtn } from '../components/button.js';
+import { info } from '../components/info.jsx';
 import { card, chip, row, segc, tabbedPage } from '../components/layout.js';
 import { designPages } from '../components/designPages.js';
 import { confirmModal } from '../components/modal.js';
@@ -26,6 +26,7 @@ import { reminderCards, securityCards } from './security.js';
 import { languageCard } from './language.js';
 import { storageCards } from './storageSettings.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
 
 /** Choices of the Appearance card, with the words the activity log uses for them. */
 const THEMES = () => [
@@ -43,10 +44,10 @@ const nameIn = (choices, value) => (choices.find(c => c[0] === value) || [value,
 const logRow = e =>
   h(
     'div',
-    { class: 'row' },
+    { class: 'rw-row' },
     h('span', { class: 'grow', text: maskMoney(e.text) }),
     h('span', {
-      class: 'd',
+      class: 'rw-row__detail',
       text: (d =>
         isNaN(d)
           ? ''
@@ -123,16 +124,21 @@ V.settings = () => {
   const tab = STABS.some(t => t[0] === UI.stab) ? UI.stab : 'general';
   const full = plans.length >= APP.maxPlans;
   const kv = (l, v) =>
-    h('div', { class: 'row' }, h('span', { class: 'grow muted', text: l }), h('span', { class: 'amt', text: v }));
+    h(
+      'div',
+      { class: 'rw-row' },
+      h('span', { class: 'grow muted', text: l }),
+      h('span', { class: 'rw-amount', text: v }),
+    );
   const opt = (label, hint, control) =>
     h(
       'div',
-      { class: 'row opt' },
+      { class: 'rw-row opt' },
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 't', text: label }),
-        hint ? h('div', { class: 'd', text: hint }) : null,
+        h('div', { class: 'rw-row__title', text: label }),
+        hint ? h('div', { class: 'rw-row__detail', text: hint }) : null,
       ),
       control,
     );
@@ -162,7 +168,7 @@ V.settings = () => {
         btn($t('Edit'), settingsModal, 'primary sm', 'edit'),
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           kv($t('Name'), plan.name),
           kv($t('First month'), M.label(M.parse(settings.startMonth), true)),
           kv($t('Months planned'), String(settings.horizon)),
@@ -198,7 +204,7 @@ V.settings = () => {
         null,
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           opt(
             $t('Theme'),
             null,
@@ -215,7 +221,7 @@ V.settings = () => {
           opt(
             $t('Autosave'),
             $t('Save changes in pop-ups as you type, with no Save button.'),
-            h('label', { class: 'switch' }, auto),
+            h(Switch, { input: auto }),
           ),
           // only when some page offers it (components/designPages.js); which ones is not spelled out, so new pages
           // can offer it without this text going out of date
@@ -225,7 +231,7 @@ V.settings = () => {
                 $t(
                   'Show the Design mode switch on pages whose cards can be arranged, to move the cards and change their size. Layouts you made stay as they are when it is off.',
                 ),
-                h('label', { class: 'switch' }, design),
+                h(Switch, { input: design }),
               )
             : null,
         ),
@@ -236,7 +242,7 @@ V.settings = () => {
         null,
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           kv($t('Search'), $t('Ctrl + K')),
           kv($t('Undo'), $t('Ctrl + Z')),
           kv($t('Redo'), $t('Ctrl + Y  or  Ctrl + Shift + Z')),
@@ -258,7 +264,7 @@ V.settings = () => {
         null,
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           plans.map(x =>
             row({
               title: x.name,
@@ -312,14 +318,14 @@ V.settings = () => {
           { class: 'acts', style: 'margin-top:12px' },
           h('button', {
             type: 'button',
-            class: 'btn sm',
+            ...btnClass('sm'),
             disabled: full,
             text: $t('New plan'),
             onclick: newPlanModal,
           }),
           h('button', {
             type: 'button',
-            class: 'btn sm',
+            ...btnClass('sm'),
             disabled: full,
             text: $t('Add the sample plan'),
             onclick: () => {
@@ -390,7 +396,7 @@ V.settings = () => {
         $t('What changed in this browser, newest first. It is not part of exported backups.'),
         db.log.length ? btn($t('Clear'), () => Store.clearLog(), 'sm ghost') : null,
         db.log.length
-          ? h('div', { class: 'rows', style: 'max-height:70vh;overflow:auto' }, db.log.slice().reverse().map(logRow))
+          ? h('div', { class: 'rw-list', style: 'max-height:70vh;overflow:auto' }, db.log.slice().reverse().map(logRow))
           : h('p', { class: 'muted', text: $t('Nothing yet. Every change you make is listed here.') }),
       ),
     ],

@@ -161,7 +161,7 @@ function serve() {
     ok((await badge(A).textContent()) === 'Choose a file', 'A: the menu asks to choose a file');
     await badge(A).click();
     ok((await A.page.locator('[role=tab][aria-selected=true]').textContent()) === 'Storage', 'A: it leads to Settings › Storage');
-    ok(await A.page.getByRole('checkbox', { name: 'Save to a file you choose' }).isChecked(), 'A: the switch is on');
+    ok(await A.page.getByRole('switch', { name: 'Save to a file you choose' }).isChecked(), 'A: the switch is on');
     ok((await A.page.locator('[data-file-status]').getAttribute('data-file-status')) === 'unlinked', 'A: no file chosen yet');
     await A.page.screenshot({ path: path.join(__dirname, 'shots', 'file-1-unlinked.png') });
 
@@ -179,7 +179,7 @@ function serve() {
     ok((await state(A)).status === 'ok', 'A: status ok');
     ok((await badge(A).textContent()) === 'Saved', 'A: the menu says Saved');
     ok((await A.page.locator('[data-file-status]').getAttribute('data-file-status')) === 'ok', 'A: settings shows Saving');
-    ok((await A.page.locator('.rows .amt', { hasText: FILE }).count()) === 1, 'A: settings shows the file name');
+    ok((await A.page.locator('.rw-list .rw-amount', { hasText: FILE }).count()) === 1, 'A: settings shows the file name');
     await A.page.screenshot({ path: path.join(__dirname, 'shots', 'file-2-linked.png') });
     const first = JSON.parse(await readDisk(A));
     ok(first.app === 'runway' && first.kind === 'data' && first.by === (await A.page.evaluate(() => Sync.device)), 'A: the file says what it is and who saved it');
@@ -254,9 +254,9 @@ function serve() {
     await B.page.evaluate(() => App.go('recurring'));
     await B.page.waitForFunction(() => Store.plan.bills.some(b => b.name === 'Piano lessons'), null, { timeout: 5000 });
     ok(await same(A, B), 'B: the change made on A appears on B (watcher)');
-    await B.page.locator('.row .t', { hasText: 'Piano lessons' }).first().waitFor();
+    await B.page.locator('.rw-row .rw-row__title', { hasText: 'Piano lessons' }).first().waitFor();
     ok(true, 'B: the page shows it without a reload');
-    ok((await B.page.locator('.toast', { hasText: 'Loaded changes from ' + FILE }).count()) >= 1, 'B: a message says where it came from');
+    ok((await B.page.locator('.rw-toast', { hasText: 'Loaded changes from ' + FILE }).count()) >= 1, 'B: a message says where it came from');
     await B.page.screenshot({ path: path.join(__dirname, 'shots', 'file-3-device-b.png') });
 
     // B changes → the file → A (back in view: the focus event)
@@ -335,27 +335,27 @@ function serve() {
 
     // ------------------------------------------------------------------------------------ the switch
     await goStorage(A);
-    await A.page.getByRole('checkbox', { name: 'Save to a file you choose' }).uncheck();
+    await A.page.getByRole('switch', { name: 'Save to a file you choose' }).uncheck();
     ok((await A.page.evaluate(() => [Sync.status, Store.db.fileSync].join())) === 'off,false', 'A: turned off');
     ok((await A.page.locator('[data-file-status]').count()) === 0, 'A: no file details while off');
     const offBefore = await readDisk(A);
     await A.page.evaluate(() => Actions.save('bills', { id: 'whileoff1', name: 'Made while off', amount: 8 }));
     await A.page.waitForTimeout(450);
     ok((await readDisk(A)) === offBefore, 'A: off: the file is not written');
-    await A.page.getByRole('checkbox', { name: 'Save to a file you choose' }).check();
+    await A.page.getByRole('switch', { name: 'Save to a file you choose' }).check();
     await A.page.waitForFunction(() => Sync.status === 'ok');
     ok((await synced(A)) && (await readDisk(A)).includes('Made while off'), 'A: on again: it catches up with the same file');
 
     // following other devices can be turned off (and back on)
     await B.page.evaluate(() => App.go('settings', { stab: 'storage' }));
-    await B.page.getByRole('checkbox', { name: 'Load changes from other devices' }).uncheck();
+    await B.page.getByRole('switch', { name: 'Load changes from other devices' }).uncheck();
     await A.page.evaluate(() => Actions.save('bills', { id: 'notwatched', name: 'Not followed', amount: 9 }));
     await synced(A);
     await cloud(A, B);
     await focus(B);
     await B.page.waitForTimeout(600);
     ok(!(await bills(B)).includes('Not followed'), 'B: not following: the change is not loaded');
-    await B.page.getByRole('checkbox', { name: 'Load changes from other devices' }).check();
+    await B.page.getByRole('switch', { name: 'Load changes from other devices' }).check();
     await focus(B);
     await B.page.waitForFunction(() => Store.plan.bills.some(b => b.name === 'Not followed'));
     ok(await same(A, B), 'B: following again: it is loaded');
@@ -403,7 +403,7 @@ function serve() {
     await C.page.getByText('Look around with a sample plan').click();
     ok((await badge(C).textContent()) === 'Saved', 'C: the menu says Saved (in the browser)');
     await goStorage(C);
-    ok((await C.page.locator('.note', { hasText: 'This browser cannot save to a file you choose' }).count()) === 1, 'C: Settings explains why');
+    ok((await C.page.locator('.rw-note', { hasText: 'This browser cannot save to a file you choose' }).count()) === 1, 'C: Settings explains why');
     await C.page.screenshot({ path: path.join(__dirname, 'shots', 'file-7-unsupported.png') });
     await C.page.evaluate(() => Actions.save('bills', { id: 'cbill', name: 'Works anyway', amount: 1 }));
     await C.page.waitForTimeout(50);
@@ -440,7 +440,7 @@ function serve() {
     // ------------------------------------------------------------------------------- on a phone-sized screen
     await A.page.setViewportSize({ width: 390, height: 800 });
     await goStorage(A);
-    await A.page.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
+    await A.page.evaluate(() => document.querySelectorAll('.rw-toast').forEach(t => t.remove()));
     await A.page.waitForTimeout(350); // the menu drawer's slide
     const overflow = await A.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(overflow <= 1, 'phone width: Settings › Storage fits (overflow ' + overflow + ')');
@@ -464,7 +464,7 @@ function serve() {
     ok(false, 'stopped: ' + (e && e.message ? e.message.split('\n')[0] : e));
     for (const d of devices) {
       const info = await d.page
-        .evaluate(() => ({ status: Sync.status, error: Sync.error, toasts: [...document.querySelectorAll('.toast')].map(t => t.textContent) }))
+        .evaluate(() => ({ status: Sync.status, error: Sync.error, toasts: [...document.querySelectorAll('.rw-toast')].map(t => t.textContent) }))
         .catch(() => null);
       console.log(d.name, JSON.stringify(info));
     }

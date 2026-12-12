@@ -1,0 +1,45 @@
+/* Old token names (DESIGN_SYSTEM.md §15), pointing at the new ones so no rule had to change at once. Each goes when
+   the last rule using it moves to the new name; the file goes in Phase 9. */
+:root {
+  --bg: var(--color-canvas);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-recessed);
+  --surface-3: var(--color-sunken);
+  --text: var(--color-text);
+  /* --muted and --faint were one step apart and hard to tell from each other (DESIGN_SYSTEM.md §4.2): one now */
+  --muted: var(--color-text-muted);
+  --faint: var(--color-text-muted);
+  --line: var(--color-border);
+  --line-2: var(--color-border-strong);
+  --disabled: var(--color-text-disabled);
+  /* the knob of a switch, on --line-2 (off) and on --accent (on) */
+  --knob: var(--color-white);
+  --accent: var(--color-accent);
+  --accent-ink: var(--accent-contrast);
+  --accent-soft: var(--color-accent-soft);
+  --good: var(--color-good);
+  --good-soft: var(--color-good-soft);
+  --bad: var(--color-bad);
+  --bad-soft: var(--color-bad-soft);
+  --warn: var(--color-warn);
+  --warn-soft: var(--color-warn-soft);
+  --warn-tint: var(--warn-2); /* a calendar day under the cushion, and its edge */
+  --warn-edge: var(--warn-6);
+  --bad-tint: var(--bad-2); /* a calendar day below zero, and its edge */
+  --bad-edge: var(--bad-6);
+  --s-cash: var(--chart-cash);
+  --s-save: var(--chart-save);
+  --s-debt: var(--chart-debt);
+  --s-trip: var(--chart-trip); /* calendar: trips and events */
+  --s-wish: var(--chart-wish); /* calendar: wishlist */
+  --shadow: var(--shadow-rest);
+  --shadow-lg: var(--shadow-float);
+  --scrim: var(--color-scrim);
+  --r: var(--radius-lg);
+  --r-sm: var(--radius-md);
+  --topbar-h: var(--size-topbar);
+  --minibar-h: var(--size-minibar);
+}
+:root[data-theme='dark'] {
+  --knob: var(--gray-12);
+}

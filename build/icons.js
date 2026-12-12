@@ -19,7 +19,7 @@ export const LOGO = {
   width: 2.6,
 };
 /** The square's colour: the app's accent. */
-export const ACCENT = '#2457d6';
+export const ACCENT = '#3e63dd';
 /** The line's colour. */
 export const INK = '#ffffff';
 

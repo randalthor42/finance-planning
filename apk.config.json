@@ -9,7 +9,7 @@
 
   "icon": {
     "image": null,
-    "background": "#2457d6",
+    "background": "#3e63dd",
     "foreground": "#ffffff",
     "monochrome": true
   },
@@ -23,7 +23,7 @@
     "textColor": { "light": "#10151c", "dark": "#e8edf3" },
     "taglineColor": { "light": "#5b6573", "dark": "#94a0ae" },
     "loader": "bar",
-    "loaderColor": { "light": "#2457d6", "dark": "#7aa2ff" },
+    "loaderColor": { "light": "#3e63dd", "dark": "#9eb1ff" },
     "minDuration": 700,
     "fade": 350
   },

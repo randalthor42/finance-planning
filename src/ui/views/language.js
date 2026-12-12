@@ -142,7 +142,7 @@ export function langPicker() {
     POP && POP.anchor === b
       ? closePop()
       : popover(b, $t('Language'), pop => {
-          pop.classList.add('menu');
+          pop.classList.add('rw-menu');
           pop.append(
             ...all.map(l =>
               h(
@@ -150,7 +150,8 @@ export function langPicker() {
                 {
                   type: 'button',
                   role: 'menuitem',
-                  class: l.code === I18N.lang ? 'on' : '',
+                  class: 'rw-menu__item',
+                  'data-current': l.code === I18N.lang ? 'true' : null,
                   onclick: () => useLanguage(l),
                 },
                 flag(l.flag),

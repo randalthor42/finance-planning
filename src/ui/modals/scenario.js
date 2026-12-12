@@ -34,10 +34,10 @@ export function scenarioModal(current, created) {
   const s = current
     ? JSON.parse(JSON.stringify(current))
     : { id: uid(), name: '', changes: [{ kind: 'income', amount: 0, percent: -10, from: M.key(nowK()), goal: null }] };
-  const err = h('div', { class: 'form-err', role: 'alert' });
+  const err = h('div', { class: 'rw-form__error', role: 'alert' });
   const rows = h('div', { class: 'sim-changes' });
   const name = h('input', {
-    class: 'inp',
+    class: 'rw-input',
     type: 'text',
     maxlength: 60,
     value: s.name,
@@ -54,7 +54,7 @@ export function scenarioModal(current, created) {
         const kind = h(
           'select',
           {
-            class: 'inp',
+            class: 'rw-input',
             'aria-label': $t('Change'),
             onchange: () => {
               c.kind = kind.value;
@@ -69,7 +69,7 @@ export function scenarioModal(current, created) {
                 'label',
                 { class: 'sim-pct' },
                 h('input', {
-                  class: 'inp num',
+                  class: 'rw-input num',
                   type: 'number',
                   step: 1,
                   min: -100,
@@ -95,7 +95,7 @@ export function scenarioModal(current, created) {
             ? h(
                 'select',
                 {
-                  class: 'inp',
+                  class: 'rw-input',
                   'aria-label': $t('Into'),
                   onchange: e => {
                     c.goal = e.target.value || null;
@@ -155,12 +155,12 @@ export function scenarioModal(current, created) {
     err,
     body: h(
       'div',
-      { class: 'form' },
-      h('label', { class: 'fld' }, h('span', { class: 'fld-l', text: $t('Name') }), name),
+      { class: 'rw-form' },
+      h('label', { class: 'rw-field' }, h('span', { class: 'rw-field__label', text: $t('Name') }), name),
       h(
         'div',
-        { class: 'fld' },
-        h('span', { class: 'fld-l', text: $t('Changes') }),
+        { class: 'rw-field' },
+        h('span', { class: 'rw-field__label', text: $t('Changes') }),
         rows,
         s.changes.length < 8
           ? btn(
@@ -174,7 +174,7 @@ export function scenarioModal(current, created) {
             )
           : null,
         h('span', {
-          class: 'fld-h',
+          class: 'rw-field__hint',
           text: $t('Your plan does not change: the simulation runs with and without these, side by side.'),
         }),
       ),

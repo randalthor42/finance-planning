@@ -9,12 +9,12 @@ import { CAT_NAME } from '../../models/categories.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
-import { btn, ibtn } from '../components/button.js';
+import { btn, btnClass, ibtn } from '../components/button.js';
 import { calendar } from '../components/calendar.js';
 import { dayBalances, quiet } from '../../logic/calendar.js';
 import { planCalendar } from '../components/calendarData.js';
-import { info } from '../components/info.js';
-import { amt, bar, budgetText, card, chip, empty, page, row, segc } from '../components/layout.js';
+import { info } from '../components/info.jsx';
+import { amt, bar, budgetText, card, chip, empty, noteClass, page, row, segc } from '../components/layout.js';
 import { moneyInp } from '../components/moneyInput.js';
 import { coverNote, fixNote } from '../components/monthNotes.js';
 import { ctxMenu } from '../components/popover.js';
@@ -33,6 +33,7 @@ import { tripModal } from '../modals/trip.js';
 import { UI, monthAt, nowK, rangeLabel, selK } from '../state.js';
 import { FTABS, forecastCloses, forecastInputs } from './forecast.js';
 import { V } from './registry.js';
+import { ListGroup } from '../ds/ListGroup.jsx';
 
 /** ‹ This month › as one control. At the first or last month the arrow is disabled, not hidden, so nothing shifts. */
 function monthNav(k, summary) {
@@ -166,7 +167,7 @@ V.months = () => {
   const overlayBanner = overlay
     ? h(
         'div',
-        { class: 'note info mp-note' },
+        { ...noteClass('note info mp-note') },
         icon('info'),
         h(
           'div',
@@ -186,7 +187,7 @@ V.months = () => {
             h(
               'select',
               {
-                class: 'inp sm mp-auto',
+                class: 'rw-input mp-auto',
                 'aria-label': $t('Forecast to show'),
                 onchange: event => {
                   UI.overlay = event.target.value;
@@ -256,7 +257,7 @@ V.months = () => {
           h(
             'b',
             { text: M.label(x.k) },
-            x.k === now ? h('span', { class: 'strip-now', text: $t('this month') }) : null,
+            x.k === now ? h('span', { class: 'rw-visually-hidden', text: $t('this month') }) : null,
           ),
           h('span', { text: compact(shownClose(x)) }),
         ),
@@ -301,7 +302,7 @@ V.months = () => {
       'button',
       {
         type: 'button',
-        class: 'btn icon ghost sm',
+        ...btnClass('icon ghost sm'),
         'aria-label': $t('Actions for {0}', e.label),
         'aria-haspopup': 'menu',
         title: $t('More actions'),
@@ -331,7 +332,7 @@ V.months = () => {
         ? null
         : h('input', {
             type: 'checkbox',
-            class: 'check',
+            class: 'rw-checkbox',
             checked: e.paid,
             disabled: !!e.of,
             'aria-label': e.amount > 0 ? $t('Received: {0}', e.label) : $t('Paid: {0}', e.label),
@@ -499,35 +500,23 @@ V.months = () => {
       const paidCount = ticks.filter(e => e.paid).length;
       const allTicked = ticks.length > 0 && paidCount === ticks.length;
       body.push(
-        h(
-          'button',
-          {
-            type: 'button',
-            'data-fk': 'grp:' + g,
-            class: 'grp-h grp-toggle' + (isClosed ? ' closed' : ''),
-            'aria-expanded': String(!isClosed),
-            title: isClosed ? $t('Show the lines') : $t('Hide the lines'),
-            onclick: () => {
-              if (isClosed) {
-                UI.closedGroups.delete(g);
-              } else {
-                UI.closedGroups.add(g);
-              }
-              App.render();
-            },
+        h(ListGroup, {
+          title: label,
+          /** a correction is always one paid line, so a count would only add noise there */
+          count: g === 'adjust' || !ticks.length ? null : tickCountText(g, paidCount, ticks.length),
+          allDone: allTicked,
+          open: !isClosed,
+          trailing: h('span', { class: 'num', text: signed(es.reduce((a, e) => a + e.amount, 0)) }),
+          attrs: { 'data-fk': 'grp:' + g, title: isClosed ? $t('Show the lines') : $t('Hide the lines') },
+          onToggle: () => {
+            if (isClosed) {
+              UI.closedGroups.delete(g);
+            } else {
+              UI.closedGroups.add(g);
+            }
+            App.render();
           },
-          icon('right'),
-          h('span', { text: label }),
-          // a correction is always one paid line, so a count would only add noise there
-          g === 'adjust' || !ticks.length
-            ? null
-            : h('span', {
-                class: 'grp-n' + (allTicked ? ' all' : ''),
-                text: tickCountText(g, paidCount, ticks.length),
-              }),
-          h('span', { class: 'grow' }),
-          h('span', { class: 'num', text: signed(es.reduce((a, e) => a + e.amount, 0)) }),
-        ),
+        }),
       );
       if (isClosed) {
         continue;
@@ -535,7 +524,7 @@ V.months = () => {
       body.push(
         h(
           'div',
-          { class: 'rows' },
+          { class: 'rw-list' },
           tops.map(e => [
             line(e, true),
             e.budget
@@ -624,7 +613,7 @@ V.months = () => {
     body.unshift(
       h(
         'div',
-        { class: 'note mp-note ' + (low < 0 ? 'bad' : 'info') },
+        { ...noteClass('note mp-note ' + (low < 0 ? 'bad' : 'info')) },
         icon(low < 0 ? 'alert' : 'info'),
         h('div', {
           class: 'grow',
@@ -654,7 +643,7 @@ V.months = () => {
   const position = monthPosition(m, Store.day);
   const endCls = m.status === 'neg' ? 'bad' : m.status === 'tight' ? 'warn' : '';
   const note = h('textarea', {
-    class: 'inp',
+    class: 'rw-input',
     maxlength: 600,
     placeholder: $t('Anything to remember about this month…'),
     'aria-label': $t('Notes'),
@@ -865,13 +854,13 @@ V.months = () => {
                 return h(
                   'div',
                   {
-                    class: 'prow click',
+                    class: 'rw-progress-row click',
                     title: open ? $t('Log a spend') : $t('Adjust this month'),
                     oncontextmenu: event => ctxMenu(event, budgetActions(e)),
                   },
                   h(
                     'div',
-                    { class: 'top' },
+                    { class: 'rw-progress-row__top' },
                     h(
                       'span',
                       null,

@@ -4,10 +4,10 @@
 html.locked #app,
 html.locked #toasts,
 html.locked .skip,
-html.locked .sheet,
-html.locked .sheet-scrim,
-html.locked .mpop,
-html.locked dialog.modal {
+html.locked .rw-sheet,
+html.locked .rw-sheet__scrim,
+html.locked .rw-popover,
+html.locked dialog.rw-dialog {
   visibility: hidden;
 }
 dialog.lockscreen {
@@ -31,9 +31,9 @@ dialog.lockscreen::backdrop {
 }
 .lock-in {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   width: min(360px, 92vw);
-  padding: 24px;
+  padding: var(--space-5);
   text-align: center;
 }
 .lock-in h2 {
@@ -42,11 +42,11 @@ dialog.lockscreen::backdrop {
 .lock-logo {
   width: 56px;
   height: 56px;
-  margin: 0 auto 4px;
+  margin: 0 auto var(--space-1);
 }
 .lock-form {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .lock-pin {
   flex: 1;
@@ -59,34 +59,34 @@ dialog.lockscreen::backdrop {
   min-height: 1.4em;
   margin: 0;
   color: var(--bad);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 .lock-forgot {
   text-align: left;
   font-size: var(--fs-body);
 }
 .lock-forgot summary {
-  color: var(--accent);
+  color: var(--color-accent-text);
   cursor: pointer;
 }
 .lock-erase {
   display: grid;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 .switch-row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
 }
 .lock-note {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   align-items: flex-start;
 }
 .pin-inp {
   letter-spacing: 0.2em;
 }
 /* a payment whose day passed without a tick */
-.row.overdue .t {
+.rw-row.overdue .rw-row__title {
   color: var(--bad);
 }

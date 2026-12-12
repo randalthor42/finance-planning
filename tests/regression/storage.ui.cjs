@@ -43,7 +43,7 @@ const ok = (cond, msg) => {
     await page.goto(base + 'sw.js');
     await page.evaluate(d => localStorage.setItem('runway.db.v1', d), v6);
     await page.goto(base);
-    await page.locator('.kpi').first().waitFor();
+    await page.locator('.rw-kpi').first().waitFor();
     await page.evaluate(() => Store.migrated);
     ok(await page.evaluate(() => I18N.all === null && !I18N.loading), 'start: the texts to translate are not loaded (not part of the page’s code)');
 
@@ -76,7 +76,7 @@ const ok = (cond, msg) => {
       return Object.keys(before.plans).every(id => JSON.stringify(strip(normPlan(before.plans[id]))) === JSON.stringify(strip(Store.db.plans[id])));
     }, v6);
     ok(same, 'migration: every plan keeps all its data');
-    ok((await page.locator('.kpi').count()) === 4, 'the app shows the plan as before');
+    ok((await page.locator('.rw-kpi').count()) === 4, 'the app shows the plan as before');
 
     // ------------------------------------------------------------------------------------------- device id
     const device = await page.evaluate(async () => [await kv.get('deviceId'), localStorage.getItem('runway.device'), Store.deviceId]);
@@ -115,7 +115,7 @@ const ok = (cond, msg) => {
 
     // a reload: the same device, nothing migrated or backed up again, the index already current
     await page.reload();
-    await page.locator('.kpi').first().waitFor();
+    await page.locator('.rw-kpi').first().waitFor();
     const again = await page.evaluate(async () => {
       await Store.migrated;
       const current = await Promise.all(Object.values(Store.db.plans).map(p => records.current(p.id, p.updatedAt)));

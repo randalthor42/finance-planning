@@ -31,6 +31,8 @@ import { btn } from './button.js';
 import { isDesignable, pageName } from './designPages.js';
 import { confirmModal } from './modal.js';
 import { closePop, popover } from './popover.js';
+import { Switch } from '../ds/Switch.jsx';
+import { noteClass } from './layout.js';
 
 /**
  * One card of a design grid.
@@ -143,12 +145,13 @@ export function designToggle(key) {
       }
     },
   });
-  return h(
-    'label',
-    { class: 'switch dg-toggle', 'data-design-toggle': key, title: $t('Move the cards and change their size') },
-    box,
-    h('span', { text: $t('Design mode') }),
-  );
+  return h(Switch, {
+    input: box,
+    label: $t('Design mode'),
+    class: 'dg-toggle',
+    title: $t('Move the cards and change their size'),
+    attrs: { 'data-design-toggle': key },
+  });
 }
 
 /** Saves the layout `key` of page `page` and draws the page again. Written down in the log, like every change. */
@@ -199,7 +202,7 @@ export function designGrid(key, cards, { cols = GRID_COLS, layoutKey = key, orde
     }
     if (later && c.lazy) {
       const spot = h('section', {
-        class: 'card dg-wait',
+        class: 'rw-card dg-wait',
         'aria-busy': 'true',
         style: `min-height:${c.reserve || 300}px`,
       });
@@ -294,9 +297,9 @@ export function designGrid(key, cards, { cols = GRID_COLS, layoutKey = key, orde
       });
     popover(anchor, $t('Size of “{0}”', spec.title), pop => {
       pop.classList.add('dg-pop');
-      pop.append(h('div', { class: 'mpop-h', text: spec.title }), sizePicker(spec, c, cols, choose));
+      pop.append(h('div', { class: 'rw-popover__title', text: spec.title }), sizePicker(spec, c, cols, choose));
     });
-    const current = document.querySelector('.mpop .dg-sizer [aria-pressed="true"]');
+    const current = document.querySelector('.rw-popover .dg-sizer [aria-pressed="true"]');
     if (current) {
       current.focus();
     }
@@ -614,7 +617,7 @@ export function designGrid(key, cards, { cols = GRID_COLS, layoutKey = key, orde
   wrap.append(
     h(
       'div',
-      { class: 'dg-bar note info' },
+      { ...noteClass('dg-bar note info') },
       icon('info'),
       h('div', {
         class: 'grow',
@@ -626,7 +629,7 @@ export function designGrid(key, cards, { cols = GRID_COLS, layoutKey = key, orde
       resetBtn,
     ),
     h('p', {
-      class: 'dg-narrow note warn',
+      ...noteClass('dg-narrow note warn'),
       text: $t('The window is too narrow to arrange the cards. Make it wider, or use a larger screen.'),
     }),
     grid,
@@ -712,10 +715,10 @@ function designCell(spec) {
     spec.el ||
     h(
       'section',
-      { class: 'card dg-standin' },
+      { class: 'rw-card dg-standin' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           null,

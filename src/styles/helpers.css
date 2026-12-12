@@ -1,0 +1,23 @@
+/* The old text helpers (.num, .muted, .small, .tiny, .good, .bad, .warn). They stay in the pages layer, where they
+   were, so no page rule starts or stops beating them; Phase 7 replaces them with the text roles (base/type.css). */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: var(--fs-small);
+}
+.tiny {
+  font-size: var(--fs-caption);
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--bad);
+}
+.warn {
+  color: var(--warn);
+}

@@ -9,12 +9,14 @@ import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
 import { sparkline } from '../components/charts.js';
 import { dataTable } from '../components/dataTable.js';
-import { bar, card, cardDel, chip, empty, keep, page, tile } from '../components/layout.js';
+import { bar, card, cardDel, chip, empty, keep, noteClass, page, tile } from '../components/layout.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { goalModal } from '../modals/goal.js';
 import { curK, monthAt } from '../state.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 /** The same switch as on trips, loans and the wishlist: count this goal in the plan, or keep it as an idea. */
 function planSwitch(goal) {
@@ -24,7 +26,7 @@ function planSwitch(goal) {
     'aria-label': $t('Count in my plan'),
     onchange: () => Actions.toggle('goals', goal.id, input.checked),
   });
-  return h('label', { class: 'switch', title: $t('Count in my plan') }, input);
+  return h(Switch, { input, title: $t('Count in my plan') });
 }
 
 V.goals = () => {
@@ -66,10 +68,10 @@ V.goals = () => {
       });
     return h(
       'section',
-      { class: 'card' + (G.on ? '' : ' off') },
+      { class: 'rw-card', 'data-tone': G.on ? null : 'off' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           null,
@@ -109,7 +111,7 @@ V.goals = () => {
       sparkline(g.series, G.target),
       h(
         'div',
-        { class: 'tiles' },
+        { class: 'rw-tiles' },
         tile($t('Saved now'), money(now)),
         G.target ? tile($t('Target'), money(G.target), '', by !== null ? $t('by {0}', M.label(by)) : null) : null,
         G.target
@@ -125,7 +127,7 @@ V.goals = () => {
       late
         ? h(
             'div',
-            { class: 'note warn' },
+            { ...noteClass('note warn') },
             icon('alert'),
             h('div', {
               class: 'grow',
@@ -156,27 +158,17 @@ V.goals = () => {
           h(
             'div',
             { class: 'kpis' },
-            h(
-              'div',
-              { class: 'kpi' },
-              h('div', { class: 'l', text: $t('Saved in total') }),
-              h('div', { class: 'v', text: money(totalNow) }),
-              h('div', { class: 's', text: $t('as of {0}', M.label(curK())) }),
-            ),
-            h(
-              'div',
-              { class: 'kpi' },
-              h('div', { class: 'l', text: $t('Going into savings this month') }),
-              h('div', { class: 'v', text: money(monthly) }),
-              h('div', { class: 's', text: plural(plan.goals.length, 'goal') }),
-            ),
-            h(
-              'div',
-              { class: 'kpi' },
-              h('div', { class: 'l', text: $t('Saved at the end of the plan') }),
-              h('div', { class: 'v', text: money(projection.months[summary.n - 1].savings) }),
-              h('div', { class: 's', text: M.label(summary.endK) }),
-            ),
+            h(KpiTile, { label: $t('Saved in total'), value: money(totalNow), sub: $t('as of {0}', M.label(curK())) }),
+            h(KpiTile, {
+              label: $t('Going into savings this month'),
+              value: money(monthly),
+              sub: plural(plan.goals.length, 'goal'),
+            }),
+            h(KpiTile, {
+              label: $t('Saved at the end of the plan'),
+              value: money(projection.months[summary.n - 1].savings),
+              sub: M.label(summary.endK),
+            }),
           ),
           h('div', { class: 'cols' }, cards),
         ]

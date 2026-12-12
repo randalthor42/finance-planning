@@ -8,7 +8,7 @@ import { CATS, INCATS, SHIFTS } from '../../models/categories.js';
 import { normPlan } from '../../models/plan.js';
 import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { formModal } from '../components/form.js';
 import { h } from '../dom.js';
 import { need } from '../helpers.js';
@@ -277,7 +277,7 @@ export function newPlanModal() {
             'button',
             {
               type: 'button',
-              class: 'btn ghost sm wizard-adv',
+              ...btnClass('ghost sm wizard-adv'),
               'aria-expanded': String(!!v.advanced),
               onclick: () => apply({ advanced: !v.advanced }),
             },

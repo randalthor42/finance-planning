@@ -138,7 +138,7 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
   const rows = drafts.map(draft => {
     const input = h('input', {
       type: 'checkbox',
-      class: 'check',
+      class: 'rw-checkbox',
       checked: chosen.has(draft.rec.id),
       onchange: () => {
         if (input.checked) {
@@ -152,18 +152,18 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
     const amount = draftAmount(draft);
     let amountTag = null;
     if (amount) {
-      amountTag = h('span', { class: 'amt' + (amount > 0 ? ' good' : ''), text: signed(amount) });
+      amountTag = h('span', { class: 'rw-amount', 'data-tone': amount > 0 ? 'good' : null, text: signed(amount) });
     }
     return h(
       'label',
-      { class: 'row agenda-apply-r' },
+      { class: 'rw-row agenda-apply-r' },
       input,
       h(
         'div',
         { class: 'grow' },
-        h('div', { class: 't', text: draft.name }),
+        h('div', { class: 'rw-row__title', text: draft.name }),
         h('div', {
-          class: 'd',
+          class: 'rw-row__detail',
           text: [draftWhen(draft), kindOf(draft)].filter(Boolean).join(' · '),
         }),
       ),
@@ -183,7 +183,7 @@ export function applyDraftsModal({ only = null, then = null } = {}) {
         ),
       }),
       drafts.length
-        ? h('div', { class: 'rows agenda-apply' }, rows)
+        ? h('div', { class: 'rw-list agenda-apply' }, rows)
         : h('p', { class: 'muted', text: $t('There are no drafts.') }),
       impact,
     ),

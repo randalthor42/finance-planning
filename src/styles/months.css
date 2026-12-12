@@ -2,17 +2,17 @@
 /* month strip */
 .strip {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
   overflow-x: auto;
-  padding: 2px 2px 10px;
+  padding: var(--space-half) var(--space-half) var(--space-2);
   scrollbar-width: thin;
 }
 .strip button {
   flex: none;
   min-width: 84px;
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-2);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   text-align: left;
   line-height: 1.3;
@@ -31,39 +31,31 @@
 }
 .strip button.neg span {
   color: var(--bad);
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
 }
 .strip button.tight span {
   color: var(--warn);
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
 }
 .strip button.sel {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
   background: var(--accent-soft);
 }
-/* the dot is for the eye; a screen reader hears "this month" (.strip-now) and aria-current instead */
+/* the dot is for the eye; a screen reader hears "this month" (a .rw-visually-hidden span) and aria-current instead */
 .strip button.cur b::after {
   content: ' •' / '';
-  color: var(--accent);
-}
-.strip-now {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  color: var(--color-accent-text);
 }
 .flow {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .flow > div {
   min-width: 0; /* a long amount wraps inside its box instead of pushing out of the card */
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
@@ -73,66 +65,14 @@
 }
 .flow .v {
   overflow-wrap: anywhere;
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
   font-size: var(--fs-figure-sm);
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 600px) {
+@media (max-width: 32.5em) {
   .flow {
     grid-template-columns: 1fr 1fr;
   }
-}
-
-/* A group title in the month planner folds its lines away. It keeps the look of the plain title (.grp-h):
-   small capitals on the left, the total on the right. Only a small arrow and a quiet "paid" count are added. */
-.grp-toggle {
-  width: 100%;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font-family: inherit;
-  justify-content: flex-start;
-  gap: 6px;
-  text-align: left;
-  align-items: center;
-}
-.grp-toggle svg {
-  width: 11px;
-  height: 11px;
-  flex: none;
-  transform: rotate(90deg);
-  transition: transform 0.15s;
-  color: var(--faint);
-}
-.grp-toggle.closed svg {
-  transform: none;
-}
-.grp-toggle:hover {
-  color: var(--muted);
-}
-.grp-toggle .grp-n {
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--faint); /* quieter by colour, not by opacity: it stays readable (WCAG AA) */
-  margin-left: 4px;
-}
-/* every tickable line of the group is ticked: the count becomes a short, settled "all paid" */
-.grp-toggle .grp-n.all {
-  color: var(--good);
-}
-.grp-toggle .num {
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: 0;
-}
-.grp-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-.grp-toggle .grow {
-  flex: 1 1 auto;
 }
 
 /* what the last check against real money found: a small date, one clear number, one short explanation */
@@ -142,8 +82,8 @@
 }
 .fixnote .fix-head {
   font-size: var(--fs-title);
-  font-weight: 650;
-  margin: 1px 0 3px;
+  font-weight: var(--fw-semibold);
+  margin: 1px 0 var(--space-half);
 }
 .fixnote .fix-detail {
   font-size: var(--fs-small);
@@ -155,18 +95,18 @@
 .monthnav {
   display: inline-flex;
   flex-wrap: nowrap;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--space-half);
+  padding: var(--space-half);
   border-radius: var(--r-sm);
   background: var(--surface-2);
 }
-.monthnav .btn {
+.monthnav .rw-btn {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
-.monthnav .btn:disabled,
-.monthnav .btn:disabled:hover {
+.monthnav .rw-btn:disabled,
+.monthnav .rw-btn:disabled:hover {
   background: none;
   color: var(--disabled);
   cursor: default;
@@ -201,14 +141,14 @@
 .spendfold {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   width: 100%;
   border: 0;
   background: none;
   color: var(--muted);
   font: inherit;
   font-size: var(--fs-caption);
-  padding: 2px 6px 6px 30px;
+  padding: var(--space-half) var(--space-2) var(--space-2) var(--space-6);
   cursor: pointer;
   text-align: left;
 }
@@ -218,26 +158,26 @@
 .spendfold .ico {
   width: 13px;
   height: 13px;
-  transition: transform 0.15s;
+  transition: transform var(--dur-fast);
 }
 .spendfold.open .ico {
   transform: rotate(90deg);
 }
 /* a budget in the side card: the whole row logs a spend, the ⋯ button holds the rest */
-.prow.click {
+.rw-progress-row.click {
   cursor: pointer;
   border-radius: var(--r-sm);
-  padding: 6px;
-  margin: 0 -6px;
+  padding: var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
 }
-.prow.click:hover,
-.prow.click:focus-visible {
+.rw-progress-row.click:hover,
+.rw-progress-row.click:focus-visible {
   background: var(--surface-2);
 }
 .prow-r {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 /* --- month planner: spacing of its parts (were inline styles) --- */
@@ -249,31 +189,31 @@
   width: 34px;
 }
 .mp-note {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 .mp-acts {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 .mp-explain {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .mp-body {
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 .mp-auto {
   width: auto;
 }
 .mp-endrow {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 /* Day by day: a budget shows only what is left of it, and says so next to the figure */
 .amt-left {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: var(--space-1);
   flex: none;
 }
 .amt-unit {
@@ -281,10 +221,10 @@
   color: var(--muted);
 }
 /* a paid line steps back: its amount goes quiet too, and the tick stops being the loudest mark on the page */
-.row.done .amt {
+.rw-row.done .rw-amount {
   color: var(--muted);
 }
-.row.done .check {
+.rw-row.done .rw-checkbox {
   accent-color: var(--muted);
 }
 
@@ -292,9 +232,9 @@
 .day-run {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
-  padding: 8px 6px;
+  padding: var(--space-2) var(--space-2);
   border: 0;
   border-top: 1px solid var(--line);
   background: none;
@@ -311,26 +251,21 @@
 .day-run .ico {
   width: 13px;
   height: 13px;
-  transition: transform 0.15s;
+  transition: transform var(--dur-fast);
 }
 /* open: the chevron points down at the days it opened, like a group title */
 .day-run[aria-expanded='true'] .ico {
   transform: rotate(90deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .day-run .ico {
-    transition: none;
-  }
 }
 
 /* phones: the sum's answer stays in sight under the top bar once the sum has scrolled away (months.js) */
 .mp-mini {
   display: none;
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .mp-mini {
     position: fixed;
-    z-index: 25;
+    z-index: calc(var(--z-bar) - 1);
     top: calc(var(--safe-top, 0px) + var(--topbar-h));
     min-height: var(--minibar-h);
     left: 0;
@@ -338,8 +273,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    padding: 8px 16px;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
     background: var(--surface);
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
@@ -348,17 +283,17 @@
     transform: translateY(-110%);
     visibility: hidden;
     transition:
-      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      visibility 0s 0.2s;
+      transform var(--dur-base) cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s var(--dur-base);
   }
   .mp-mini.on {
     transform: none;
     visibility: visible;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform var(--dur-base) cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .mp-mini b {
     font-size: var(--fs-figure-sm);
-    font-weight: 680;
+    font-weight: var(--fw-semibold);
     letter-spacing: -0.02em;
     color: var(--text);
   }
@@ -370,7 +305,7 @@
   }
   /* the top bar already names the page, and the strip moves the month (tap a month, swipe it): the title and
      ‹ This month › give their room to the lines */
-  main[data-view='months'] .head h1 {
+  main[data-view='months'] .rw-page__head h1 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -382,18 +317,12 @@
     display: none;
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 32.5em) {
   /* a budget's "€87 spent of €360 · €273 left" gets a line of its own instead of being cut off */
-  .prow .top {
+  .rw-progress-row__top {
     flex-wrap: wrap;
   }
-  .prow .top > .prow-r {
+  .rw-progress-row__top > .prow-r {
     margin-left: auto;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mp-mini,
-  .mp-mini.on {
-    transition: none;
   }
 }

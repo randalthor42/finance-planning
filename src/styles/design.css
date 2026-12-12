@@ -8,7 +8,7 @@
   --dg-row: 96px;
   display: grid;
   grid-template-columns: repeat(var(--dg-cols, 12), minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .dg-item {
   position: relative;
@@ -28,14 +28,14 @@
 }
 .dg-bar {
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
 .dg-bar .ico {
   margin-top: 0;
 }
 .dg-narrow {
   display: none;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
 .dg.designing {
   user-select: none;
@@ -55,7 +55,7 @@
 .designing .dg-item {
   border-radius: var(--r);
 }
-.designing .dg-item > .card {
+.designing .dg-item > .rw-card {
   content-visibility: visible;
 }
 .designing .dg-item:hover > :first-child,
@@ -75,7 +75,7 @@
 .dg-shield {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: calc(var(--z-raised) + 1);
   border-radius: var(--r);
   cursor: grab;
   touch-action: pan-y;
@@ -85,11 +85,11 @@
   position: absolute;
   top: -12px;
   right: 10px;
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
+  gap: var(--space-half);
+  padding: var(--space-half);
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--surface);
@@ -98,20 +98,20 @@
 .dg-grip,
 .dg-size {
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   line-height: 1;
 }
 .dg-grip {
-  padding: 3px;
+  padding: var(--space-half);
   color: var(--muted);
   cursor: grab;
   touch-action: none;
 }
 .dg-size {
-  padding: 4px 7px;
+  padding: var(--space-1) var(--space-2);
   font-size: var(--fs-caption);
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -125,12 +125,12 @@
   position: absolute;
   right: 3px;
   bottom: 3px;
-  z-index: 3;
+  z-index: calc(var(--z-raised) + 2);
   width: 18px;
   height: 18px;
   border-right: 3px solid var(--accent);
   border-bottom: 3px solid var(--accent);
-  border-bottom-right-radius: 9px;
+  border-bottom-right-radius: var(--radius-md);
   cursor: nwse-resize;
   touch-action: none;
   opacity: 0.55;
@@ -142,7 +142,7 @@
 /* while dragging: the card follows the pointer, the dashed spot shows where it will land */
 /* its own layer, so following the pointer moves it without painting the page again */
 .dg-lift {
-  z-index: 10;
+  z-index: var(--z-sticky);
   scale: 1.02;
   will-change: transform;
 }
@@ -164,23 +164,23 @@
   background: var(--accent-soft);
 }
 /* the size pop-up: width in columns, height in rows */
-.mpop.dg-pop {
+.rw-popover.dg-pop {
   width: auto;
   max-width: calc(100vw - 16px);
 }
 /* the size picker: a grid of cells, the chosen block filled (like a word processor's table picker) */
 .dg-sizer {
   display: grid;
-  gap: 3px;
+  gap: var(--space-half);
   width: max-content;
-  padding: 2px;
+  padding: var(--space-half);
 }
 .dg-sizer-c {
   width: 20px;
   height: 20px;
   padding: 0;
   border: 1px solid var(--line-2);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   cursor: pointer;
 }
@@ -200,8 +200,8 @@
   outline-offset: 1px;
 }
 .dg-sizer-l {
-  margin: 8px 0 2px;
-  font-weight: 650;
+  margin: var(--space-2) 0 var(--space-half);
+  font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -210,13 +210,13 @@
   .dg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none !important;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .dg-item {
     grid-column: 1 / -1 !important;
     grid-row: auto !important;
   }
-  .dg-item:has(> .kpi) {
+  .dg-item:has(> .rw-kpi) {
     grid-column: auto / span 1 !important;
   }
   .dg-cell,

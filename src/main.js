@@ -22,6 +22,7 @@ import { LOCK_KEY } from './services/lockConfig.js';
 import { FMT, MASK } from './core/format.js';
 import './ui/views/index.js';
 import { expose } from './debug.js';
+import { registerCatalogue } from './ui/ds/catalogue.jsx';
 
 // every translatable text in the source, collected at build time (used by "Export language"), read when needed
 I18N.source = readTexts;
@@ -42,6 +43,10 @@ document.body.prepend(
 if (import.meta.env.MODE === 'test') {
   expose();
 } // browser tests reach into the app; the normal build drops this
+/** The design system catalogue (#/ds) exists while developing and in test builds; the normal build drops it. */
+if (import.meta.env.DEV || import.meta.env.MODE === 'test') {
+  registerCatalogue();
+}
 
 document.addEventListener('keydown', e => {
   if (Lock.locked) {

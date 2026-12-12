@@ -11,7 +11,7 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn } from '../components/button.js';
 import { dataTable } from '../components/dataTable.js';
-import { card, page, segc } from '../components/layout.js';
+import { card, noteClass, page, segc } from '../components/layout.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { UI, curK } from '../state.js';
@@ -88,7 +88,7 @@ function duplicatesNote(plan) {
     duplicates.map(duplicate =>
       h(
         'div',
-        { class: 'note warn' },
+        { ...noteClass('note warn') },
         icon('alert'),
         h('div', {
           class: 'grow',

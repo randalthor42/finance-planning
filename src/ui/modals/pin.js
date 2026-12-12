@@ -18,10 +18,10 @@ export function pinModal({ mode, title, text = '', check, save }) {
   const field = (label, id) =>
     h(
       'label',
-      { class: 'fld half' },
-      h('span', { class: 'fld-l', text: label }),
+      { class: 'rw-field', 'data-span': 'half' },
+      h('span', { class: 'rw-field__label', text: label }),
       h('input', {
-        class: 'inp pin-inp',
+        class: 'rw-input pin-inp',
         id,
         type: 'password',
         inputmode: 'numeric',
@@ -38,13 +38,13 @@ export function pinModal({ mode, title, text = '', check, save }) {
     mode !== 'confirm' ? field($t('New PIN'), 'pin-new') : null,
     mode !== 'confirm' ? field($t('New PIN again'), 'pin-again') : null,
   ].filter(Boolean);
-  const err = h('div', { class: 'form-err', role: 'alert' });
+  const err = h('div', { class: 'rw-form__error', role: 'alert' });
   const value = id => (form.querySelector('#' + id) || {}).value || '';
   const ok = btn(mode === 'confirm' ? $t('Confirm') : $t('Save'), () => form.requestSubmit(), 'primary');
   const form = h(
     'form',
     {
-      class: 'form',
+      class: 'rw-form',
       novalidate: true,
       onsubmit: async e => {
         e.preventDefault();
@@ -79,12 +79,12 @@ export function pinModal({ mode, title, text = '', check, save }) {
     h('button', { type: 'submit', hidden: true }),
   );
   const d = modal({
+    size: 'narrow',
     title,
     body: form,
     err,
     foot: [h('span', { class: 'sp' }), btn($t('Cancel'), () => d.close(), 'ghost'), ok],
   });
-  d.classList.add('narrow');
   const first = form.querySelector('input');
   if (first) {
     first.focus();

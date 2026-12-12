@@ -1,0 +1,41 @@
+/* Note (DESIGN_SYSTEM.md §8.22): recessed (neutral, info) or the soft fill of its tone; the icon and the text in the
+   tone's colour (as the old .note.warn did through the .warn helper).
+   `.rw-note .grow` is the body of a note still built with h() (Phase 7 turns them into Note). */
+.rw-note {
+  --note-bg: var(--color-recessed);
+  --note-icon: currentColor;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--note-bg);
+  font-size: var(--fs-body);
+  align-items: flex-start;
+}
+.rw-note .ico {
+  margin-top: var(--space-half);
+  color: var(--note-icon);
+}
+.rw-note[data-tone='info'] {
+  --note-icon: var(--color-accent-text);
+}
+.rw-note[data-tone='good'] {
+  --note-bg: var(--color-good-soft);
+  --note-icon: var(--color-good);
+  color: var(--color-good);
+}
+.rw-note[data-tone='warn'] {
+  --note-bg: var(--color-warn-soft);
+  --note-icon: var(--color-warn);
+  color: var(--color-warn);
+}
+.rw-note[data-tone='bad'] {
+  --note-bg: var(--color-bad-soft);
+  --note-icon: var(--color-bad);
+  color: var(--color-bad);
+}
+.rw-note__body,
+.rw-note .grow {
+  flex: 1;
+  min-width: 0;
+}

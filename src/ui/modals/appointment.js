@@ -75,6 +75,7 @@ export function deleteScopeModal(entry, day) {
     Actions.deleteOccurrence(entry.id, day, scope);
   };
   const d = modal({
+    size: 'narrow',
     title: $t('Delete “{0}”?', entry.title),
     body: h('p', {
       class: 'muted',
@@ -91,7 +92,7 @@ export function deleteScopeModal(entry, day) {
       btn($t('Every day'), () => go('all'), 'danger'),
     ],
   });
-  d.classList.add('agenda-scope', 'narrow');
+  d.classList.add('agenda-scope');
   return d;
 }
 

@@ -56,7 +56,7 @@ const ok = (cond, msg) => {
       await page.goto(base);
       const waiting = await page.evaluate(() => document.querySelectorAll('.dg-wait').length);
       ok(waiting >= 6, `${name}: the first drawing keeps the place of ${waiting} cards below the first screen`);
-      ok((await page.locator('.kpi').count()) === 4, `${name}: the numbers at the top are there at once`);
+      ok((await page.locator('.rw-kpi').count()) === 4, `${name}: the numbers at the top are there at once`);
       await page.waitForFunction(() => !document.querySelector('.dg-wait'));
       await page.waitForTimeout(300);
       const cards = () =>

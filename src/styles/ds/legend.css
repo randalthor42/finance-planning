@@ -1,0 +1,64 @@
+/* Legend (DESIGN_SYSTEM.md §8.26): a swatch and a label per series. Series that can be hidden are pill buttons; a
+   hidden one keeps readable text (WCAG AA), struck through, with a faded swatch. A legend that only explains colours
+   is quiet caption text. */
+.rw-legend {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.rw-legend > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  background: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-half) var(--space-2);
+  font-size: var(--fs-caption);
+  color: var(--color-text);
+}
+.rw-legend > button[aria-pressed='false'] {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.rw-legend > button[aria-pressed='false'] .rw-legend__swatch {
+  opacity: 0.35;
+}
+/* the series a chart always shows: a label, not a switch */
+.rw-legend > button[data-fixed] {
+  opacity: 1;
+  cursor: default;
+}
+.rw-legend__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+}
+.rw-legend[data-static] {
+  margin-top: var(--space-2);
+}
+.rw-legend[data-static] > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  margin-right: var(--space-4);
+}
+/* on touch, the switches stay pill-sized to the eye (36 px); what reacts to a tap is 44 px, and the wrapped rows are
+   spaced so those areas do not overlap */
+@media (pointer: coarse) {
+  .rw-legend {
+    row-gap: var(--space-2);
+  }
+  .rw-legend > button {
+    position: relative;
+    min-height: var(--size-control);
+  }
+  .rw-legend > button::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+}

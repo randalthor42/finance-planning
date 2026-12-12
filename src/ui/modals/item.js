@@ -13,6 +13,7 @@ import { NOTE, formModal } from '../components/form.js';
 import { find, inPlan, need } from '../helpers.js';
 import { h } from '../dom.js';
 import { UI, curK, selK } from '../state.js';
+import { chipClass } from '../components/layout.js';
 
 /** One-tap picks from what you log most (Coffee 3,50…). Filling one only fills the form; nothing is saved yet. */
 function quickPickField(plan) {
@@ -25,15 +26,15 @@ function quickPickField(plan) {
     render: (v, apply) =>
       h(
         'div',
-        { class: 'fld quickpicks', role: 'group', 'aria-label': $t('Often logged') },
-        h('span', { class: 'fld-l', text: $t('Often logged') }),
+        { class: 'rw-field quickpicks', role: 'group', 'aria-label': $t('Often logged') },
+        h('span', { class: 'rw-field__label', text: $t('Often logged') }),
         h(
           'div',
           { class: 'acts' },
           picks.map(pick =>
             h('button', {
               type: 'button',
-              class: 'chip acc qpick',
+              ...chipClass('acc qpick'),
               text: pick.amount === null ? pick.name : $t('{0} · {1}', pick.name, money(pick.amount)),
               onclick: () =>
                 apply({

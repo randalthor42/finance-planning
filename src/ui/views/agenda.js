@@ -10,9 +10,9 @@ import { $t, plural } from '../../core/i18n.js';
 import { draftCount, draftIds, draftImpact } from '../../logic/agenda.js';
 import { Store } from '../../state/store.js';
 import { AGENDA_CAL, agendaCalendar, dayForNew, draftChoices, draftsTitle } from '../components/agendaData.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { calendar, calendarState } from '../components/calendar.js';
-import { page } from '../components/layout.js';
+import { noteClass, page } from '../components/layout.js';
 import { modal } from '../components/modal.js';
 import { ctxMenu } from '../components/popover.js';
 import { h } from '../dom.js';
@@ -57,7 +57,7 @@ function draftsBar(plan) {
   const impact = impactLine(plan);
   return h(
     'div',
-    { class: 'note agenda-drafts' + (impact.bad ? ' warn' : '') },
+    { ...noteClass('note agenda-drafts' + (impact.bad ? ' warn' : '')) },
     icon('info'),
     h(
       'div',
@@ -89,7 +89,7 @@ V.agenda = () => {
       btn($t('Add from your plan'), () => pinPicker(), 'ghost', 'list'),
       h(
         'button',
-        { type: 'button', class: 'btn', 'aria-haspopup': 'menu', onclick: addDraftMenu },
+        { type: 'button', ...btnClass(''), 'aria-haspopup': 'menu', onclick: addDraftMenu },
         icon('plus'),
         h('span', { text: $t('Add a draft') }),
       ),
@@ -103,7 +103,7 @@ V.agenda = () => {
     draftsBar(plan),
     h(
       'section',
-      { class: 'card agenda-card' },
+      { class: 'rw-card agenda-card' },
       calendar({ ...agendaCalendar(), id: AGENDA_CAL, mode: wide ? 'full' : 'compact' }),
     ),
   );
@@ -123,6 +123,7 @@ LEAVE.agenda = proceed => {
   }
   const count = ids.size;
   const d = modal({
+    size: 'narrow',
     title: $t('Add your drafts to your plan?'),
     body: h('p', {
       class: 'muted',
@@ -151,6 +152,5 @@ LEAVE.agenda = proceed => {
       ),
     ],
   });
-  d.classList.add('narrow');
   return true;
 };

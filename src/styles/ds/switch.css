@@ -1,0 +1,44 @@
+/* Switch (DESIGN_SYSTEM.md §8.8): a real checkbox drawn as a pill with a knob; off is the strong border colour, on
+   is the accent. */
+.rw-switch {
+  --switch-w: var(--size-switch-w);
+  --switch-h: var(--size-switch-h);
+  --switch-knob: 16px;
+  --switch-inset: 2px;
+  --switch-off: var(--color-border-strong);
+  --switch-on: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-weight: var(--fw-medium);
+}
+.rw-switch input {
+  appearance: none;
+  width: var(--switch-w);
+  height: var(--switch-h);
+  border-radius: var(--radius-pill);
+  background: var(--switch-off);
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  flex: none;
+}
+.rw-switch input::after {
+  content: '';
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: var(--switch-knob);
+  height: var(--switch-knob);
+  border-radius: var(--radius-round);
+  background: var(--knob);
+  transition: transform var(--dur-fast);
+}
+.rw-switch input:checked {
+  background: var(--switch-on);
+}
+.rw-switch input:checked::after {
+  transform: translateX(var(--switch-knob));
+}

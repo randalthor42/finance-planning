@@ -9,28 +9,27 @@ import { $t } from '../../core/i18n.js';
 import { Sync } from '../../state/fileSync.js';
 import { Store } from '../../state/store.js';
 import { btn } from '../components/button.js';
-import { bar, card, chip } from '../components/layout.js';
+import { bar, card, chip, noteClass } from '../components/layout.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
 import { driveCard, qrCard } from './syncSettings.js';
+import { Switch } from '../ds/Switch.jsx';
 
 const option = (label, hint, control) =>
   h(
     'div',
-    { class: 'row opt' },
+    { class: 'rw-row opt' },
     h(
       'div',
       { class: 'grow' },
-      h('div', { class: 't', text: label }),
-      hint ? h('div', { class: 'd', text: hint }) : null,
+      h('div', { class: 'rw-row__title', text: label }),
+      hint ? h('div', { class: 'rw-row__detail', text: hint }) : null,
     ),
     control,
   );
 const toggle = (id, label, checked, onChange, disabled) =>
-  h(
-    'label',
-    { class: 'switch' },
-    h('input', {
+  h(Switch, {
+    input: h('input', {
       type: 'checkbox',
       checked,
       disabled,
@@ -38,10 +37,10 @@ const toggle = (id, label, checked, onChange, disabled) =>
       'data-focus': id,
       onchange: event => onChange(event.target.checked),
     }),
-  );
-const kv = (label, value) => h('div', { class: 'row' }, h('span', { class: 'grow muted', text: label }), value);
+  });
+const kv = (label, value) => h('div', { class: 'rw-row' }, h('span', { class: 'grow muted', text: label }), value);
 const note = (tone, ic, text) =>
-  h('div', { class: 'note ' + tone, style: 'margin-top:12px' }, icon(ic), h('div', { class: 'grow', text }));
+  h('div', { ...noteClass('note ' + tone), style: 'margin-top:12px' }, icon(ic), h('div', { class: 'grow', text }));
 
 /** What each status is called, and its colour. */
 const STATUS = {
@@ -121,8 +120,8 @@ function fileCard() {
     body.push(
       h(
         'div',
-        { class: 'rows', 'data-file-status': status },
-        kv($t('File'), h('span', { class: 'amt', text: Sync.name || $t('Not chosen yet') })),
+        { class: 'rw-list', 'data-file-status': status },
+        kv($t('File'), h('span', { class: 'rw-amount', text: Sync.name || $t('Not chosen yet') })),
         kv($t('Status'), chip(label, tone)),
         Sync.savedAt && Sync.name ? kv($t('Last saved'), h('span', { text: `${when(Sync.savedAt)} · ${by}` })) : null,
       ),

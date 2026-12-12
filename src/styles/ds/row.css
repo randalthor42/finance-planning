@@ -1,0 +1,97 @@
+/* Row and List (DESIGN_SYSTEM.md §8.19, §8.20): a line with a hairline above it, the title in medium weight and the
+   detail in a caption, both cut with an ellipsis; a row that opens something shows it on hover. A page's state words
+   stay classes (done, off, wrap…) until the views move (Phase 7). `.rw-row .grow` is the body of a row still built
+   with h(). */
+.rw-list {
+  display: flex;
+  flex-direction: column;
+}
+.rw-row {
+  --row-pad-y: var(--space-row);
+  --row-pad-x: var(--space-2);
+  --row-gap: var(--space-2);
+  --row-divider: var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: var(--row-gap);
+  padding: var(--row-pad-y) var(--row-pad-x);
+  border-top: 1px solid var(--row-divider);
+  min-width: 0;
+}
+.rw-list > .rw-row:first-child {
+  border-top: 0;
+}
+.rw-row.click {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.rw-row.click:hover {
+  background: var(--color-recessed);
+}
+.rw-row__body,
+.rw-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.rw-row__title {
+  font-weight: var(--fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rw-row__detail {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rw-row .rw-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  text-align: right;
+}
+.rw-row.off {
+  color: var(--color-text-muted);
+}
+/* switched off: its badge and icons go grey by colour, not by opacity (Quieter-by-Colour) */
+.rw-row.off > .mono {
+  background: var(--color-sunken);
+  color: var(--color-text-muted);
+}
+.rw-row.off > :is(.ico, svg) {
+  color: var(--color-text-muted);
+}
+/* a paid line is muted, not struck through: a struck-through salary reads as "cancelled" */
+.rw-row.done .rw-row__title {
+  color: var(--color-text-muted);
+}
+.rw-row__delete {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  line-height: 0;
+}
+.rw-row:hover .rw-row__delete,
+.rw-row:focus-within .rw-row__delete,
+.rw-row__delete:focus-visible {
+  opacity: 1;
+}
+/* with a mouse, the trash icon only appears on the row being pointed at or focused: fewer misclicks next to the amount */
+@media (hover: hover) and (pointer: fine) {
+  .rw-row__delete {
+    opacity: 0;
+  }
+}
+.rw-row__delete:hover {
+  color: var(--color-bad);
+  background: var(--color-bad-soft);
+}
+.rw-row__delete .ico {
+  width: 16px;
+  height: 16px;
+}

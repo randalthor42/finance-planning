@@ -9,6 +9,7 @@ import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { h, sv } from '../dom.js';
 import { UI, curK } from '../state.js';
+import { Legend } from '../ds/Legend.jsx';
 
 /**
  * Axis range and ticks. The range is at least `minRange` wide and steps are whole amounts, so an empty plan
@@ -105,7 +106,7 @@ function rangeSwitch() {
   const title = value => (value === 'all' ? $t('The whole plan') : $t('The next {0}', plural(Number(value), 'month')));
   return h(
     'div',
-    { class: 'seg chart-range', role: 'group', 'aria-label': $t('Months shown') },
+    { class: 'rw-segmented chart-range', role: 'group', 'aria-label': $t('Months shown') },
     CHART_RANGES.map(value =>
       h('button', {
         type: 'button',
@@ -132,35 +133,41 @@ export function cashChart() {
   const settings = Store.plan.settings;
   const has2 = { save: months.some(m => m.savings > 0), debt: months.some(m => m.debt > 0) };
   const show = { save: has2.save && UI.series.save, debt: has2.debt && UI.series.debt };
-  const lg = (k, c, l) =>
-    has2[k] === false
-      ? null
-      : h(
-          'button',
-          {
-            type: 'button',
-            'aria-pressed': String(k === 'cash' || UI.series[k]),
-            disabled: k === 'cash',
-            style: k === 'cash' ? 'opacity:1;cursor:default' : '',
-            onclick: () => {
-              UI.series[k] = !UI.series[k];
-              App.render();
-            },
-          },
-          h('i', { style: `background:var(${c})` }),
-          l,
-        );
+  /**
+   * One series of the legend: cash is always shown, savings and debt only when the plan has them, as switches.
+   * @param {'cash'|'save'|'debt'} key
+   * @param {string} color
+   * @param {string} label
+   * @returns {Object|null}
+   */
+  const series = (key, color, label) => {
+    if (has2[key] === false) {
+      return null;
+    }
+    if (key === 'cash') {
+      return { label, color, fixed: true };
+    }
+    return {
+      label,
+      color,
+      on: Boolean(UI.series[key]),
+      onToggle: () => {
+        UI.series[key] = !UI.series[key];
+        App.render();
+      },
+    };
+  };
   return [
     sized('cash', W => drawCash(months, settings, show, W)),
-    h(
-      'div',
-      { class: 'legend chart-legend', style: 'margin-top:8px' },
-      lg('cash', '--s-cash', $t('Cash')),
-      lg('save', '--s-save', $t('Savings')),
-      lg('debt', '--s-debt', $t('Debt')),
-      h('span', { class: 'grow' }),
-      rangeSwitch(),
-    ),
+    h(Legend, {
+      class: 'chart-legend',
+      items: [
+        series('cash', '--s-cash', $t('Cash')),
+        series('save', '--s-save', $t('Savings')),
+        series('debt', '--s-debt', $t('Debt')),
+      ],
+      trailing: [h('span', { class: 'grow' }), rangeSwitch()],
+    }),
   ];
 }
 

@@ -52,7 +52,7 @@ test('the icon: accent square, white line; round corners are see-through, a full
   const at = (pixels, x, y) => [...pixels.subarray((y * px + x) * 4, (y * px + x) * 4 + 4)];
   const any = iconPixels(px, 'any');
   assert.equal(at(any, 0, 0)[3], 0, 'corner transparent');
-  assert.deepEqual(at(any, 32, 4), [0x24, 0x57, 0xd6, 255], 'accent colour');
+  assert.deepEqual(at(any, 32, 4), [0x3e, 0x63, 0xdd, 255], 'accent colour');
   // a point on the line (13,15) on the 32 grid
   assert.deepEqual(at(any, 26, 30), [255, 255, 255, 255], 'the line is white');
   const full = iconPixels(px, 'full', 0.8);
@@ -62,7 +62,7 @@ test('the icon: accent square, white line; round corners are see-through, a full
 test('the SVG icon is the same drawing', () => {
   const svg = iconSvg();
   assert.match(svg, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 32 32">/);
-  assert.match(svg, /rx="8" fill="#2457d6"/);
+  assert.match(svg, /rx="8" fill="#3e63dd"/);
   assert.match(svg, /d="M7 22L13 15L17 19L25 9"/);
 });
 

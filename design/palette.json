@@ -1,0 +1,11 @@
+{
+  "source": "radix-colors 3.0.0",
+  "gray": "slate",
+  "accent": "indigo",
+  "good": "jade",
+  "bad": "tomato",
+  "warn": "amber",
+  "chart": { "cash": "blue", "save": "teal", "debt": "orange", "trip": "violet", "wish": "plum" },
+  "chartStep": 10,
+  "overrides": {}
+}

@@ -63,13 +63,13 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   ok((await tabs.first().getAttribute('aria-selected')) === 'true', 'Home goes to the first month');
 
   // a row: its title is a button, the controls inside are separate
-  const row = pg.locator('.row.click').filter({ has: pg.locator('.check') }).first();
+  const row = pg.locator('.rw-row.click').filter({ has: pg.locator('.rw-checkbox') }).first();
   const go = row.locator('.row-go');
   ok((await go.count()) === 1 && (await go.evaluate(el => el.tagName)) === 'BUTTON', 'a row that opens something has a real button');
   await go.focus();
   ok(await row.evaluate(el => getComputedStyle(el).outlineStyle !== 'none'), 'the whole row shows the focus');
   await pg.keyboard.press('Shift+Tab');
-  ok(await pg.evaluate(() => document.activeElement.classList.contains('check')), 'the tick box before it is a Tab stop of its own (Shift+Tab)');
+  ok(await pg.evaluate(() => document.activeElement.classList.contains('rw-checkbox')), 'the tick box before it is a Tab stop of its own (Shift+Tab)');
   await go.focus();
   await pg.keyboard.press('Enter');
   const dlg = pg.locator('dialog[open]');
@@ -93,7 +93,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   await pg.keyboard.press('ArrowDown');
   ok((await pg.evaluate(() => +document.activeElement.dataset.day)) === d0 + 7, 'arrow keys move between the days of the calendar');
   await pg.keyboard.press('Shift+F10');
-  ok((await pg.locator('.mpop.menu').count()) === 1, 'Shift+F10 opens the day’s menu (no mouse needed to add something)');
+  ok((await pg.locator('.rw-menu').count()) === 1, 'Shift+F10 opens the day’s menu (no mouse needed to add something)');
   await pg.keyboard.press('Escape');
 
   /* ---------- screen readers ---------- */
@@ -121,7 +121,7 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
         }
       }
       // nothing with text in it is faded below AA by opacity (quiet things are quiet by colour)
-      for (const el of document.querySelectorAll('#main .cal-e.done, #main .cal-d.out, #main tr.dim td, #main .grp-n, #main .row.off, #main .card.off, #main .legend button')) {
+      for (const el of document.querySelectorAll('#main .cal-e.done, #main .cal-d.out, #main tr.dim td, #main .rw-group__count, #main .rw-row.off, #main .rw-card.off, #main .rw-legend > button')) {
         if (+getComputedStyle(el).opacity < 0.99 && el.textContent.trim()) {
           out.push('faded text: ' + el.className);
         }
@@ -131,7 +131,11 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
     problems.push(...found.map(p => v + ': ' + p));
   }
   ok(!problems.length, 'on every page: no control inside another, every control named, no text faded by opacity' + (problems.length ? '\n  ' + problems.slice(0, 8).join('\n  ') : ''));
-  ok((await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--faint').trim())) === '#5f6978', 'faint text has the AA colour');
+  const quiet = await pg.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    return ['--faint', '--color-text-muted', '--gray-11'].map(name => css.getPropertyValue(name).trim());
+  });
+  ok(quiet[0] === quiet[2] && quiet[1] === quiet[2], 'quiet text is the palette step that passes AA (gray-11; tests/unit/palette.test.js checks its contrast): ' + quiet.join(' '));
   await pg.context().close();
 
   /* ---------- touch screens: Android and iOS ---------- */
@@ -145,14 +149,14 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
       ...(await phone.evaluate(v => {
         const out = [];
         const size = el => el.getBoundingClientRect();
-        for (const el of document.querySelectorAll('.btn.icon, .logobtn')) {
+        for (const el of document.querySelectorAll('.rw-iconbtn, .logobtn')) {
           const r = size(el);
           if (r.width && (r.width < 44 || r.height < 44)) out.push(`${v}: ${el.getAttribute('aria-label')} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
-        for (const el of document.querySelectorAll('input.inp, select.inp, textarea.inp')) {
+        for (const el of document.querySelectorAll('input.rw-input, select.rw-input, textarea.rw-input')) {
           if (parseFloat(getComputedStyle(el).fontSize) < 16) out.push(`${v}: field text under 16 px (iOS zooms in)`);
         }
-        for (const el of document.querySelectorAll('.check')) {
+        for (const el of document.querySelectorAll('.rw-checkbox')) {
           const r = size(el);
           if (r.width && r.width < 24) out.push(`${v}: tick box ${Math.round(r.width)} px`);
         }
@@ -165,8 +169,8 @@ const PAGE = 'file://' + path.resolve(__dirname, '../../dist-test/index.html');
   await phone.evaluate(() => App.go('agenda'));
   await phone.locator('[data-cal="agenda"] .cal-d[data-day]').nth(12).click();
   await phone.waitForTimeout(350);
-  ok((await phone.locator('.sheet').getByRole('button', { name: 'Add' }).count()) === 1, 'on a phone, a day’s "Add" menu is a button (no long press needed, as on iOS)');
-  ok((await phone.locator('.sheet').getAttribute('aria-modal')) === 'true' && !!(await phone.locator('.sheet').getAttribute('aria-label')), 'the day sheet is a named dialog');
+  ok((await phone.locator('.rw-sheet').getByRole('button', { name: 'Add' }).count()) === 1, 'on a phone, a day’s "Add" menu is a button (no long press needed, as on iOS)');
+  ok((await phone.locator('.rw-sheet').getAttribute('aria-modal')) === 'true' && !!(await phone.locator('.rw-sheet').getAttribute('aria-label')), 'the day sheet is a named dialog');
   await phone.keyboard.press('Escape');
   await phone.context().close();
 

@@ -322,7 +322,7 @@ const CORS = {
     await B.page.evaluate(() => Actions.save('bills', { name: 'After the deletion', amount: 1 }));
     await settle(B);
     ok((await status(B)) === 'off' && !drive.file(), 'B: notices, stops syncing, and does not upload the data again');
-    ok((await B.page.locator('.toast').allTextContents()).some(t => /deleted from another device/.test(t)), 'B: and says so');
+    ok((await B.page.locator('.rw-toast').allTextContents()).some(t => /deleted from another device/.test(t)), 'B: and says so');
     ok(
       (await B.page.locator('#top [data-sync-status]').count()) === 0 && !/null/.test(await B.page.locator('#top').textContent()),
       'B: sync off: no icon in the top bar, and nothing in its place',

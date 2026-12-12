@@ -12,7 +12,7 @@ import { Actions } from '../../state/actions.js';
 import { Store } from '../../state/store.js';
 import { App } from '../app.js';
 import { btn, ibtn } from '../components/button.js';
-import { linkify } from '../components/info.js';
+import { linkify } from '../components/info.jsx';
 import { dataTable } from '../components/dataTable.js';
 import { card, cardDel, chip, designPage, empty, moreMenu, row, segc } from '../components/layout.js';
 import { h } from '../dom.js';
@@ -25,6 +25,8 @@ import { applyQuery, isFiltered } from '../../logic/listQuery.js';
 import { designable } from '../components/designPages.js';
 import { isDesigning } from '../components/designGrid.js';
 import { V } from './registry.js';
+import { Switch } from '../ds/Switch.jsx';
+import { KpiTile } from '../ds/KpiTile.jsx';
 
 /** This page offers Design mode (see components/designPages.js). */
 const DESIGN = designable('wishes', $t('Wishlist'));
@@ -208,10 +210,10 @@ V.wishes = () => {
     }
     return h(
       'section',
-      { class: 'card' },
+      { class: 'rw-card' },
       h(
         'div',
-        { class: 'card-h' },
+        { class: 'rw-card__head' },
         h(
           'div',
           { style: 'min-width:0' },
@@ -228,12 +230,7 @@ V.wishes = () => {
           { class: 'acts' },
           Wd.flex
             ? null
-            : h(
-                'label',
-                { class: 'switch inplan', title: $t('Count it in my plan') },
-                sw,
-                h('span', { text: $t('In plan') }),
-              ),
+            : h(Switch, { input: sw, label: $t('In plan'), class: 'inplan', title: $t('Count it in my plan') }),
           moreMenu([
             [$t('Edit'), () => wishModal(Wd.id)],
             [$t('Delete'), () => remove('wishes', Wd.id), 'danger'],
@@ -241,7 +238,7 @@ V.wishes = () => {
         ),
       ),
       Wd.note ? h('p', { class: 'small tnotes' }, linkify(Wd.note)) : null,
-      h('div', { class: 'rows' }, rows),
+      h('div', { class: 'rw-list' }, rows),
       Wd.flex
         ? null
         : h(
@@ -298,7 +295,7 @@ V.wishes = () => {
             return h(
               'div',
               { class: 'acts', style: 'justify-content:flex-end' },
-              Wd.flex ? null : h('label', { class: 'switch', title: $t('Count it in my plan') }, box),
+              Wd.flex ? null : h(Switch, { input: box, title: $t('Count it in my plan') }),
               ibtn($t('Edit'), () => wishModal(Wd.id), 'sm', 'edit'),
               cardDel('wishes', Wd.id),
             );
@@ -311,13 +308,7 @@ V.wishes = () => {
     title: label,
     w: 4,
     minW: 2,
-    el: h(
-      'div',
-      { class: 'kpi' },
-      h('div', { class: 'l', text: label }),
-      h('div', { class: 'v', text: value }),
-      h('div', { class: 's', text: sub }),
-    ),
+    el: h(KpiTile, { label, value, sub }),
   });
   /** The grid cards for the wishes: "nothing matches", the table, or one card per wish. */
   const wishItems = () => {

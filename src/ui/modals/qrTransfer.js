@@ -12,7 +12,7 @@ import { randomText } from '../../core/util.js';
 import { CODE_CHARS, ID_CHARS, Receiver, makeFrames, transferCode } from '../../logic/qrChunks.js';
 import { IO } from '../../services/backup.js';
 import { Store } from '../../state/store.js';
-import { btn } from '../components/button.js';
+import { btn, btnClass } from '../components/button.js';
 import { bar, segc } from '../components/layout.js';
 import { modal } from '../components/modal.js';
 import { h } from '../dom.js';
@@ -524,7 +524,7 @@ export function qrReceiveModal() {
   };
   const askCode = payload => {
     const input = h('input', {
-      class: 'inp qr-code-input',
+      class: 'rw-input qr-code-input',
       type: 'text',
       autocomplete: 'off',
       autocapitalize: 'characters',
@@ -566,7 +566,7 @@ export function qrReceiveModal() {
       h(
         'div',
         { class: 'acts', style: 'margin-top:12px' },
-        h('button', { type: 'submit', class: 'btn primary', text: $t('Open') }),
+        h('button', { type: 'submit', ...btnClass('primary'), text: $t('Open') }),
         btn(
           $t('Scan again'),
           () => {

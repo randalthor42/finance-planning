@@ -1,0 +1,138 @@
+/* Layout primitives (DESIGN_SYSTEM.md §7.2): Stack, Inline, Split, Columns, Grid, Spacer. Each takes its gap as a
+   spacing step (data-gap → --layout-gap). Width decides the arrangement through intrinsic sizing, not screen
+   breakpoints, so a primitive behaves the same in a narrow card on a desktop as on a phone. */
+[data-gap='0']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-0);
+}
+[data-gap='half']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-half);
+}
+[data-gap='1']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-1);
+}
+[data-gap='2']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-2);
+}
+[data-gap='3']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-3);
+}
+[data-gap='4']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-4);
+}
+[data-gap='5']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-5);
+}
+[data-gap='6']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-6);
+}
+[data-gap='7']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-7);
+}
+[data-gap='8']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-8);
+}
+[data-gap='9']:is(.rw-stack, .rw-inline, .rw-split, .rw-columns, .rw-grid) {
+  --layout-gap: var(--space-9);
+}
+
+/* Stack: under each other */
+.rw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.rw-stack[data-align='start'] {
+  align-items: flex-start;
+}
+.rw-stack[data-align='center'] {
+  align-items: center;
+}
+.rw-stack[data-align='end'] {
+  align-items: flex-end;
+}
+
+/* Inline: side by side, wrapping */
+.rw-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--layout-gap);
+}
+.rw-inline[data-wrap='false'] {
+  flex-wrap: nowrap;
+}
+.rw-inline[data-justify='center'] {
+  justify-content: center;
+}
+.rw-inline[data-justify='end'] {
+  justify-content: flex-end;
+}
+.rw-inline[data-justify='between'] {
+  justify-content: space-between;
+}
+.rw-inline[data-align='start'] {
+  align-items: flex-start;
+}
+.rw-inline[data-align='end'] {
+  align-items: flex-end;
+}
+.rw-inline[data-align='baseline'] {
+  align-items: baseline;
+}
+.rw-inline[data-align='stretch'] {
+  align-items: stretch;
+}
+
+/* Split: a wide part beside a narrow one. The narrow one asks for its width; the wide one takes the rest but never
+   less than half, so the two stack when the Split is narrower than about twice the side (40rem by default). With
+   sideFirst the lines wrap upwards, so the side comes first when they are stacked. */
+.rw-split {
+  --split-side: 20rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--layout-gap);
+}
+.rw-split[data-side-first] {
+  flex-wrap: wrap-reverse;
+}
+.rw-split > * {
+  flex-grow: 999;
+  flex-basis: 0;
+  min-inline-size: 50%;
+}
+.rw-split[data-side='end'] > :last-child,
+.rw-split[data-side='start'] > :first-child {
+  flex-grow: 1;
+  flex-basis: var(--split-side);
+  min-inline-size: 0;
+}
+
+/* Columns: each column fills from the top; a column is at least 20rem, so fewer columns when there is no room */
+.rw-columns {
+  --columns-count: 2;
+  columns: var(--columns-count) 20rem;
+  column-gap: var(--layout-gap);
+}
+.rw-columns[data-count='3'] {
+  --columns-count: 3;
+}
+.rw-columns > * {
+  break-inside: avoid;
+  margin-block-end: var(--layout-gap);
+}
+.rw-columns > :last-child {
+  margin-block-end: 0;
+}
+
+/* Grid: equal tiles, as many to a row as fit */
+.rw-grid {
+  --grid-min: 9.375rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min), 100%), 1fr));
+  gap: var(--layout-gap);
+}
+
+/* Spacer: pushes what follows to the end of an Inline */
+.rw-spacer {
+  flex: 1 1 0;
+}

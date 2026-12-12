@@ -1,0 +1,68 @@
+/* Button and IconButton (DESIGN_SYSTEM.md §8.2, §8.3). Variants are data-variant (primary, ghost), data-size (sm)
+   and data-danger; a pressed toggle is aria-pressed. Disabled is quieter by colour, never by opacity. */
+.rw-btn {
+  --btn-pad-y: var(--space-2);
+  --btn-pad-x: var(--space-3);
+  --btn-gap: var(--space-2);
+  --btn-radius: var(--radius-md);
+  --btn-fw: var(--fw-medium);
+  --btn-bg: var(--color-surface);
+  --btn-bg-hover: var(--color-recessed);
+  --btn-fg: inherit;
+  --btn-border: var(--color-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--btn-gap);
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--btn-radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: var(--btn-fw);
+  white-space: nowrap;
+}
+.rw-btn:hover {
+  background: var(--btn-bg-hover);
+}
+.rw-btn[data-variant='primary'] {
+  --btn-bg: var(--color-accent);
+  --btn-bg-hover: var(--color-accent);
+  --btn-border: var(--color-accent);
+  --btn-fg: var(--accent-contrast);
+}
+.rw-btn[data-variant='primary']:hover {
+  filter: brightness(1.08);
+}
+.rw-btn[data-variant='ghost'] {
+  --btn-bg: none;
+  --btn-border: transparent;
+  --btn-fg: var(--color-text-muted);
+}
+.rw-btn[data-variant='ghost']:hover {
+  color: var(--color-text);
+}
+.rw-btn[data-danger] {
+  --btn-fg: var(--color-bad);
+}
+.rw-btn[data-danger]:hover {
+  color: var(--btn-fg);
+}
+.rw-btn[data-size='sm'] {
+  --btn-pad-y: var(--space-1);
+  --btn-pad-x: var(--space-2);
+  font-size: var(--fs-small);
+}
+.rw-iconbtn {
+  padding: var(--space-2);
+}
+.rw-btn:disabled {
+  --btn-bg-hover: var(--btn-bg);
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.rw-btn[data-variant='primary']:disabled {
+  --btn-bg: var(--color-sunken);
+  --btn-border: var(--color-sunken);
+  filter: none;
+}

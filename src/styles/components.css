@@ -1,312 +1,22 @@
-/* Shared components: cards, buttons, rows, chips, tiles, notes. */
+/* Shared components: rows, notes, and the row of key figures on Review and Simulation. */
 /* ============================================================
    COMPONENTS
    ============================================================ */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-  padding: 18px;
-  min-width: 0;
-}
-/* cards below the fold skip layout and paint until they scroll into view (long pages on phones) */
-main .card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 400px;
-}
-.card-h {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.card-h p {
-  color: var(--muted);
-  font-size: var(--fs-small);
-  font-weight: 400;
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 13px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  font-weight: 550;
-  white-space: nowrap;
-}
-.btn:hover {
-  background: var(--surface-2);
-}
-.btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.btn.primary:hover {
-  filter: brightness(1.08);
-}
-.btn.ghost {
-  border-color: transparent;
-  background: none;
-  color: var(--muted);
-}
-.btn.ghost:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.btn.danger {
-  color: var(--bad);
-}
-.btn.sm {
-  padding: 4px 9px;
-  font-size: var(--fs-small);
-}
-.btn.icon {
-  padding: 6px;
-}
-/* disabled is quieter by colour, not opacity (see Accessibility in README.md); its icons follow currentColor */
-.btn:disabled {
-  color: var(--disabled);
-  cursor: default;
-}
-.btn:disabled:hover {
-  background: var(--surface);
-}
-.btn.ghost:disabled:hover {
-  background: none;
-}
-.btn.primary:disabled,
-.btn.primary:disabled:hover {
-  background: var(--surface-3);
-  border-color: var(--surface-3);
-  color: var(--disabled);
-  filter: none;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 1px 8px;
-  border-radius: 99px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: var(--fs-label);
-  white-space: nowrap;
-}
-.chip.good {
-  background: var(--good-soft);
-  color: var(--good);
-}
-.chip.bad {
-  background: var(--bad-soft);
-  color: var(--bad);
-}
-.chip.warn {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-.chip.acc {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
 
-.kpis {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  margin-bottom: 16px;
-}
-.kpi {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  box-shadow: var(--shadow);
-  padding: 14px 16px;
-}
-.kpi .l {
-  font-size: var(--fs-caption);
-  color: var(--muted);
-}
-.kpi .v {
-  font-size: var(--fs-figure);
-  font-weight: 680;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-.kpi .s {
-  font-size: var(--fs-caption);
-  color: var(--muted);
-}
-
-.rows {
-  display: flex;
-  flex-direction: column;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 6px;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-.rows > .row:first-child {
-  border-top: 0;
-}
-.row.click {
-  cursor: pointer;
-  border-radius: 6px;
-}
-.row.click:hover {
-  background: var(--surface-2);
-}
-.row .grow {
-  flex: 1;
-  min-width: 0;
-}
-.row .t {
-  font-weight: 550;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row .d {
-  font-size: var(--fs-caption);
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.row .amt {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  white-space: nowrap;
-  text-align: right;
-}
-.row.off {
-  color: var(--muted);
-}
-/* switched off: its badge and icons go grey by colour, not by opacity (DESIGN.md, Quieter-by-Colour) */
-.row.off > .mono {
-  background: var(--surface-3);
-  color: var(--muted);
-}
-.row.off > :is(.ico, svg) {
-  color: var(--faint);
-}
-/* a paid line is muted, not struck through: a struck-through salary reads as "cancelled" */
-.row.done .t {
-  color: var(--muted);
-}
-.grp-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 16px 0 2px;
-  padding: 0 6px;
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--faint);
-  font-weight: 650;
-}
-.grp-h:first-child {
-  margin-top: 0;
-}
-.check {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--good);
-  flex: none;
-  cursor: pointer;
-}
-
-.empty {
-  padding: 26px 14px;
-  text-align: center;
-  color: var(--muted);
-}
-.empty b {
-  display: block;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-.empty .btn {
-  margin-top: 12px;
-}
-
-.note {
-  display: flex;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  font-size: var(--fs-body);
-  align-items: flex-start;
-}
-.note .ico {
-  margin-top: 2px;
-}
-.note.bad {
-  background: var(--bad-soft);
-}
-.note.bad .ico {
-  color: var(--bad);
-}
-.note.warn {
-  background: var(--warn-soft);
-}
-.note.warn .ico {
-  color: var(--warn);
-}
-.note.good {
-  background: var(--good-soft);
-}
-.note.good .ico {
-  color: var(--good);
-}
-.note.info .ico {
-  color: var(--accent);
-}
-.note .grow {
-  flex: 1;
-  min-width: 0;
-}
 .notes {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
-.bar {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-.bar > i {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: var(--accent);
-}
-.bar.good > i {
-  background: var(--good);
-}
 .catrow {
   display: grid;
   /* a fixed value column so every bar track has the same length; in a narrow card every column may shrink (the
      value then wraps) instead of running out of the card */
   grid-template-columns: minmax(0, 150px) minmax(0, 1fr) minmax(0, 17ch);
-  gap: 10px;
+  gap: var(--space-2);
   align-items: center;
-  padding: 5px 0;
+  padding: var(--space-1) 0;
   font-size: var(--fs-body);
 }
 .catrow > .num {
@@ -319,93 +29,6 @@ main .card {
   white-space: nowrap;
 }
 
-.tblw {
-  overflow: auto;
-  max-width: 100%;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: var(--fs-small);
-  font-variant-numeric: tabular-nums;
-}
-th,
-td {
-  padding: 7px 10px;
-  text-align: right;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--line);
-}
-th {
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--faint);
-  font-weight: 650;
-  position: sticky;
-  top: 0;
-  background: var(--surface);
-  z-index: 1;
-}
-th.tl,
-td.tl,
-th:first-child,
-td:first-child {
-  text-align: left;
-}
-tr.click {
-  cursor: pointer;
-}
-tr.click:hover td {
-  background: var(--surface-2);
-}
-tr.neg td {
-  background: var(--bad-soft);
-}
-tr.tight td {
-  background: var(--warn-soft);
-}
-tr.sel td {
-  font-weight: 700;
-}
-td .inp {
-  width: 92px;
-  padding: 3px 7px;
-  text-align: right;
-}
-
-/* sortable table headers */
-.thsort {
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  white-space: nowrap;
-}
-.thsort .tharrow {
-  /* the sort hint only shows on hover or focus: on every header it is noise */
-  opacity: 0;
-  font-size: 0.8em;
-}
-.thsort.on .tharrow {
-  opacity: 1;
-  color: var(--accent);
-}
-.thsort:focus-visible .tharrow,
-.thsort:hover .tharrow {
-  opacity: 0.8;
-}
-.thsort:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
 /* the month equation: now + coming in − to pay − budgets = left by payday */
 .meq-box {
   container-type: inline-size;
@@ -414,13 +37,13 @@ td .inp {
   display: grid;
   grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1.4fr;
   align-items: stretch;
-  gap: 8px;
-  margin: 12px 0 4px;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
 }
 .meq-t {
   background: var(--surface-2);
   border-radius: var(--r-sm);
-  padding: 10px 12px;
+  padding: var(--space-2) var(--space-3);
   min-width: 0;
 }
 .meq-t .l {
@@ -429,20 +52,20 @@ td .inp {
 }
 .meq-t .v {
   font-size: var(--fs-figure-sm);
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .meq-t .s {
   font-size: var(--fs-label);
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: var(--space-half);
 }
 /* a chip under a term (the balance check) wraps inside the tile instead of running under the next one */
-.meq-t .chip {
+.meq-t .rw-chip {
   max-width: 100%;
   white-space: normal;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   text-align: left;
 }
 .meq-t.total {
@@ -451,18 +74,18 @@ td .inp {
 }
 /* the answer of the sum is its peak: the Figure style, and a label tinted from the tile's own hue */
 .meq-t.total .l {
-  color: var(--accent);
+  color: var(--color-accent-text);
 }
 .meq-t.total .v {
   font-size: var(--fs-figure);
-  font-weight: 680;
+  font-weight: var(--fw-semibold);
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
 .meq .op {
   align-self: center;
   color: var(--muted);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   font-size: var(--fs-figure-sm);
 }
 /* five terms in a row need about 150 px each; under that they go two per row (a desktop card is often ~660 px) */
@@ -476,7 +99,7 @@ td .inp {
   }
   .meq-t .l[data-op]::before {
     content: attr(data-op) ' ';
-    font-weight: 700;
+    font-weight: var(--fw-bold);
   }
   .meq-t.total {
     grid-column: 1 / -1;
@@ -485,112 +108,14 @@ td .inp {
 .tblmore {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 4px 0;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) 0;
 }
 
-/* list toolbar (components/listToolbar.js): one compact line, small controls, no full-width fields */
-.lbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.lbar-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  width: 180px;
-  transition: width 0.15s;
-}
-.lbar-search:focus-within {
-  width: 240px;
-  border-color: var(--accent);
-}
-.lbar-search .ico {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-.lbar-search input {
-  border: 0;
-  outline: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-small);
-  width: 100%;
-  min-width: 0;
-}
-.lbar-btn,
-.lbar .listchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-caption);
-  cursor: pointer;
-}
-.lbar-btn:hover,
-.lbar .listchip:hover {
-  border-color: var(--line-2);
-  color: var(--text);
-}
-.lbar-btn .ico {
-  width: 14px;
-  height: 14px;
-}
-.lbar-count {
-  margin-left: auto;
-  font-size: var(--fs-caption);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.lbar-clear {
-  margin-left: 8px;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-  padding: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lbar-search {
-    transition: none;
-  }
-}
-.listchip {
-  cursor: pointer;
-  border: 1px solid var(--line-2);
-  font: inherit;
-  font-size: var(--fs-caption);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.listchip .ico {
-  width: 12px;
-  height: 12px;
-  transform: rotate(90deg);
-}
 .listfilter {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-half);
   max-height: 320px;
   overflow: auto;
   min-width: 200px;
@@ -598,9 +123,9 @@ td .inp {
 .listfilter-o {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 6px;
-  border-radius: 6px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .listfilter-o:hover {
@@ -617,11 +142,12 @@ td .inp {
   }
 }
 .meq-t.pulse {
-  animation: meq-pulse 1.2s ease-out;
+  animation: meq-pulse var(--dur-pulse) ease-out;
 }
-@media (prefers-reduced-motion: reduce) {
-  .meq-t.pulse {
-    animation: none;
-    box-shadow: 0 0 0 2px var(--accent);
-  }
+/* the key figures of Review and Simulation, side by side (phone: two to a row, features.css) */
+.kpis {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin-bottom: var(--space-4);
 }

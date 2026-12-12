@@ -1,0 +1,16 @@
+/* The only utility classes (DESIGN_SYSTEM.md §2.2): no spacing or colour utilities (§7.4). */
+/* read by screen readers, not shown */
+.rw-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* one line, cut with "…" */
+.rw-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

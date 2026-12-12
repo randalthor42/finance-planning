@@ -55,7 +55,7 @@ const toggleButton = (focusKey, label, on, onClick, tone) =>
 export function agendaSettingsModal() {
   // every change made in this window is one Undo step (Store.commit merges steps with the same tag)
   const tag = 'a' + uid();
-  const body = h('div', { class: 'form agenda-set' });
+  const body = h('div', { class: 'rw-form agenda-set' });
   const change = fn => {
     const active = document.activeElement;
     const focusKey = active && body.contains(active) ? active.dataset.focus : null;
@@ -75,17 +75,17 @@ export function agendaSettingsModal() {
   const section = (title, hint, ...content) =>
     h(
       'div',
-      { class: 'fld' },
-      h('span', { class: 'fld-l', text: title }),
+      { class: 'rw-field' },
+      h('span', { class: 'rw-field__label', text: title }),
       ...content,
-      hint ? h('span', { class: 'fld-h', text: hint }) : null,
+      hint ? h('span', { class: 'rw-field__hint', text: hint }) : null,
     );
 
   function draw() {
     const agenda = Store.plan.agenda;
     const names = TONE_NAMES();
     const name = h('input', {
-      class: 'inp',
+      class: 'rw-input',
       type: 'text',
       value: agenda.name,
       maxlength: 40,
@@ -95,7 +95,7 @@ export function agendaSettingsModal() {
     });
     const calRow = cal => {
       const input = h('input', {
-        class: 'inp',
+        class: 'rw-input',
         type: 'text',
         value: cal.name,
         maxlength: 40,
@@ -154,7 +154,7 @@ export function agendaSettingsModal() {
     const cats = new Set(agenda.cats);
     const figure = h(
       'div',
-      { class: 'seg', role: 'group', 'aria-label': $t('Number on each day') },
+      { class: 'rw-segmented', role: 'group', 'aria-label': $t('Number on each day') },
       FIGURES().map(([key, label]) =>
         h('button', {
           type: 'button',

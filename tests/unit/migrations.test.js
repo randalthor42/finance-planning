@@ -225,7 +225,7 @@ test('only services/storage.js touches the browser storage', () => {
     fs
       .readdirSync(dir, { withFileTypes: true })
       .flatMap(e =>
-        e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.js') ? [path.join(dir, e.name)] : [],
+        e.isDirectory() ? walk(path.join(dir, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(dir, e.name)] : [],
       );
   const offenders = [];
   for (const file of walk(src)) {

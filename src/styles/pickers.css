@@ -1,59 +1,13 @@
-/* Month and day pickers. */
-/* month picker */
-.mbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  text-align: left;
-  white-space: nowrap;
-}
-.mbtn:hover {
-  border-color: var(--faint);
-}
-.mbtn.unset span {
-  color: var(--faint);
-}
-.mbtn.sm {
-  padding: 5px 8px;
-  font-size: var(--fs-small);
-}
-/* a pop-up is open: the page does not scroll (components/popover.js), and keeps its scroll bar's room */
-html.pop-lock {
-  overflow: hidden;
-  scrollbar-gutter: stable;
-}
-.mpop {
-  position: fixed;
-  z-index: 1000;
-  width: 284px;
-  padding: 12px;
-  border-radius: var(--r);
-  background: var(--surface);
-  border: 1px solid var(--line-2);
-  box-shadow: var(--shadow-lg);
-}
-.mpop-h {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-weight: 650;
-}
+/* Month and day pickers: the grid of months or days inside their Popover. */
 .mpop-g {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: var(--space-1);
 }
 .mpop-g button {
-  padding: 8px 0;
+  padding: var(--space-2) 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
 }
 .mpop-g button:hover {
@@ -65,14 +19,14 @@ html.pop-lock {
 .mpop-g button.sel {
   background: var(--accent);
   color: var(--accent-ink);
-  font-weight: 650;
+  font-weight: var(--fw-semibold);
 }
 .mpop-f {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--line);
 }

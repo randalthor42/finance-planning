@@ -1,0 +1,57 @@
+/* Tabs (DESIGN_SYSTEM.md §8.23): muted labels on a hairline; the chosen tab in the accent's text colour with an
+   accent underline. A row wider than the screen scrolls sideways (phones) and fades on the side with more tabs. */
+.rw-tabs {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.rw-tabs button {
+  border: 0;
+  background: none;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-weight: var(--fw-medium);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.rw-tabs button:hover {
+  color: var(--color-text);
+}
+.rw-tabs button[aria-current='page'] {
+  color: var(--color-accent-text);
+  border-bottom-color: var(--color-accent);
+}
+/* the pages of one menu item, above the page title: a step up from a page's own tabs */
+.rw-tabs[data-level='menu'] button {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+}
+.rw-tabs[data-more='right'] {
+  -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, currentColor calc(100% - 40px), transparent);
+}
+.rw-tabs[data-more='left'] {
+  -webkit-mask-image: linear-gradient(to left, currentColor calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to left, currentColor calc(100% - 40px), transparent);
+}
+.rw-tabs[data-more='both'] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    currentColor 40px,
+    currentColor calc(100% - 40px),
+    transparent
+  );
+  mask-image: linear-gradient(to right, transparent, currentColor 40px, currentColor calc(100% - 40px), transparent);
+}
+@media (max-width: 56.25em) {
+  .rw-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+}

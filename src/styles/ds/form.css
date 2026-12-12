@@ -1,0 +1,31 @@
+/* Form and FormSection (DESIGN_SYSTEM.md §8.16): fields on two columns, a section title in small capitals with a
+   hairline above, and an error line on a soft bad fill that shows only when it has something to say. */
+.rw-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
+}
+.rw-form[data-columns='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rw-form__section {
+  grid-column: 1/-1;
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  font-weight: var(--fw-semibold);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+  margin-top: var(--space-half);
+}
+.rw-form__error {
+  color: var(--color-bad);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bad-soft);
+  font-size: var(--fs-body);
+}
+.rw-form__error:empty {
+  display: none;
+}
