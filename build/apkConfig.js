@@ -17,7 +17,7 @@ export const APK_DEFAULTS = {
   version: 'auto',
   versionCode: 'auto',
   orientation: 'any',
-  icon: { image: null, background: '#2457d6', foreground: '#ffffff', monochrome: true },
+  icon: { image: null, background: '#3e63dd', foreground: '#ffffff', monochrome: true },
   splash: {
     name: 'Runway',
     tagline: '',
@@ -27,7 +27,7 @@ export const APK_DEFAULTS = {
     textColor: { light: '#10151c', dark: '#e8edf3' },
     taglineColor: { light: '#5b6573', dark: '#94a0ae' },
     loader: 'bar',
-    loaderColor: { light: '#2457d6', dark: '#7aa2ff' },
+    loaderColor: { light: '#3e63dd', dark: '#9eb1ff' },
     minDuration: 700,
     fade: 350,
   },
@@ -69,7 +69,7 @@ export function apkProblems(c) {
   const problems = [];
   const color = (value, where) => {
     if (typeof value !== 'string' || !COLOR.test(value)) {
-      problems.push(`${where} must be a colour like "#2457d6" (it is ${JSON.stringify(value)})`);
+      problems.push(`${where} must be a colour like "#3e63dd" (it is ${JSON.stringify(value)})`);
     }
   };
   const pair = (value, where) => {

@@ -623,6 +623,7 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 | 2026-12-12 | `--z-top` (3000) for the skip link and the iOS status-bar strip, above the lock screen; levels between tokens are `calc()` of a token (the drawer is `--z-overlay + 1`, above its scrim). | §4.8 |
 | 2026-12-12 | Rings and edge lines (a `box-shadow` with no blur) are written in the component; only real shadows must be `--shadow-rest` / `--shadow-float`. `em` font sizes follow their parent and are allowed. | §4.7, §4.6 |
 | 2026-12-12 | Phase 2 screenshots reviewed: the palette and the rounding accepted as they are (no overrides; light canvas Slate 2). | §4.1 |
+| 2026-12-12 | App icon, Android splash and APK config move to the palette's accent: Indigo 9 `#3e63dd` (dark loader Indigo 11 `#9eb1ff`). | `build/icons.js`, `build/apkConfig.js` |
 | 2026-12-12 | Text that used `--accent` now uses `--color-accent-text` (step 11): step 9 is a fill colour, 3.38:1 on a dark card. Chips and calendar marks write their text in step 12 on the soft fill. | §4.2 |
 
 ---
@@ -632,7 +633,7 @@ The guard rails (`tests/unit/designTokens.test.js`) and `ds.ui.cjs` check:
 - [x] Test approach: decided, tests move with the code and components get their own tests.
 - [ ] Phone editing: full-height dialog (the spec's default) or bottom sheet?
 - [x] Light canvas: Radix Slate 2 (`#f9f9fb`), as generated; no override.
-- [ ] App icon and Android splash (`build/icons.js`, `build/apkConfig.js`) still use `#2457d6`: move them to Indigo 9 (`#3e63dd`)?
+- [x] App icon and Android splash: Indigo 9 (`#3e63dd`), the splash loader in dark Indigo 11 (`#9eb1ff`), like the app.
 - [ ] A density setting for the person (compact / comfortable), or automatic only?
 - [x] JSX nesting check: both, from one rule. `runway/jsx-max-depth` (`build/eslintRules.js`) runs in ESLint and in the
       guard-rail test (strict).

@@ -203,7 +203,7 @@ h1{font-size:1.2rem;margin:0 0 4px}p.lead{margin:0 0 18px;color:#556070}
 .app .bar{height:40px;border-radius:10px;background:${c.icon.background};margin-bottom:14px}
 .app .row{height:14px;border-radius:7px;background:rgba(128,128,128,.28);margin:10px 0}.app .row.short{width:60%}
 .app .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.app .tiles i{height:70px;border-radius:12px;background:rgba(128,128,128,.18)}
-button{font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#2457d6;color:#fff;cursor:pointer;margin:0 0 18px}
+button{font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#3e63dd;color:#fff;cursor:pointer;margin:0 0 18px}
 .icons{display:flex;flex-wrap:wrap;gap:22px;margin:26px 0 0}
 figure{margin:0;text-align:center}figcaption{font-size:.85rem;color:#556070;margin-top:6px}
 .ic{position:relative;width:72px;height:72px;overflow:hidden}
